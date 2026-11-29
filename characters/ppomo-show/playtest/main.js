@@ -14,11 +14,12 @@
   Light on purpose, for an old laptop: the 3D Ppomo is pre-rendered into 24 pictures (sprites/),
   the camera runs at 640x480, and face detection (MediaPipe Face Detector) runs about 10 times a second.
 
-  Run with VS Code Live Server (Web Serial and the camera do not work from a file:// address). Use Chrome.
-  Arduino: ppomo_squeeze_amount (sends one number per line, hPa above resting, 50 per second).
+  Run with VS Code Live Server or Netlify (Bluetooth, Web Serial and the camera need https or localhost). Use Chrome.
+  Sensor: wireless Ppomo (XIAO, ppomo_squeeze_ble) over Bluetooth, or any board running ppomo_squeeze_amount /
+  ppomo_squeeze_ble over USB. Both send one number per line, hPa above resting, 50 per second.
   Sound comes from the computer (sound.js, made in the browser). Browsers only allow it after one click or key
   press on the page, so click the screen once after opening it.
-  Keys (for me): C connect sensor  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
+  Keys (for me): B Bluetooth  C USB  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
                  hold SPACE = fake squeeze
   Written with help from Claude.
 */
@@ -131,38 +132,76 @@ function detectFace(now) {
   lastFaceAt = now;
 }
 
-// ---------- sensor: Web Serial, one number per line ----------
-async function connectSensor(port) {
+// ---------- sensor: one number per line, over Bluetooth (wireless Ppomo) or USB (Web Serial) ----------
+let lineBuf = '';
+function feed(text) {                                   // both connections end up here
+  lineBuf += text;
+  let i;
+  while ((i = lineBuf.indexOf('\n')) >= 0) {
+    const v = Number(lineBuf.slice(0, i).trim());
+    lineBuf = lineBuf.slice(i + 1);
+    if (!Number.isNaN(v) && !fakeOn && fake === 0) sample(v);
+  }
+}
+function showConnect(show) { connectBtn.hidden = !show; usbBtn.hidden = !show || !('serial' in navigator); }
+
+async function connectSensor(port) {                   // USB
   try {
     port = port || await navigator.serial.requestPort();
-    await port.open({ baudRate: 9600 });
-    connectBtn.hidden = true;
+    await port.open({ baudRate: 115200 });
+    showConnect(false);
     const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
-    let buf = '';
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      buf += value;
-      let i;
-      while ((i = buf.indexOf('\n')) >= 0) {
-        const v = Number(buf.slice(0, i).trim());
-        buf = buf.slice(i + 1);
-        if (!Number.isNaN(v) && !fakeOn && fake === 0) sample(v);
-      }
+      feed(value);
     }
   } catch (e) {
     console.log('serial', e);
-    connectBtn.hidden = false;
   }
+  showConnect(true);
 }
 
-if ('serial' in navigator) {
-  navigator.serial.getPorts().then((ports) => { if (ports[0]) connectSensor(ports[0]); });   // a port Chrome already allowed
-  navigator.serial.addEventListener('connect', (e) => connectSensor(e.target));
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';     // Nordic UART service (the XIAO's BLEUart)
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';  // the board sends its lines on this one
+let bleDevice = null;
+async function connectBluetooth() {
+  try {
+    if (!bleDevice) {
+      bleDevice = await navigator.bluetooth.requestDevice({ filters: [{ name: 'Ppomo' }, { services: [NUS] }], optionalServices: [NUS] });
+      bleDevice.addEventListener('gattserverdisconnected', () => { showConnect(true); setTimeout(reconnectBluetooth, 1000); });
+    }
+    const server = await bleDevice.gatt.connect();
+    const tx = await (await server.getPrimaryService(NUS)).getCharacteristic(NUS_TX);
+    const dec = new TextDecoder();
+    tx.addEventListener('characteristicvaluechanged', (e) => feed(dec.decode(e.target.value)));
+    await tx.startNotifications();
+    showConnect(false);
+  } catch (e) {
+    console.log('bluetooth', e);
+    showConnect(true);
+  }
+}
+async function reconnectBluetooth() {                    // Ppomo went out of range or was switched off: try again
+  if (!bleDevice || bleDevice.gatt.connected) return;
+  try { await connectBluetooth(); } catch (e) { setTimeout(reconnectBluetooth, 3000); }
+  if (!bleDevice.gatt.connected) setTimeout(reconnectBluetooth, 3000);
+}
+
+const usbBtn = document.getElementById('usb');
+if ('bluetooth' in navigator) {
+  connectBtn.textContent = 'Connect Ppomo (Bluetooth)';
+  connectBtn.addEventListener('click', () => connectBluetooth());
 } else {
   connectBtn.textContent = 'Use Chrome for the sensor';
 }
-connectBtn.addEventListener('click', () => connectSensor());
+if ('serial' in navigator) {
+  navigator.serial.getPorts().then((ports) => { if (ports[0]) connectSensor(ports[0]); });   // a port Chrome already allowed
+  navigator.serial.addEventListener('connect', (e) => connectSensor(e.target));
+  usbBtn.addEventListener('click', () => connectSensor());
+} else {
+  usbBtn.hidden = true;
+}
 addEventListener('pointerdown', () => sound.unlock());   // any click on the page turns sound on
 
 // one pressure reading (hPa above resting)
@@ -381,6 +420,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space') { fakeOn = true; e.preventDefault(); return; }
   const k = e.key.toLowerCase();
   if (k === 'c') connectSensor();
+  if (k === 'b') connectBluetooth();
   if (k === 's') saveCsv();
   if (k === 'd') debug = !debug;
   if (k === 'm') sound.setMuted(!sound.muted);
