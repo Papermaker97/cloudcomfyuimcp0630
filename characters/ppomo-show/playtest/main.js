@@ -51,7 +51,7 @@ const connectBtn = document.getElementById('connect');
 const soundNote = document.getElementById('sound');
 const sound = createSound();
 window.ppomoSound = sound;                     // for checking in the browser console
-let lastStep = 0, leaking = false, bump = 0;  // bump: a little bounce each time Ppomo puffs up a step              // for the sounds: last puff step heard, and whether air is leaking
+let lastStep = 0, leaking = false, bump = 0;  // last puff step heard, whether air is leaking, and a little bounce per step
 const STEPS = 12;                              // one "blop" for every 1/12 of a full puff
 
 const sprites = [];
