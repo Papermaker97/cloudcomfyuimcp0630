@@ -19,6 +19,8 @@
   ppomo_squeeze_ble over USB. Both send one number per line, hPa above resting, 50 per second.
   Sound comes from the computer (sound.js, made in the browser). Browsers only allow it after one click or key
   press on the page, so click the screen once after opening it.
+  Playtest feedback (Nov 24) used here: sound for every step, a bigger Ppomo that grows as you squeeze,
+  and no chart at the bottom of the playing screen (it is in the debug view, D).
   Keys (for me): B Bluetooth  C USB  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
                  hold SPACE = fake squeeze
   Written with help from Claude.
@@ -36,7 +38,8 @@ const LEAK_PER_SEC = 0.06;  // how much puff leaks per second (1 = full)
 const END_AFTER = 15000;    // ms without squeezing before Ppomo floats away
 const NO_FACE_END = 8000;   // ms without a face before Ppomo floats away
 const FRAMES = 24;          // sprites/puff-00.png ... puff-23.png
-const SIZE_ON_HEAD = 1.6;   // Ppomo width compared to the face width
+const SIZE_ON_HEAD = 2.1;   // Ppomo width compared to the face width (playtest: "make Ppomo bigger")
+const GROW = 0.7;           // fully puffed, Ppomo is this much bigger again (1 + 0.7 = 1.7x): it grows as you squeeze
 const DETECT_EVERY = 100;   // ms between face detections
 
 // ---------- page ----------
@@ -48,7 +51,7 @@ const connectBtn = document.getElementById('connect');
 const soundNote = document.getElementById('sound');
 const sound = createSound();
 window.ppomoSound = sound;                     // for checking in the browser console
-let lastStep = 0, leaking = false;              // for the sounds: last puff step heard, and whether air is leaking
+let lastStep = 0, leaking = false, bump = 0;  // bump: a little bounce each time Ppomo puffs up a step              // for the sounds: last puff step heard, and whether air is leaking
 const STEPS = 12;                              // one "blop" for every 1/12 of a full puff
 
 const sprites = [];
@@ -225,7 +228,7 @@ function sample(v) {
     press.peak = Math.max(press.peak, v);
     if (now > fullUntil) puff = Math.min(1, puff + add / AMOUNT_FULL);
     const step = Math.floor(puff * STEPS);
-    if (step > lastStep && now > fullUntil) sound.bubble(puff);
+    if (step > lastStep && now > fullUntil) { sound.bubble(puff); bump = 1; }
     lastStep = step;
     session.last = now;
     if (puff >= 1 && now > fullUntil) celebrate(now);
@@ -282,6 +285,7 @@ function update(now, dt) {
   }
 
   shownPuff += (puff - shownPuff) * Math.min(1, dt * 6);
+  bump = Math.max(0, bump - dt * 5);
   squish += ((pressing ? Math.min(1, delta / (maxSeen * 0.8)) : 0) - squish) * Math.min(1, dt * 14);
 
   // where Ppomo sits: on the head if a face was seen recently, otherwise in the middle of the screen
@@ -317,7 +321,7 @@ function draw(now) {
   }
   if (state !== 'idle') drawPpomo(now);
   drawParticles();
-  if (state === 'session') drawTimeline(now);
+  if (debug && state === 'session') drawTimeline(now);   // playtest: the bottom chart confused people, so it is for me only (D)
   if (debug) drawDebug(now);
 
   const haveFace = face && now - lastFaceAt < 1500;
@@ -325,16 +329,20 @@ function draw(now) {
     ? (haveFace ? 'Squeeze Ppomo<small>whenever you feel FOMO</small>' : 'Step in front of the camera<small>and squeeze Ppomo</small>')
     : '';
   // a quiet note for whoever sets up the screen: sound needs one click first
-  const msg = !sound.running() ? 'Click once to turn on sound' : sound.muted ? 'Sound off (M)' : '';
+  const msg = !sound.running() ? 'Click anywhere to turn on sound' : sound.muted ? 'Sound off (M)' : '';
   if (soundNote.textContent !== msg) soundNote.textContent = msg;
 }
 
 function drawPpomo(now) {
   const img = sprites[Math.round(shownPuff * (FRAMES - 1))];
   if (!img.complete || !img.naturalWidth) return;
-  const w = pp.w, h = w * img.naturalHeight / img.naturalWidth;
+  const ar = img.naturalHeight / img.naturalWidth;
+  // it grows with the air inside, but never past the top of the screen
+  const room = (pp.y + pp.drop * canvas.height - 8) / (ar * 1.1);
+  const w = Math.max(pp.w, Math.min(pp.w * (1 + GROW * shownPuff), room)), h = w * ar;
   const happy = now < fullUntil ? Math.sin(now / 90) * 0.05 : 0;
-  const sx = 1 + 0.16 * squish + happy, sy = 1 - 0.2 * squish - happy;
+  const pop = Math.sin(bump * Math.PI) * 0.07;     // the little bounce on each puff step
+  const sx = 1 + 0.16 * squish + happy + pop, sy = 1 - 0.2 * squish - happy + pop;
   ctx.save();
   ctx.globalAlpha = Math.max(0, pp.alpha);
   ctx.translate(pp.x, pp.y + pp.drop * canvas.height);
@@ -350,7 +358,7 @@ function drawParticles() {
     p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.a -= 0.012;
     ctx.globalAlpha = Math.max(0, p.a);
     ctx.fillStyle = '#F29AB2';
-    ctx.font = `${Math.round(pp.w * 0.12)}px system-ui`;
+    ctx.font = `${Math.round(pp.w * (1 + GROW * shownPuff) * 0.12)}px system-ui`;
     ctx.fillText('♥', p.x, p.y);
   }
   for (const p of puffs) {                           // little air puffs when you let go
