@@ -80,7 +80,7 @@ def paint_disc(x, z, rx, rz, depth=0.8):
     return rec, rec ^ window(0.0)
 
 
-def candidates():
+def candidates(pink=True):
     c = {}
 
     # A: big round eyes (black paint) with a white highlight, small U smile, blush
@@ -115,8 +115,9 @@ def candidates():
         feats["black"] += dome - BODY.translate([0, 0.0, 0])
         hl = ellipsoid(on_surface(s * 9.6 + 0.9, 20.2, -0.95), (0.8, 0.5, 0.8))
         feats["white"] += hl
-        rec, paint = paint_disc(s * 15.0, 14.0, 2.4, 1.6, 0.5)
-        feats["cut"] += rec; feats["pink"] += paint
+        if pink:
+            rec, paint = paint_disc(s * 15.0, 14.0, 2.4, 1.6, 0.5)
+            feats["cut"] += rec; feats["pink"] += paint
     # open smile: flat top, round bottom; 8 x 3.6 mm, 2.8 mm deep, undercut under the top edge
     pts = [(x, 15.2) for x in np.linspace(-3.6, 3.6, 9)]
     bowl = curve(lambda t: (-3.6 + 7.2 * t, 15.2 - 3.0 * np.sin(np.pi * t)), 20)
@@ -124,7 +125,8 @@ def candidates():
     under = Manifold.batch_hull([ellipsoid(on_surface(x, z + 0.9, 1.9), (0.6, 0.9, 0.6)) for x, z in pts[1:-1]])
     feats["cut"] += mouth + under
     tongue = ellipsoid(on_surface(0.0, 12.8, 2.6), (2.2, 0.5, 1.2))
-    feats["pink"] += tongue
+    if pink:
+        feats["pink"] += tongue
     c["C-open-smile"] = (feats, "C  큰 타원 눈 + 활짝 벌린 입")
     return c
 
