@@ -21,7 +21,7 @@
   press on the page, so click the screen once after opening it.
   Playtest feedback (Nov 24) used here: sound for every step, a bigger Ppomo that grows as you squeeze,
   and no chart at the bottom of the playing screen (it is in the debug view, D).
-  Keys (for me): B Bluetooth  C USB  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
+  Keys (for me): B Bluetooth  C USB  Z re-zero  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
                  hold SPACE = fake squeeze
   Written with help from Claude.
 */
@@ -143,8 +143,25 @@ function feed(text) {                                   // both connections end 
   while ((i = lineBuf.indexOf('\n')) >= 0) {
     const v = Number(lineBuf.slice(0, i).trim());
     lineBuf = lineBuf.slice(i + 1);
-    if (!Number.isNaN(v) && !fakeOn && fake === 0) sample(v);
+    if (!Number.isNaN(v) && !fakeOn && fake === 0) sample(zeroed(v));
   }
+}
+
+// Re-zero on this side. Pushing the face plug into the sealed body squeezes the air inside, so after closing
+// Ppomo the board reads a steady few hPa (or more) even when nobody touches it. A real squeeze rises and falls;
+// a closed body just sits there. So: if the reading stays flat for STUCK_MS it becomes the new zero.
+// It also follows slow drift while resting, and Z zeroes by hand.
+const STUCK_MS = 6000, FLAT_HPA = 0.6;
+let base = 0, flatSince = 0, flatRef = 0, zeroNext = true;
+function zeroed(raw) {
+  const now = performance.now();
+  if (zeroNext) { base = raw; zeroNext = false; flatSince = now; flatRef = raw; }
+  if (Math.abs(raw - flatRef) > FLAT_HPA) { flatRef = raw; flatSince = now; }
+  else if (now - flatSince > STUCK_MS && Math.abs(raw - base) > PRESS_OFF) base = raw;   // stuck high (or low): new zero
+  let v = raw - base;
+  if (v < RESTING) base += (raw - base) * 0.01;          // follow slow changes only while resting
+  if (v < 0) { base = raw; v = 0; }                       // below zero: zero was too high
+  return v;
 }
 function showConnect(show) { connectBtn.hidden = !show; usbBtn.hidden = !show || !('serial' in navigator); }
 
@@ -393,10 +410,10 @@ function drawTimeline(now) {
 }
 
 function drawDebug(now) {
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, 10, 330, 92);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, 10, 400, 92);
   ctx.fillStyle = '#fff'; ctx.font = '13px monospace'; ctx.textAlign = 'left';
   ctx.fillText(`fps ${fps.toFixed(0)}  detector ${detector ? 'on' : 'loading'}`, 20, 30);
-  ctx.fillText(`delta ${delta.toFixed(1)} hPa  ${pressing ? 'PRESSING' : 'resting'}`, 20, 50);
+  ctx.fillText(`delta ${delta.toFixed(1)} hPa  zero ${base.toFixed(1)}  ${pressing ? 'PRESSING' : 'resting'}`, 20, 50);
   ctx.fillText(`puff ${(puff * 100).toFixed(0)}%  state ${state}`, 20, 70);
   ctx.fillText(`face ${face && now - lastFaceAt < 1500 ? 'yes' : 'no'}  log ${log.length}`, 20, 90);
   if (face && now - lastFaceAt < 1500) {
@@ -431,6 +448,7 @@ addEventListener('keydown', (e) => {
   if (k === 'b') connectBluetooth();
   if (k === 's') saveCsv();
   if (k === 'd') debug = !debug;
+  if (k === 'z') zeroNext = true;                 // re-zero now (nobody touching Ppomo)
   if (k === 'm') sound.setMuted(!sound.muted);
   if (k === '[') sound.setVolume(sound.volume - 0.1);
   if (k === ']') sound.setVolume(sound.volume + 0.1);
