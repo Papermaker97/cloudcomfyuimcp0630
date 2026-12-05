@@ -12,7 +12,10 @@ What changed from version 2:
   * SENSOR OUTSIDE THE PLUG, ON SHORT WIRES. A 25.6 x 17.8 mm sensor board (BMP388 / BMP580 / LPS28) does not
     fit next to the XIAO and the battery, so it sits just behind the cap, in the body's air (the body is one
     air space). Its 4 wires go through a notch in the bottom of the cap. It comes out with the face.
-  * Cap, snap tabs, USB-C position and the XIAO rails are the same as version 2 (the cap fitted well).
+  * Cap, snap tabs and USB-C position are the same as version 2 (the cap fitted well).
+  * v3.1 cap: NO XIAO RAILS. The rails sat under the XIAO's edge pins, where the sensor and power wires are
+    soldered, so the board could not sit on them. The XIAO is held by its USB-C socket in the cap hole plus a dot
+    of hot glue, and the battery lies on top of the XIAO (tape between them).
 
   python make_face_module_v3.py  ->  face-module-v3/face-shell-v3.stl, face-plate-v3.stl, face-cap-v3.stl
 Print: shell face up (open back on the bed); plate STANDING on its flat bottom edge; cap flat on its outer face.
@@ -35,7 +38,8 @@ OUT = os.path.join(HERE, "face-module-v3")
 Z = sk.WIN_Z
 WALL, FRONT = 2.0, 2.4
 PLATE_T = 3.4                                  # the face plate in front of the shell's front wall
-WIRE = (3.5, 2.6)                              # wire notch in the bottom of the cap (half width, height)
+WIRE = (3.5, 2.6)
+NO_RAILS = True                                # v3.1: no XIAO rails (they hit the wires soldered on the XIAO's edge pins)                              # wire notch in the bottom of the cap (half width, height)
 Y_FACE, Y_TUNNEL_END, Y_BULB_END, Y_BACK = -54.0, -41.0, -29.0, -17.5
 SEAL, BARREL, BULB = 0.5, 0.6, 2.5          # base squeeze, extra in the middle of the tunnel, extra in the bulb
 CAP_T, LIP_T, CAP_GAP = 2.0, 1.2, 0.25
@@ -136,7 +140,8 @@ if __name__ == "__main__":
         x0, x1 = sorted((s * 9.25, s * 10.5))
         rails += box((x0, x1, XIAO[2] - 1.0, Y_BACK - CAP_T + 0.1, 0.0, BOARD_Z + 1.6))
     stop = box((-8.0, 8.0, XIAO[2] - 1.0, XIAO[2] - 0.15, BOARD_Z - 3.0, BOARD_Z + 1.6))
-    cap += (rails + stop) ^ room
+    if not NO_RAILS:
+        cap += (rails + stop) ^ room
     cap -= box((-6.25, 6.25, Y_BACK - CAP_T - 1, Y_BACK + LIP_T + 1, Z - 3.5, Z + 3.5))      # USB-C, centred
     zlow = Z - BI_BACK + CAP_GAP                                                              # bottom of the cap
     cap -= box((-WIRE[0], WIRE[0], Y_BACK - CAP_T - 1, Y_BACK + LIP_T + 1, zlow - 3.0, zlow + WIRE[1]))   # wire notch
@@ -172,7 +177,7 @@ if __name__ == "__main__":
     tc = mm.to_trimesh(cap)
     tc.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))   # cap's outer face down
     tf = mm.to_trimesh(face)                                                              # standing: as it sits
-    for name, t in (("face-shell-v3.stl", ts), ("face-plate-v3.stl", tf), ("face-cap-v3.stl", tc)):
+    for name, t in (("face-shell-v3.stl", ts), ("face-plate-v3.stl", tf), ("face-cap-v3.1-norails.stl" if NO_RAILS else "face-cap-v3.stl", tc)):
         t = v1.save_clean(t, os.path.join(OUT, name))
         print(f"{name}: watertight {t.is_watertight}, bodies {len(t.split(only_watertight=False))}, "
               f"{np.round(t.extents, 1)} mm, {t.volume / 1000:.1f} cm3 (~{t.volume / 1000 * 1.24:.0f} g)")
