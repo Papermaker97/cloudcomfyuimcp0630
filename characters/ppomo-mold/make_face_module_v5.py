@@ -36,6 +36,9 @@ Y_FACE, Y_TUNNEL_END, Y_BULB_END, Y_BACK = -54.0, -41.0, -29.0, -17.5
 SEAL, FRONT_SEAL = 0.5, 0.8                     # bigger than the tunnel: at the back of the tunnel, at the face
 RIM, RIM_T, RIM_R = 2.5, 1.6, 1.2               # rim past the opening, its thickness, its edge rounding
 CHEEK_X, CHEEK_Z, CHEEK_R = 22.3, 14.5, (3.8, 3.0, 3.4)   # cheek grips (centre x, z; radii x, y, z)
+CHEEKS = False                                  # v5.1: no cheeks; a fingernail pocket under the chin instead
+NAIL_W, NAIL_H, NAIL_GAP = 14.0, 3.0, 1.2        # pocket under the bottom rim: width, height, gap to the silicone
+CHIN_T, CHIN_DROP, CHIN_FADE = 3.0, 1.5, 6.0     # bottom rim there: thickness, extra length down, fade to the sides
 CAP_T, LIP_T, CAP_GAP = 2.0, 1.2, 0.25
 TAB_T, TAB_W, TAB_GAP = 1.0, 6.0, 0.55
 BUMP = 1.4
@@ -120,7 +123,44 @@ if __name__ == "__main__":
     cheeks = Manifold()
     for sx in (-1, 1):
         cheeks += fc.ellipsoid(fc.on_surface(sx * CHEEK_X, CHEEK_Z, -RIM_T - 0.4), CHEEK_R)
-    face = core + rim + shift(eyes + nose + mouth) + cheeks
+    face = core + rim + shift(eyes + nose + mouth) + (cheeks if CHEEKS else Manifold())
+    if not CHEEKS:
+        # chin: the bottom rim in the middle is CHIN_T thick and reaches CHIN_DROP lower, fading to the normal rim
+        z_open = Z - (sk.WIN_B + FRONT_SEAL)                       # bottom of the opening
+        z_low = z_open - RIM - CHIN_DROP                            # bottom of the chin
+        # one solid CHIN_T thick, then bent smoothly: full thickness and drop in the middle, fading (cosine) to the
+        # normal rim to the sides and up into the face, so there is no step anywhere
+        z_top = z_open + 2.0                                       # fade ends just above the opening edge
+        w_full, w_all = NAIL_W / 2 + 1.5, NAIL_W / 2 + 1.5 + CHIN_FADE
+        z_rim_bot = z_open - RIM
+        chin = box((-w_all, w_all, -90.0, -20.0, z_low, z_top)) ^ (body.translate([0, -CHIN_T, 0]) - body.translate([0, 0.05, 0]))
+        chin = chin.refine_to_length(0.35)
+
+        def ease(u):                                                # 1 -> 0 smoothly for u in 0..1
+            u = np.clip(u, 0.0, 1.0)
+            return 0.5 * (1 + np.cos(np.pi * u))
+
+        def bend(v):
+            v = np.array(v, dtype=np.float64)
+            gx = ease((np.abs(v[:, 0]) - w_full) / CHIN_FADE)
+            ys0 = np.array([fc.surf_y(x, z) for x, z in zip(v[:, 0], v[:, 2])]) + 0.05
+            depth = np.clip(ys0 - v[:, 1], 0, None) / (CHIN_T + 0.05)      # 0 on the silicone ... 1 at the front
+            zb_ = z_rim_bot - CHIN_DROP * gx                            # bottom edge here
+            v[:, 2] = z_top - (z_top - v[:, 2]) * (z_top - zb_) / (z_top - z_low)
+            hz = ease((v[:, 2] - z_open) / (z_top - z_open))
+            t = RIM_T * 0.8 + (CHIN_T - RIM_T * 0.8) * gx * hz           # thickness here
+            ys = np.array([fc.surf_y(x, z) for x, z in zip(v[:, 0], v[:, 2])]) + 0.05
+            v[:, 1] = ys - depth * t
+            return v
+
+        chin = chin.warp_batch(bend)
+        face = face + chin
+        # the pocket: between the chin and the silicone, open at the bottom, for a fingernail
+        pocket = box((-NAIL_W / 2, NAIL_W / 2, -90.0, -20.0, z_low - 2.0, z_low + NAIL_H)) ^ \
+            (body.translate([0, -NAIL_GAP, 0]) - body.translate([0, 1.0, 0]))
+        face = face - pocket
+        print(f"  chin pocket: {NAIL_W:.0f} mm wide, {NAIL_H:.0f} mm up from the chin's bottom (z {z_low:.1f}), "
+              f"{NAIL_GAP} mm gap; chin {CHIN_T} mm thick, {CHIN_T - NAIL_GAP:.1f} mm in front of the pocket")
     zb = face.bounding_box()[2] + 0.6
     face = face - box((-40, 40, -90, 0, -10, zb))
     feats = {"cut": Manifold()}
@@ -183,7 +223,7 @@ if __name__ == "__main__":
           f"{2 * (sk.WIN_A + SEAL):.1f} x {2 * (sk.WIN_B + SEAL):.1f} from the back of the tunnel on; "
           f"rim {2 * (sk.WIN_A + FRONT_SEAL + RIM):.1f} x {2 * (sk.WIN_B + FRONT_SEAL + RIM):.1f}")
     cb = cheeks.bounding_box()
-    print(f"  cheeks: {2 * CHEEK_R[0]:.1f} x {2 * CHEEK_R[2]:.1f} mm, outer edges at x = +-{cb[3]:.1f}")
+    if CHEEKS: print(f"  cheeks: {2 * CHEEK_R[0]:.1f} x {2 * CHEEK_R[2]:.1f} mm, outer edges at x = +-{cb[3]:.1f}")
     gap = ((loft(0.0, -75.0, Y_BACK) ^ body) - body.translate([0, PLATE_T + FRONT, 0])) - face - shell - feats["cut"]
     gap = gap - box((-40, 40, -90, 0, -10, zb))
     print(f"  plate vs shell overlap {(face ^ shell).volume():.2f} mm3, gap left {gap.volume():.1f} mm3 (want ~0)")
@@ -194,7 +234,7 @@ if __name__ == "__main__":
     tc = mm.to_trimesh(cap)
     tc.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
     tf = mm.to_trimesh(face)
-    for name, t in (("face-shell-v5.stl", ts), ("face-plate-v5.stl", tf), ("face-cap-v5.stl", tc)):
+    for name, t in (("face-shell-v5.stl", ts), ("face-plate-v5.1.stl" if not CHEEKS else "face-plate-v5.stl", tf), ("face-cap-v5.stl", tc)):
         t = v1.save_clean(t, os.path.join(OUT, name))
         print(f"{name}: watertight {t.is_watertight}, bodies {len(t.split(only_watertight=False))}, "
               f"{np.round(t.extents, 1)} mm, ~{t.volume / 1000 * 1.24:.0f} g")
@@ -202,5 +242,5 @@ if __name__ == "__main__":
         mm.to_trimesh(box(b)).export(os.path.join(OUT, "_part-" + k.lower().replace(" ", "-") + ".stl"))
     mm.to_trimesh(shell).export(os.path.join(OUT, "_shell-body-frame.stl"))
     mm.to_trimesh(cap).export(os.path.join(OUT, "_cap-body-frame.stl"))
-    mm.to_trimesh(face).export(os.path.join(OUT, "_plate-body-frame.stl"))
+    mm.to_trimesh(face).export(os.path.join(OUT, "_plate-body-frame.stl" if CHEEKS else "_plate-v5.1-body-frame.stl"))
     print("ALL CHECKS OK" if ok else "CHECK FAILED")
