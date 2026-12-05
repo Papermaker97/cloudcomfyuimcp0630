@@ -13,6 +13,12 @@ Walk away and it floats off, ready for the next person.
 ## Keys (for me)
 C connect sensor · D debug (fps, pressure, face box) · F fullscreen · S save CSV · R reset · hold SPACE = fake squeeze
 
+## Tune live (Dec 5, BMP280 + squeaker)
+Press D to see `last squeeze` (hPa·s and peak) and the two settings. No code edit needed:
+- `-` / `=` : fills faster / slower (AMOUNT_FULL, steps of 5)
+- `,` / `.` : lighter / only harder squeezes count (PRESS_ON, steps of 0.5 hPa)
+The values are remembered in this browser. Every squeeze gives at least one puff step (a squeaker makes squeezes short).
+
 ## Tune (top of main.js)
 - `AMOUNT_FULL = 60` hPa·s to fill Ppomo. Fills too slowly → lower it.
 - `PRESS_ON = 3` hPa. Light squeezes missed → 2.

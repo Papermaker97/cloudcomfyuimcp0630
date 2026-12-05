@@ -22,7 +22,10 @@
   Playtest feedback (Nov 24) used here: sound for every step, a bigger Ppomo that grows as you squeeze,
   and no chart at the bottom of the playing screen (it is in the debug view, D).
   Keys (for me): B Bluetooth  C USB  Z re-zero  S save CSV  D debug  F fullscreen  R reset  M sound on/off  [ ] volume
+                 - = fill faster/slower   , . squeeze threshold lower/higher (shown and remembered in D)
                  hold SPACE = fake squeeze
+  Dec 5: BMP280 sensor (reads up to ~+90 hPa above room pressure) and a squeaker in the belly: a squeeze is a short
+  spike, every squeeze gives at least one puff step, and the dip below zero after letting go is ignored.
   Written with help from Claude.
 */
 import { FilesetResolver, FaceDetector } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
@@ -30,9 +33,14 @@ import { createSound } from './sound.js';
 
 // ---------- settings to tune ----------
 const RESTING = 1.0;        // hPa below which the squishy counts as untouched (same as the Arduino)
-const PRESS_ON = 3.0;       // a squeeze starts above this (hPa)
+let PRESS_ON = 3.0;         // a squeeze starts above this (hPa)              live: , and .
 const PRESS_OFF = 1.5;      // and ends below this
-const AMOUNT_FULL = 60;     // hPa·s of squeezing to puff Ppomo all the way (lower = fills faster)
+let AMOUNT_FULL = 60;       // hPa·s of squeezing to puff Ppomo all the way     live: - and = (lower = fills faster)
+const MIN_STEP = 1 / 12;    // every squeeze puffs at least one step, even a short one. With a squeaker in the belly the
+                            // air escapes, so a squeeze is a short spike (small hPa·s) and would hardly fill Ppomo.
+// the live values (keys above) are remembered in this browser
+try { const t = JSON.parse(localStorage.getItem('ppomo-tune') || '{}'); if (t.on) PRESS_ON = t.on; if (t.full) AMOUNT_FULL = t.full; } catch (e) {}
+function saveTune() { try { localStorage.setItem('ppomo-tune', JSON.stringify({ on: PRESS_ON, full: AMOUNT_FULL })); } catch (e) {} }
 const LEAK_AFTER = 3000;    // ms without squeezing before air starts leaking out
 const LEAK_PER_SEC = 0.06;  // how much puff leaks per second (1 = full)
 const END_AFTER = 15000;    // ms without squeezing before Ppomo floats away
@@ -62,7 +70,7 @@ for (let i = 0; i < FRAMES; i++) {
 }
 
 // ---------- state ----------
-let delta = 0, maxSeen = 30, lastSample = 0;
+let delta = 0, maxSeen = 30, lastSample = 0, lastPress = null;
 let fakeOn = false, fake = 0;
 let pressing = false, press = null;         // the squeeze in progress: { start, amount, peak }
 let state = 'idle';                          // idle -> session -> leaving -> idle
@@ -151,6 +159,9 @@ function feed(text) {                                   // both connections end 
 // Ppomo the board reads a steady few hPa (or more) even when nobody touches it. A real squeeze rises and falls;
 // a closed body just sits there. So: if the reading stays flat for STUCK_MS it becomes the new zero.
 // It also follows slow drift while resting, and Z zeroes by hand.
+// Below zero is NOT taken as a new zero at once: with a squeaker (or a leaky face) the air goes out while you
+// squeeze, so just after you let go the reading dips below zero and then comes back as air leaks in again. Taking
+// the dip as zero made that return look like a new squeeze. A dip that stays (flat for STUCK_MS) still becomes zero.
 const STUCK_MS = 6000, FLAT_HPA = 0.6;
 let base = 0, flatSince = 0, flatRef = 0, zeroNext = true;
 function zeroed(raw) {
@@ -159,9 +170,8 @@ function zeroed(raw) {
   if (Math.abs(raw - flatRef) > FLAT_HPA) { flatRef = raw; flatSince = now; }
   else if (now - flatSince > STUCK_MS && Math.abs(raw - base) > PRESS_OFF) base = raw;   // stuck high (or low): new zero
   let v = raw - base;
-  if (v < RESTING) base += (raw - base) * 0.01;          // follow slow changes only while resting
-  if (v < 0) { base = raw; v = 0; }                       // below zero: zero was too high
-  return v;
+  if (v >= 0 && v < RESTING) base += (raw - base) * 0.01; // follow slow upward drift only while resting
+  return Math.max(0, v);                                  // a dip below zero counts as resting
 }
 function showConnect(show) { connectBtn.hidden = !show; usbBtn.hidden = !show || !('serial' in navigator); }
 
@@ -234,7 +244,7 @@ function sample(v) {
 
   if (!pressing && v > PRESS_ON) {
     pressing = true;
-    press = { start: now, amount: 0, peak: 0 };
+    press = { start: now, amount: 0, peak: 0, puffAtStart: puff };
     if (state !== 'session') startSession(now);
     sound.squish(Math.min(1, v / 20));
     leaking = false;
@@ -255,6 +265,14 @@ function sample(v) {
 
 function endPress(now) {
   pressing = false;
+  if (press && now > fullUntil && puff < press.puffAtStart + MIN_STEP) {   // a short spike still gives one step
+    puff = Math.min(1, press.puffAtStart + MIN_STEP);
+    const step = Math.floor(puff * STEPS);
+    if (step > lastStep) { sound.bubble(puff); bump = 1; }
+    lastStep = step;
+    if (puff >= 1) celebrate(now);
+  }
+  if (press) lastPress = { amount: press.amount, peak: press.peak };
   if (press && press.amount > 0.05) {
     session.squeezes.push({ t: press.start - session.start, amount: press.amount });
     addLog(press);
@@ -410,12 +428,14 @@ function drawTimeline(now) {
 }
 
 function drawDebug(now) {
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, 10, 400, 92);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, 10, 470, 132);
   ctx.fillStyle = '#fff'; ctx.font = '13px monospace'; ctx.textAlign = 'left';
   ctx.fillText(`fps ${fps.toFixed(0)}  detector ${detector ? 'on' : 'loading'}`, 20, 30);
   ctx.fillText(`delta ${delta.toFixed(1)} hPa  zero ${base.toFixed(1)}  ${pressing ? 'PRESSING' : 'resting'}`, 20, 50);
   ctx.fillText(`puff ${(puff * 100).toFixed(0)}%  state ${state}`, 20, 70);
   ctx.fillText(`face ${face && now - lastFaceAt < 1500 ? 'yes' : 'no'}  log ${log.length}`, 20, 90);
+  ctx.fillText(`last squeeze ${lastPress ? `${lastPress.amount.toFixed(1)} hPa·s, peak ${lastPress.peak.toFixed(1)} hPa` : '-'}`, 20, 110);
+  ctx.fillText(`PRESS_ON ${PRESS_ON.toFixed(1)} (, .)   AMOUNT_FULL ${AMOUNT_FULL} (- =)`, 20, 130);
   if (face && now - lastFaceAt < 1500) {
     ctx.strokeStyle = '#7fd'; ctx.strokeRect(face.x, face.y, face.w, face.h);
   }
@@ -450,6 +470,10 @@ addEventListener('keydown', (e) => {
   if (k === 'd') debug = !debug;
   if (k === 'z') zeroNext = true;                 // re-zero now (nobody touching Ppomo)
   if (k === 'm') sound.setMuted(!sound.muted);
+  if (k === '-') { AMOUNT_FULL = Math.max(5, AMOUNT_FULL - 5); saveTune(); }       // fills faster
+  if (k === '=') { AMOUNT_FULL = Math.min(300, AMOUNT_FULL + 5); saveTune(); }     // fills slower
+  if (k === ',') { PRESS_ON = Math.max(PRESS_OFF + 0.5, +(PRESS_ON - 0.5).toFixed(1)); saveTune(); }   // lighter squeezes count
+  if (k === '.') { PRESS_ON = Math.min(30, +(PRESS_ON + 0.5).toFixed(1)); saveTune(); }
   if (k === '[') sound.setVolume(sound.volume - 0.1);
   if (k === ']') sound.setVolume(sound.volume + 0.1);
   if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
