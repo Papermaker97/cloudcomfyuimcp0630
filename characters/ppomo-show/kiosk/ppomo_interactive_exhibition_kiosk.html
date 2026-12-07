@@ -330,6 +330,11 @@
       border-right: 3px solid var(--pink-deep);
       border-bottom: 3px solid var(--pink-deep);
     }
+    #speech-bubble.below::after {
+      top: -11px;
+      bottom: auto;
+      transform: translateX(-50%) rotate(225deg);
+    }
     #speech-bubble.pop {
       transform: translate(-50%, -6px) scale(1.08);
     }
@@ -2208,12 +2213,12 @@
       ppomoRoot.position.set(x, y, 0);
       ppomoRoot.scale.setScalar(k);
       ppomoRoot.updateMatrixWorld(true);
-      let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const p of FIT_BOX) {
         _v.copy(p).applyMatrix4(ppomoRoot.matrixWorld).project(camera);
-        x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y1 = Math.max(y1, _v.y);
+        x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y);
       }
-      return { x0, x1, y1 };
+      return { x0, x1, y0, y1 };
     }
     const fitsH = (b) => b.y1 <= FRAME_LIMIT;
     const fitsW = (b) => b.x1 - b.x0 <= 2 * FRAME_LIMIT;
@@ -2226,11 +2231,14 @@
     function fitInFrame(x, y, baseScale, wantScale) {
       // 1. never wider than the frame (in a narrow 9:16 frame this can mean smaller than the base size)
       let k = largest(x, y, baseScale * 0.2, wantScale, fitsW);
-      // 2. not over the top: grow less, then get smaller down to 70% of the base size...
-      if (!fitsH(screenBox(x, y, k))) k = largest(x, y, Math.min(k, baseScale * 0.7), k, fitsH);
-      // ...then sit lower
+      // 2. not over the top: sit lower (over the forehead) so it can still grow in full. A visitor who
+      //    stands close has the top of the head out of the frame, and Ppomo must still be seen growing.
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
       let b = screenBox(x, y, k);
-      for (let i = 0; i < 60 && b.y1 > FRAME_LIMIT; i++) { y -= 0.03; b = screenBox(x, y, k); }
+      for (let i = 0; i < 4 && b.y1 > FRAME_LIMIT; i++) { y -= (b.y1 - FRAME_LIMIT) * halfH * 1.02; b = screenBox(x, y, k); }
+      // ...and only if it is taller than the whole frame, smaller
+      if (!fitsH(b)) { k = largest(x, y, baseScale * 0.2, k, (bb) => bb.y1 - bb.y0 <= 2 * FRAME_LIMIT * 0.9); b = screenBox(x, y, k);
+        for (let i = 0; i < 4 && b.y1 > FRAME_LIMIT; i++) { y -= (b.y1 - FRAME_LIMIT) * halfH * 1.02; b = screenBox(x, y, k); } }
       // over the left or right edge: slide in
       b = screenBox(x, y, k);
       const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z * camera.aspect;
@@ -2402,8 +2410,17 @@
       if (state.ppomoBox) {
         const fh = frameEl.clientHeight;
         // (the bubble is zoomed: work in screen pixels, then divide by the zoom for its own 'top')
-        const top = (1 - state.ppomoBox.y1) / 2 * fh - speechBubble.getBoundingClientRect().height - 14 * uiZoom;
-        speechBubble.style.top = `${Math.max(64 * uiZoom, Math.min(top, fh * 0.6)) / uiZoom}px`;
+        const fw = frameEl.clientWidth;
+        const bh = speechBubble.getBoundingClientRect().height, bw = speechBubble.getBoundingClientRect().width;
+        const above = (1 - state.ppomoBox.y1) / 2 * fh - bh - 14 * uiZoom;
+        // no room above Ppomo (it sits at the top of the frame): put the bubble under it, never over it
+        const below = above < 64 * uiZoom;
+        const top = below ? (1 - state.ppomoBox.y0) / 2 * fh + 14 * uiZoom : above;
+        speechBubble.classList.toggle('below', below);
+        speechBubble.style.top = `${Math.max(64 * uiZoom, Math.min(top, fh - bh - 10 * uiZoom)) / uiZoom}px`;
+        // follow Ppomo left/right, kept inside the frame
+        const cx = (state.ppomoBox.x0 + state.ppomoBox.x1 + 2) / 4 * fw;
+        speechBubble.style.left = `${Math.max(bw / 2 + 8, Math.min(cx, fw - bw / 2 - 8)) / uiZoom}px`;
       }
 
       // Render 2D Particles
