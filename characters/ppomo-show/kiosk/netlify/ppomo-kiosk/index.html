@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script type="importmap">
     {
       "imports": {
@@ -337,7 +338,7 @@
     #celebrate-banner {
       position: absolute;
       left: 50%;
-      bottom: 150px;           /* low, above the buttons: Ppomo sits up top on the head */
+      bottom: 118px;           /* low, above the buttons: Ppomo sits up top on the head */
       transform: translate(-50%, -10px) scale(0.85);
       opacity: 0;
       pointer-events: none;
@@ -611,6 +612,15 @@
       margin: 0;
     }
 
+    /* step 2: the card on the left, the QR codes on the right */
+    .modal-card.wide { width: min(100%, 560px); }
+    .card-row { display: flex; gap: 14px; align-items: center; justify-content: center; }
+    .card-row #photocard-preview { flex: 1 1 0; min-width: 0; max-width: 185px; margin: 6px 0; }
+    .qr-col { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .qr-box { display: none; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--cocoa); }
+    .qr-box.show { display: flex; }
+    .qr-box img { width: 118px; height: 118px; image-rendering: pixelated; background: #fff; border: 3px solid #F6CBD6; border-radius: 12px; padding: 4px; }
+    #btn-photo-qr { font-size: 13px; padding: 10px 14px; }
     #photocard-preview {
       width: 100%;
       max-width: 240px;
@@ -729,7 +739,14 @@
               <div class="companion-badge" id="companion-badge"></div>
               <p class="companion-msg" id="companion-msg"></p>
             </div>
-            <img id="photocard-preview" alt="Ppomo Photo Card Preview" />
+            <div class="card-row">
+              <img id="photocard-preview" alt="Ppomo Photo Card Preview" />
+              <div class="qr-col">
+                <button id="btn-photo-qr" class="btn-squeeze" type="button">📱 Get it on my phone</button>
+                <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
+                <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
+              </div>
+            </div>
             <div class="action-row" style="margin-top:12px;">
               <button id="btn-download-card" class="btn-squeeze" type="button">Download Photo Card (.png)</button>
               <button id="btn-fomo-back" class="op-btn" type="button">Pick Another</button>
@@ -1890,6 +1907,7 @@
 
       fomoStep1.style.display = 'none';
       fomoStep2.style.display = 'block';
+      showShare();
     }
 
     function renderPhotoCard(item) {
@@ -1985,6 +2003,7 @@
       modalTitle.textContent = 'What gave you FOMO today?';
       fomoStep1.style.display = 'block';
       fomoStep2.style.display = 'none';
+      document.querySelector('#fomo-modal .modal-card').classList.remove('wide');
       fomoModal.classList.add('open');
     });
     document.getElementById('modal-close').addEventListener('click', () => fomoModal.classList.remove('open'));
@@ -1992,7 +2011,60 @@
       modalTitle.textContent = 'What gave you FOMO today?';
       fomoStep1.style.display = 'block';
       fomoStep2.style.display = 'none';
+      document.querySelector('#fomo-modal .modal-card').classList.remove('wide');
     });
+    // ---- QR codes on the card screen ----
+    // SHARE: fill these in. Instagram: the profile link. Cloudinary (free): an UNSIGNED upload preset, so the
+    // page can put the card online when the visitor asks (the button) and show a QR to it. Empty = hidden.
+    const SHARE = {
+      instagram: '',             // e.g. 'https://instagram.com/ppomo.fomo'
+      instagramLabel: 'Follow Ppomo',
+      cloudinaryCloud: '',       // Cloudinary "cloud name"
+      cloudinaryPreset: '',      // an unsigned upload preset name
+    };
+    const qrPhoto = document.getElementById('qr-photo');
+    const qrInsta = document.getElementById('qr-insta');
+    const btnPhotoQr = document.getElementById('btn-photo-qr');
+    function qrDataUrl(text) {
+      const q = window.qrcode(0, 'M');
+      q.addData(text);
+      q.make();
+      return q.createDataURL(6, 2);
+    }
+    function showShare() {
+      document.querySelector('#fomo-modal .modal-card').classList.add('wide');
+      qrPhoto.classList.remove('show');
+      btnPhotoQr.style.display = (SHARE.cloudinaryCloud && SHARE.cloudinaryPreset) ? '' : 'none';
+      btnPhotoQr.disabled = false;
+      btnPhotoQr.textContent = '📱 Get it on my phone';
+      if (SHARE.instagram && window.qrcode) {
+        qrInsta.querySelector('img').src = qrDataUrl(SHARE.instagram);
+        document.getElementById('qr-insta-label').textContent = SHARE.instagramLabel;
+        qrInsta.classList.add('show');
+      } else qrInsta.classList.remove('show');
+    }
+    btnPhotoQr.addEventListener('click', async () => {
+      if (!lastPhotoDataUrl || !window.qrcode) return;
+      btnPhotoQr.disabled = true;
+      btnPhotoQr.textContent = 'Making your QR…';
+      try {
+        const fd = new FormData();
+        fd.append('file', lastPhotoDataUrl);
+        fd.append('upload_preset', SHARE.cloudinaryPreset);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${SHARE.cloudinaryCloud}/image/upload`, { method: 'POST', body: fd });
+        const js = await res.json();
+        if (!js.secure_url) throw new Error(js.error ? js.error.message : 'no url');
+        qrPhoto.querySelector('img').src = qrDataUrl(js.secure_url);
+        qrPhoto.classList.add('show');
+        btnPhotoQr.style.display = 'none';
+      } catch (e) {
+        console.warn('photo upload failed', e);
+        btnPhotoQr.disabled = false;
+        btnPhotoQr.textContent = 'Try again';
+        showToast('No internet? Ask the host to save your card.');
+      }
+    });
+
     document.getElementById('btn-download-card').addEventListener('click', () => {
       if (!lastPhotoDataUrl) return;
       const a = document.createElement('a');
@@ -2102,7 +2174,14 @@
       camera.updateProjectionMatrix();
       fxCanvas.width = w;
       fxCanvas.height = h;
+      // The buttons, banners and the FOMO window were sized for a ~540 px wide frame: on a big screen
+      // scale them up with the frame (CSS zoom), so kids can read and tap them.
+      uiZoom = Math.max(1, Math.min(2.4, w / 540));
+      for (const el of zoomEls) el.style.zoom = String(uiZoom);
     }
+    let uiZoom = 1;
+    const zoomEls = ['ui-layer', 'fomo-modal', 'celebrate-banner', 'toast', 'speech-bubble', 'debug-panel']
+      .map((id) => document.getElementById(id)).filter(Boolean);
     window.addEventListener('resize', resize);
     function applyStage() {
       document.documentElement.style.setProperty('--stage-ar', String(tune.stageAr));
@@ -2322,8 +2401,9 @@
       // Speech bubble just above Ppomo (below the top bar)
       if (state.ppomoBox) {
         const fh = frameEl.clientHeight;
-        const top = (1 - state.ppomoBox.y1) / 2 * fh - speechBubble.offsetHeight - 14;
-        speechBubble.style.top = `${Math.max(64, Math.min(top, fh * 0.6))}px`;
+        // (the bubble is zoomed: work in screen pixels, then divide by the zoom for its own 'top')
+        const top = (1 - state.ppomoBox.y1) / 2 * fh - speechBubble.getBoundingClientRect().height - 14 * uiZoom;
+        speechBubble.style.top = `${Math.max(64 * uiZoom, Math.min(top, fh * 0.6)) / uiZoom}px`;
       }
 
       // Render 2D Particles
