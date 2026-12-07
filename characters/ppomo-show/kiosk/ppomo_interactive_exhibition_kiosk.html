@@ -11,7 +11,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
       }
     }
   </script>
@@ -683,6 +684,7 @@
 
   <script type="module">
     import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // =========================================================================
     // 1. PERSISTENT TUNING, CONSTANTS & STATE MACHINE
@@ -694,6 +696,7 @@
       fillSpeed: 1.0,      // multiplier: 1 = AMOUNT_FULL hPa·s of squeezing puffs Ppomo all the way
       volume: 0.75,        // master audio gain (0..1)
       muted: false,
+      headLift: 0.45,      // how far above the face box's top edge the top of the head is (x face height); arrow keys
     };
 
     function loadTune() {
@@ -710,7 +713,7 @@
 
     const tune = loadTune();
 
-    const START = 0.6;          // on the head Ppomo starts at 60% of the old size (cute, room to grow)
+    const START = 0.3;          // on the head Ppomo starts small (half of the v1 kiosk size), room to grow
     const GROW = 1.2;           // fully puffed: 2.2x the start size (fitInFrame keeps it inside the screen)
     const PUFF_STEPS = 12;
     // squeeze detection, same numbers as the playtest page
@@ -763,6 +766,8 @@
       smoothFaceX: 0.5,
       smoothFaceY: 0.42,
       smoothFaceW: 0.24,
+      faceH: 0.3,            // face box height, 0..1 of the frame
+      smoothFaceH: 0.3,
       smoothFaceTilt: 0,
       debugOpen: false,
       customTint: new THREE.Color('#FAD0D8'),
@@ -1172,7 +1177,11 @@
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
     camera.position.set(0, 0.55, 5.2);
 
-    scene.add(new THREE.HemisphereLight(0xfffcf7, 0xf7b5c6, 1.3));
+    // a soft room to reflect (the jelly's shine)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+    scene.environmentIntensity = 0.4;
+    scene.add(new THREE.HemisphereLight(0xfffcf7, 0xf7b5c6, 1.1));
     const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.05);
     keyLight.position.set(3.2, 5.0, 4.5);
     scene.add(keyLight);
@@ -1257,19 +1266,41 @@
     scene.add(ppomoRoot);
 
     const bodyGeo = buildSurfaceNetsGeometry();
+    bodyGeo.computeBoundingBox();
+    const BODY_BOTTOM = bodyGeo.boundingBox.min.y;   // the arch's hanging edges; its middle is HEAD_ARCH higher
     const bodyMat = applyDeformShader(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: state.customTint,
         vertexColors: true,
-        roughness: 0.82,
+        roughness: 0.16,        // jelly: smooth, wet-looking highlights
         metalness: 0.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        sheen: 0.5,
+        sheenColor: new THREE.Color('#FFE3EA'),
+        sheenRoughness: 0.4,
+        envMapIntensity: 0.9,
         transparent: true,
-        opacity: 0.82,          // slightly see-through, like the silicone
+        opacity: 0.7,           // see-through in the middle, denser at the edges (see JELLY below)
       }),
       'body'
     );
     // Depth first (draws nothing visible), so the see-through body shows only its front surface,
     // not its own back and bottom through itself.
+    // JELLY: like a gummy, see-through where you look straight in, denser and glowing at the edges
+    {
+      const deformCompile = bodyMat.onBeforeCompile;
+      bodyMat.onBeforeCompile = (shader, r) => {
+        deformCompile(shader, r);
+        shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
+          #include <dithering_fragment>
+          float jf = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.0, 0.78, 0.86) + vec3(0.10, 0.02, 0.05), jf * 0.8);
+          gl_FragColor.a = clamp(gl_FragColor.a + jf * 0.3, 0.0, 1.0);
+        `);
+      };
+      bodyMat.customProgramCacheKey = () => 'ppomo-kiosk-body-jelly-v1';
+    }
     const bodyDepth = new THREE.Mesh(bodyGeo, applyDeformShader(new THREE.MeshBasicMaterial({ colorWrite: false }), 'body'));
     ppomoRoot.add(bodyDepth);
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
@@ -1694,8 +1725,9 @@
           const toFY = (py) => (py * k - (vh * k - fh) / 2) / fh;
           // Mirror X because webcam is horizontally flipped
           state.faceX = 1.0 - toFX(bb.originX + bb.width * 0.5);
-          state.faceY = toFY(bb.originY + bb.height * 0.15);
+          state.faceY = toFY(bb.originY);                 // top edge of the face box (about the eyebrows)
           state.faceW = bb.width * k / fw;
+          state.faceH = bb.height * k / fh;
           if (det.keypoints && det.keypoints.length >= 2) {
             const dx = det.keypoints[1].x - det.keypoints[0].x;
             const dy = det.keypoints[1].y - det.keypoints[0].y;
@@ -1932,6 +1964,11 @@
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
       }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        tune.headLift = Math.max(-0.3, Math.min(1.2, +(tune.headLift + (e.key === 'ArrowUp' ? 0.05 : -0.05)).toFixed(2)));
+        saveTune(); showToast(`Head height ${tune.headLift}`);
+      }
       else if (k === 's') saveCSV();
       else if (k === 'r') resetSession();
       else if (k === 'm') btnSound.click();
@@ -2041,6 +2078,7 @@
       state.smoothFaceX += (state.faceX - state.smoothFaceX) * fk;
       state.smoothFaceY += (state.faceY - state.smoothFaceY) * fk;
       state.smoothFaceW += (state.faceW - state.smoothFaceW) * fk;
+      state.smoothFaceH += (state.faceH - state.smoothFaceH) * fk;
       state.smoothFaceTilt += (state.faceTilt - state.smoothFaceTilt) * fk;
 
       // The FOMO card window is open: Ppomo waits (no leak, no leaving). Untouched for 60 s: close it.
@@ -2133,8 +2171,12 @@
       const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
       const visW = visH * camera.aspect;
 
-      const headX = (state.smoothFaceX - 0.5) * visW * 0.85;
-      const headY = (0.5 - state.smoothFaceY) * visH * 0.82 + 0.52;
+      // The top of the head, from the face box: its top edge is about the eyebrows, the crown is
+      // headLift x face height above it. Ppomo's arched bottom (its middle) sits right there.
+      const headX = (state.smoothFaceX - 0.5) * visW;
+      const headTopY = camera.position.y + (0.5 - (state.smoothFaceY - tune.headLift * state.smoothFaceH)) * visH;
+      const onHeadScale = (0.52 + state.smoothFaceW * 0.9) * START;
+      const headY = headTopY - (BODY_BOTTOM + HEAD_ARCH - 0.04) * onHeadScale;
       const idleBob = Math.sin(now * 0.0028) * 0.10;
       // idle: Ppomo sits in the middle of the round dome (dome = min(74% of the frame, 340px) wide, centred;
       // Ppomo is about 2.0 wide and 1.1 tall in its own units)
@@ -2148,7 +2190,7 @@
 
       // Whole-body growth (START, GROW), but never out of the frame: first it grows less, then it gets
       // a little smaller (down to 70%), then it sits lower, and it slides in from the left/right edge.
-      const baseScale = THREE.MathUtils.lerp(idleScale, (0.52 + state.smoothFaceW * 0.9) * START, state.dropProgress);
+      const baseScale = THREE.MathUtils.lerp(idleScale, onHeadScale, state.dropProgress);
       fitInFrame(
         THREE.MathUtils.lerp(0, headX, state.dropProgress),
         THREE.MathUtils.lerp(idleY, headY, state.dropProgress),
