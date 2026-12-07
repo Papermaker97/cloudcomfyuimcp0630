@@ -86,6 +86,12 @@
       overflow: hidden;
     }
 
+    /* A portrait display (monitor turned 90 deg): the frame fills the whole screen, no border */
+    @media (max-aspect-ratio: 10/16) {
+      #app-shell { padding: 0; }
+      #kiosk-frame { width: 100%; min-width: 0; border: 0; border-radius: 0; box-shadow: none; }
+    }
+
     @media (min-aspect-ratio: 4/3) {
       #kiosk-frame {
         width: min(92vw, calc((100vh - 36px) * 1.18));
@@ -93,7 +99,7 @@
     }
 
     /* Mirrored Webcam Feed */
-    #webcam {
+    #webcam, #cam-rot {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -598,6 +604,7 @@
     <div id="kiosk-frame">
       <!-- Mirrored Webcam -->
       <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="cam-rot" style="display:none"></canvas>
       <div id="cam-vignette"></div>
 
       <!-- Idle Pastel Showcase Dome -->
@@ -696,6 +703,7 @@
       fillSpeed: 1.0,      // multiplier: 1 = AMOUNT_FULL hPa·s of squeezing puffs Ppomo all the way
       volume: 0.75,        // master audio gain (0..1)
       muted: false,
+      camRot: 0,           // the webcam mounted sideways: 90 or 270 (V key). 0 = normal
       headLift: 0.45,      // how far above the face box's top edge the top of the head is (x face height); arrow keys
     };
 
@@ -782,6 +790,27 @@
     // UI References
     const frameEl = document.getElementById('kiosk-frame');
     const videoEl = document.getElementById('webcam');
+    // Camera turned sideways (V key): the picture is turned upright into this canvas, which then stands in for
+    // the video everywhere (screen, face detection, photo). A 16:9 camera on its side fills a 9:16 screen with
+    // its whole picture instead of a thin middle strip.
+    const camRotEl = document.getElementById('cam-rot');
+    const camRotCtx = camRotEl.getContext('2d');
+    function camSource() {
+      if (!tune.camRot || videoEl.readyState < 2 || !videoEl.videoWidth) return { el: videoEl, w: videoEl.videoWidth, h: videoEl.videoHeight };
+      return { el: camRotEl, w: camRotEl.width, h: camRotEl.height };
+    }
+    function updateCamRot() {
+      const on = !!tune.camRot;
+      camRotEl.style.display = on ? 'block' : 'none';
+      videoEl.style.visibility = on ? 'hidden' : 'visible';
+      if (!on || videoEl.readyState < 2 || !videoEl.videoWidth) return;
+      const vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+      if (camRotEl.width !== vh || camRotEl.height !== vw) { camRotEl.width = vh; camRotEl.height = vw; }
+      camRotCtx.setTransform(1, 0, 0, 1, 0, 0);
+      camRotCtx.translate(vh / 2, vw / 2);
+      camRotCtx.rotate((tune.camRot === 90 ? 1 : -1) * Math.PI / 2);
+      camRotCtx.drawImage(videoEl, -vw / 2, -vh / 2, vw, vh);
+    }
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
     const threeCanvas = document.getElementById('three-canvas');
@@ -1711,12 +1740,13 @@
       if (!faceDetector || videoEl.readyState < 2 || now - lastDetectMs < 45) return;
       lastDetectMs = now;
       try {
-        const res = faceDetector.detectForVideo(videoEl, now);
+        const src = camSource();
+        const res = faceDetector.detectForVideo(src.el, now);
         if (res.detections && res.detections.length > 0) {
           const det = res.detections[0];
           const bb = det.boundingBox;
-          const vw = videoEl.videoWidth || 640;
-          const vh = videoEl.videoHeight || 480;
+          const vw = src.w || 640;
+          const vh = src.h || 480;
           // The video fills the frame with object-fit: cover, so part of it is cut off. Map video pixels to
           // 0..1 of the frame the same way (in a 9:16 frame most of the 16:9 video's sides are cut).
           const fw = frameEl.clientWidth || vw, fh = frameEl.clientHeight || vh;
@@ -1821,13 +1851,14 @@
       const shot = document.createElement('canvas');
       shot.width = fw; shot.height = fh;
       const sg = shot.getContext('2d');
-      const vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+      const src = camSource();
+      const vw = src.w, vh = src.h;
       if (videoEl.readyState >= 2 && vw) {
         const k = Math.max(fw / vw, fh / vh);
         sg.save();
         sg.translate(fw, 0);
         sg.scale(-1, 1);
-        sg.drawImage(videoEl, (fw - vw * k) / 2, (fh - vh * k) / 2, vw * k, vh * k);
+        sg.drawImage(src.el, (fw - vw * k) / 2, (fh - vh * k) / 2, vw * k, vh * k);
         sg.restore();
       } else {
         const grad = sg.createLinearGradient(0, 0, 0, fh);
@@ -1969,6 +2000,10 @@
         tune.headLift = Math.max(-0.3, Math.min(1.2, +(tune.headLift + (e.key === 'ArrowUp' ? 0.05 : -0.05)).toFixed(2)));
         saveTune(); showToast(`Head height ${tune.headLift}`);
       }
+      else if (k === 'v') {
+        tune.camRot = tune.camRot === 0 ? 90 : tune.camRot === 90 ? 270 : 0;
+        saveTune(); updateCamRot(); showToast(tune.camRot ? `Camera on its side (${tune.camRot}°)` : 'Camera normal');
+      }
       else if (k === 's') saveCSV();
       else if (k === 'r') resetSession();
       else if (k === 'm') btnSound.click();
@@ -1991,6 +2026,8 @@
       const rect = frameEl.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
+      // a 4K screen: keep the 3D drawing to about 4 million pixels so it stays smooth
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(4.0e6 / (w * h))));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -2071,6 +2108,7 @@
         sample(0);
       }
 
+      updateCamRot();
       detectFace(now);
 
       // Smooth face tracking
