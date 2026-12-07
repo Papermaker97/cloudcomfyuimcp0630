@@ -31,7 +31,28 @@ Goal: someone walking by understands "squeeze it" at once; every squeeze feels c
 5. **Operator UI:** connect buttons and the "click to turn on sound" note small, rounded, in a corner; they still hide when connected.
 Check: hold SPACE to fake squeezes and walk through idle → session → full → leaving. Check fullscreen (F) at 1280×720 and 1920×1080.
 
-## 4. Current code (complete)
+## 4. Final 3D model (for a live three.js Ppomo with real squash)
+The current page uses **pre-rendered sprites** of an older model (v6 concept). The final, as-built Ppomo is the cast silicone body with the **v5.1 face plate** (classic face: small dot eyes, little nose, "w" mouth; cream plate with a 2 mm rounded rim over the pink silicone). Files are in `ppomo-final-3d/`:
+
+| File | What |
+|---|---|
+| `ppomo-final-light.glb` | **use this on the web**: ~47k triangles, 0.85 MB. 3 meshes/materials: `body` (pink #F7B5C6), `faceplate` (cream #FFF6EC), `features` (dark #3C3A46) |
+| `ppomo-final.glb` | full resolution (~216k triangles, 3.9 MB), same 3 parts |
+| `ppomo-final-body.stl`, `-faceplate.stl`, `-features.stl` | same parts in **mm**, body frame (z up, face toward −y) |
+| `ppomo-final-preview.png` | how the light GLB looks in three.js (front, 3/4) |
+| `make_ppomo_final_3d.py` | the script that made them |
+| `ppomo-v6.html` | the old concept model page (three.js, SDF). Reference only: it shows where the **puff regions** are (cheek pouches at the lower sides of the face, belly underneath, two butt lobes at the rear) and the order cheeks → belly → butt |
+
+GLB frame: **metres, y up, the face looks toward +z**, bottom at y = 0. Size 74.8 mm wide (x), 52.2 mm tall (y), ~112 mm long (z) — scale it up in the scene. Body mesh is watertight; the face plate sits on the front (its rim is ~2 mm proud of the silicone).
+
+### Ideas for live squash (replace the sprites)
+- Load `ppomo-final-light.glb` with `GLTFLoader`; put it on the head with the same anchor as `drawPpomo` (bottom-middle on top of the face box). Use a transparent three.js canvas over the video, or draw the video as a texture.
+- **Squish while squeezing:** vertex shader (or CPU per frame on ~30k vertices) that squashes y and bulges x/z, strength = `squish` (0..1, already computed in `update`), with a spring (overshoot/wobble) on release. Keep the face plate + features rigid-ish (move them with the body surface but don't stretch them much).
+- **Puff = inflation by region:** push vertices outward along their normals with weights from soft spheres at the cheeks, belly, butt; driven by `shownPuff` (0..1) in the same order the sprites used (cheeks first, then belly, then butt). Also the whole body can grow (`GROW`).
+- Jiggle on each puff step (`bump`), on landing, and the 3 s celebration wobble (`fullUntil`).
+- Keep it fast on an old laptop: one light GLB, `MeshStandardMaterial` or `MeshToonMaterial`, no shadows or a cheap blob shadow, devicePixelRatio capped at 1–1.5. Fall back to the sprites if WebGL fails.
+
+## 5. Current code (complete)
 
 ### playtest/index.html
 ```html
