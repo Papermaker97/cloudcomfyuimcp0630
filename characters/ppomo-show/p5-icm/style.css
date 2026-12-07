@@ -1,0 +1,6 @@
+html, body { margin: 0; padding: 0; overflow: hidden; background: #2b2833; font-family: system-ui, sans-serif; }
+canvas { display: block; }
+.conn { position: fixed; right: 16px; font: inherit; border-radius: 999px; border: 1px solid #ffffff55;
+        color: #3C3A46; cursor: pointer; }
+#connect { bottom: 16px; padding: 8px 16px; background: #ffffffdd; }
+#usb { bottom: 60px; padding: 4px 12px; font-size: 12px; background: #ffffff99; }
