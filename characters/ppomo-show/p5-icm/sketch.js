@@ -6,7 +6,7 @@
     The web part of Ppomo, my Winter Show piece. Ppomo is a soft silicone creature you squeeze when you feel FOMO
     (the idea: making what scares us cute makes it lighter to carry). In this sketch you stand in front of the
     camera, and a Ppomo sits on top of your head. Every squeeze of the real Ppomo puffs the screen Ppomo up
-    (cheeks, then belly, then butt). Fully puffed: hearts and a chime, then it lets the air out.
+    (cheeks, then belly, then the whole body). Fully puffed: hearts and a chime, then it lets the air out.
     Stop squeezing and the air slowly leaks out. Walk away and it floats off, waiting for the next person.
     (Class split for the whole Ppomo: PComp = the device, ICM = this web part, Applications = the play idea.)
 
@@ -25,7 +25,7 @@
   Works now
     * camera + ml5 FaceMesh: Ppomo sits on the head, follows it and tilts with it
     * Bluetooth and USB connection code, re-zeroing, squeeze detection (amount = pressure x time, every squeeze
-      gives at least one puff step), 24 pre-rendered puff pictures, drop-in, squish, bounce, grow, hearts,
+      gives at least one puff step), Ppomo drawn with p5 shapes (no image files), drop-in, squish, bounce, grow, hearts,
       leak, float away, sounds (Web Audio), debug view, CSV log of every squeeze
   Not yet / not checked
     * Bluetooth and USB inside the p5 web editor's preview: not checked yet (they worked in the stand-alone page)
@@ -35,7 +35,7 @@
 
   Credits
     ml5.js FaceMesh (docs.ml5js.org), p5.js reference, MDN Web Bluetooth / Web Serial / Web Audio API,
-    The Coding Train FaceMesh video. The Ppomo pictures are renders of my own 3D model.
+    The Coding Train FaceMesh video. Ppomo character design is my own.
 */
 
 // ---------- settings to tune ----------
@@ -50,7 +50,6 @@ const LEAK_AFTER = 3000;    // ms without squeezing before air starts leaking ou
 const LEAK_PER_SEC = 0.06;  // how much puff leaks per second (1 = full)
 const END_AFTER = 15000;    // ms without squeezing before Ppomo floats away
 const NO_FACE_END = 8000;   // ms without a face before Ppomo floats away
-const FRAMES = 24;          // sprites/puff-00.png ... puff-23.png
 const SIZE_ON_HEAD = 2.1;   // Ppomo width compared to the face width
 const GROW = 0.7;           // fully puffed, Ppomo is 1.7x bigger
 const STEPS = 12;           // one "blop" for every 1/12 of a full puff
@@ -58,7 +57,6 @@ const HEAD_ABOVE = 0.18;    // the top of the head is this much (x face height) 
 
 // ---------- state ----------
 let cam, faceMesh, faces = [];
-const sprites = [];
 let sound;
 let connectBtn, usbBtn;
 let lastStep = 0, leaking = false, bump = 0;
@@ -77,7 +75,6 @@ let squeezeLog = [];
 let debug = false, fps = 0, lastT = 0;
 
 function preload() {
-  for (let i = 0; i < FRAMES; i++) sprites.push(loadImage(`sprites/puff-${String(i).padStart(2, '0')}.png`));
   faceMesh = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: false });
 }
 
@@ -301,7 +298,7 @@ function update(now, dt) {
     ? { x: face.x + face.w / 2, y: face.y - face.h * HEAD_ABOVE, w: face.w * SIZE_ON_HEAD, angle: face.angle }
     : { x: width / 2, y: height * 0.62, w: Math.min(width, height) * 0.42, angle: 0 };
   // not enough room above the head: first make Ppomo smaller (down to 70% of the face width), then let it sit lower
-  const RATIO = 0.72 * 1.25;                        // sprite height / width, with room for puffing
+  const RATIO = 0.72 * 1.25;                        // Ppomo height / width, with room for puffing
   if (haveFace) target.w = Math.max(face.w * 0.7, Math.min(target.w, (target.y - 10) / RATIO));
   target.y = Math.max(target.y, target.w * RATIO + 10);
   const k = pp.w === 0 ? 1 : Math.min(1, dt * 10);
@@ -336,9 +333,7 @@ function draw() {
 }
 
 function drawPpomo(now) {
-  const img = sprites[Math.round(shownPuff * (FRAMES - 1))];
-  if (!img || !img.width) return;
-  const ar = img.height / img.width;
+  const ar = 0.72;                                  // Ppomo height / width
   // it grows with the air inside, but never past the top of the screen
   const room = (pp.y + pp.drop * height - 8) / (ar * 1.1);
   const w = Math.max(pp.w, Math.min(pp.w * (1 + GROW * shownPuff), room)), h = w * ar;
@@ -350,9 +345,37 @@ function drawPpomo(now) {
   translate(pp.x, pp.y + pp.drop * height);
   rotate(pp.angle);
   scale(sx, sy);
-  image(img, -w / 2, -h, w, h);                    // anchored at the bottom middle (where it touches the head)
+  drawPpomoShape(w, h, shownPuff);                 // anchored at the bottom middle (where it touches the head)
   drawingContext.globalAlpha = 1;
   pop();
+}
+
+// Ppomo made of p5 shapes. (0, 0) is the bottom middle. p = how puffed (0..1): cheeks first, then belly, then the whole body
+function drawPpomoShape(w, h, p) {
+  const cheek = constrain(p * 3, 0, 1), belly = constrain(p * 3 - 1, 0, 1), round = constrain(p * 3 - 2, 0, 1);
+  const bw = w * (0.86 + 0.14 * round), bh = h * (0.9 + 0.1 * round);
+  noStroke();
+  fill('#E89AAF');                                  // feet
+  ellipse(-w * 0.2, -h * 0.05, w * 0.22, h * 0.13);
+  ellipse(w * 0.2, -h * 0.05, w * 0.22, h * 0.13);
+  fill('#F7B5C6');                                  // body
+  ellipse(0, -bh / 2, bw, bh);
+  ellipse(-bw * 0.3, -bh * 0.9, w * 0.2, h * 0.22); // ears
+  ellipse(bw * 0.3, -bh * 0.9, w * 0.2, h * 0.22);
+  fill('#FAC6D3');                                  // belly
+  ellipse(0, -h * 0.24, w * (0.42 + 0.26 * belly), h * (0.26 + 0.18 * belly));
+  fill('#FFF6EC');                                  // face plate
+  ellipse(0, -h * 0.62, w * 0.5, h * 0.36);
+  fill(242, 154, 178, 150 + 100 * cheek);           // cheeks
+  ellipse(-w * 0.16, -h * 0.55, w * (0.07 + 0.07 * cheek), h * (0.05 + 0.05 * cheek));
+  ellipse(w * 0.16, -h * 0.55, w * (0.07 + 0.07 * cheek), h * (0.05 + 0.05 * cheek));
+  fill('#3C3A46');                                  // eyes and nose
+  ellipse(-w * 0.1, -h * 0.66, w * 0.045, h * 0.075);
+  ellipse(w * 0.1, -h * 0.66, w * 0.045, h * 0.075);
+  ellipse(0, -h * 0.6, w * 0.025, h * 0.02);
+  noFill(); stroke('#3C3A46'); strokeWeight(Math.max(1.5, w * 0.012));   // the "w" mouth
+  arc(-w * 0.022, -h * 0.57, w * 0.044, h * 0.05, 0, PI);
+  arc(w * 0.022, -h * 0.57, w * 0.044, h * 0.05, 0, PI);
 }
 
 function drawParticles() {
