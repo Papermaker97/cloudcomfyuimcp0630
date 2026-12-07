@@ -705,7 +705,8 @@
 
     const tune = loadTune();
 
-    const GROW = 0.7;
+    const START = 0.6;          // on the head Ppomo starts at 60% of the old size (cute, room to grow)
+    const GROW = 1.2;           // fully puffed: 2.2x the start size (fitInFrame keeps it inside the screen)
     const PUFF_STEPS = 12;
     // squeeze detection, same numbers as the playtest page
     const RESTING = 1.0;        // hPa: below this Ppomo counts as untouched
@@ -906,6 +907,8 @@
       return (k0 * (k0 - 1.0)) / k1;
     }
 
+    const HEAD_R = 1.2;       // radius of the head Ppomo sits on (Ppomo is about 1.6 wide)
+    const HEAD_ARCH = 0.28;   // how far the middle of the bottom is raised
     function ppomoSDF(x, y, z) {
       const ax = Math.abs(x);
       // 1. Main Loaf Torso
@@ -941,8 +944,11 @@
       d = smin(d, sdEllipsoid(ax - 0.68, y - 0.10, z - 0.72, 0.20, 0.11, 0.22), 0.05);
       d = smin(d, sdEllipsoid(ax - 0.80, y - 0.09, z + 0.64, 0.17, 0.10, 0.18), 0.05);
 
-      // 7. Flat Mochi Bottom at y = 0
-      return smax(d, -y, 0.12);
+      // 7. Arched bottom: hollowed by a sphere the size of a head, so Ppomo hugs a round head
+      //    (the middle is raised by HEAD_ARCH, the edges hang down a little)
+      const hy = y - (HEAD_ARCH - HEAD_R);
+      const dHeadCut = Math.sqrt(x * x + hy * hy + z * z) - HEAD_R;
+      return smax(d, -dHeadCut, 0.10);
     }
 
     function ppomoNormal(x, y, z) {
@@ -1226,7 +1232,7 @@
                        + bellyMask * wBelly * 0.18
                        + buttMask  * wButt  * 0.24;
             p += nrm * push;
-            p.y = max(0.0, p.y * sqY);
+            p.y = p.y * sqY;
             p.x *= sqXZ;
             p.z *= sqXZ;
           `}
@@ -1247,9 +1253,15 @@
         vertexColors: true,
         roughness: 0.82,
         metalness: 0.0,
+        transparent: true,
+        opacity: 0.82,          // slightly see-through, like the silicone
       }),
       'body'
     );
+    // Depth first (draws nothing visible), so the see-through body shows only its front surface,
+    // not its own back and bottom through itself.
+    const bodyDepth = new THREE.Mesh(bodyGeo, applyDeformShader(new THREE.MeshBasicMaterial({ colorWrite: false }), 'body'));
+    ppomoRoot.add(bodyDepth);
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
     ppomoRoot.add(bodyMesh);
 
@@ -1257,7 +1269,7 @@
       new THREE.MeshBasicMaterial({ color: '#7A4E3E', side: THREE.BackSide }),
       'outline'
     );
-    ppomoRoot.add(new THREE.Mesh(bodyGeo, outlineMat));
+    // no outline (removed on purpose)
 
     const cocoaMat = applyDeformShader(new THREE.MeshStandardMaterial({ color: '#3C3A46', roughness: 0.5 }), 'face');
     const whiteMat = applyDeformShader(new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), 'face');
@@ -2076,9 +2088,9 @@
       ppomoRoot.rotation.y = THREE.MathUtils.lerp(Math.sin(now * 0.0011) * 0.36, dance, state.dropProgress);
       ppomoRoot.rotation.z = THREE.MathUtils.lerp(0, state.smoothFaceTilt + dance * 0.5, state.dropProgress);
 
-      // Whole-body growth (GROW = 0.7), but never out of the frame: first it grows less, then it gets
+      // Whole-body growth (START, GROW), but never out of the frame: first it grows less, then it gets
       // a little smaller (down to 70%), then it sits lower, and it slides in from the left/right edge.
-      const baseScale = THREE.MathUtils.lerp(0.86, 0.52 + state.smoothFaceW * 0.9, state.dropProgress);
+      const baseScale = THREE.MathUtils.lerp(0.86, (0.52 + state.smoothFaceW * 0.9) * START, state.dropProgress);
       fitInFrame(
         THREE.MathUtils.lerp(0, headX, state.dropProgress),
         THREE.MathUtils.lerp(-0.42 + idleBob, headY, state.dropProgress),
