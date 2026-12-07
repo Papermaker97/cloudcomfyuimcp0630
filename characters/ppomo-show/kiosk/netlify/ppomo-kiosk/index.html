@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Ppomo — Interactive Exhibition Kiosk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cream: #FFF8EE;
+      --cream-soft: #FFFDF9;
+      --pink: #F7B5C6;
+      --pink-deep: #F29AB2;
+      --pink-pale: #FDE9EE;
+      --charcoal: #3C3A46;
+      --cocoa: #6A4134;
+      --muted: #8E7A80;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 15%, #FFFDF9 0%, #FFF3E4 48%, #FDE8EE 100%);
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      color: var(--charcoal);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Ambient floating pastel blobs for 16:9 side margins (zero black bars) */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-blob.b1 { width: 42vw; height: 42vw; background: #FFD8E3; top: -12vw; left: -10vw; }
+    .bg-blob.b2 { width: 38vw; height: 38vw; background: #FFE6C7; bottom: -10vw; right: -8vw; }
+
+    /* Responsive Kiosk Shell: 9:16 friendly, adapts cleanly to 16:9 */
+    #app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 2vmin, 22px);
+    }
+
+    #kiosk-frame {
+      position: relative;
+      width: min(100%, calc((100vh - clamp(16px, 4vmin, 44px)) * 0.62));
+      min-width: min(100%, 420px);
+      height: 100%;
+      max-width: 100%;
+      background: var(--cream);
+      border: 4px solid #F6CBD6;
+      border-radius: clamp(24px, 3.5vmin, 40px);
+      box-shadow:
+        0 20px 60px rgba(106, 65, 52, 0.12),
+        0 0 0 6px rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+    }
+
+    @media (min-aspect-ratio: 4/3) {
+      #kiosk-frame {
+        width: min(92vw, calc((100vh - 36px) * 1.18));
+      }
+    }
+
+    /* Mirrored Webcam Feed */
+    #webcam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      background: linear-gradient(180deg, #FFF5E8 0%, #FCE3EA 100%);
+      z-index: 1;
+    }
+
+    /* Soft pastel vignette over webcam */
+    #cam-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 248, 238, 0) 54%, rgba(255, 240, 234, 0.42) 100%);
+    }
+
+    /* 2D FX Canvas (sparkles, air bubbles, hearts, stars) */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* 3D Transparent Three.js Overlay */
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Idle Showcase Dome */
+    #idle-dome {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(74%, 340px);
+      aspect-ratio: 1 / 1.05;
+      border-radius: 50% 50% 44% 44%;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 253, 249, 0.86) 0%, rgba(253, 233, 238, 0.68) 72%, rgba(247, 181, 198, 0.35) 100%);
+      border: 3px dashed rgba(242, 154, 178, 0.72);
+      box-shadow: 0 18px 45px rgba(242, 154, 178, 0.22), inset 0 6px 24px rgba(255, 255, 255, 0.9);
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #idle-dome.hidden {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    /* UI Layer */
+    #ui-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(14px, 2.6vmin, 24px);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 253, 249, 0.88);
+      border: 2px solid var(--pink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 6px 18px rgba(106, 65, 52, 0.08);
+      backdrop-filter: blur(8px);
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--pink-deep);
+      box-shadow: 0 0 0 3px var(--pink-pale);
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--charcoal);
+      letter-spacing: 0.01em;
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Operator Corner Buttons (hide cleanly when connected) */
+    #operator-corner {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #operator-corner.connected-hide .conn-only {
+      display: none;
+    }
+
+    .op-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--charcoal);
+      background: rgba(255, 253, 249, 0.9);
+      border: 2px solid #F3C4D0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(60, 58, 70, 0.07);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .op-btn:hover { background: var(--pink-pale); }
+    .op-btn:active { transform: scale(0.94); }
+    .op-btn.active {
+      background: var(--pink);
+      border-color: var(--pink-deep);
+      color: var(--charcoal);
+    }
+
+    /* Dynamic Speech Bubble */
+    #speech-bubble {
+      position: absolute;
+      left: 50%;
+      top: 14%;
+      transform: translate(-50%, 0);
+      background: var(--cream-soft);
+      border: 3px solid var(--pink-deep);
+      border-radius: 26px;
+      padding: 10px 22px;
+      font-size: clamp(16px, 2.5vmin, 22px);
+      font-weight: 700;
+      color: var(--charcoal);
+      box-shadow: 0 10px 26px rgba(242, 154, 178, 0.25);
+      text-align: center;
+      max-width: 84%;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      z-index: 12;
+    }
+    #speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -11px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: var(--cream-soft);
+      border-right: 3px solid var(--pink-deep);
+      border-bottom: 3px solid var(--pink-deep);
+    }
+    #speech-bubble.pop {
+      transform: translate(-50%, -6px) scale(1.08);
+    }
+
+    /* Celebration Banner */
+    #celebrate-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 150px;           /* low, above the buttons: Ppomo sits up top on the head */
+      transform: translate(-50%, -10px) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 14;
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFE6EE 100%);
+      border: 3.5px solid var(--pink-deep);
+      border-radius: 30px;
+      padding: 14px 28px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(242, 154, 178, 0.38);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #celebrate-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    #celebrate-banner .big-title {
+      font-size: clamp(22px, 3.6vmin, 32px);
+      font-weight: 700;
+      color: var(--charcoal);
+      line-height: 1.1;
+    }
+    #celebrate-banner .sub-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cocoa);
+      margin-top: 4px;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Animated Squeezing Hand Prompt (Idle) */
+    #idle-prompt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 2px solid var(--pink);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--charcoal);
+      box-shadow: 0 8px 22px rgba(106, 65, 52, 0.09);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #idle-prompt.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    .hand-icon {
+      display: inline-block;
+      font-size: 20px;
+      animation: handSqueeze 1.4s ease-in-out infinite;
+    }
+    @keyframes handSqueeze {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      45% { transform: scale(0.82) rotate(-10deg); }
+      65% { transform: scale(1.06) rotate(4deg); }
+    }
+
+    /* 12-Dot Puff Meter */
+    #puff-meter {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 253, 249, 0.9);
+      border: 2px solid var(--pink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 20px rgba(106, 65, 52, 0.08);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #puff-meter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .puff-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #F4DCE3;
+      border: 1.5px solid #EAB5C4;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+    .puff-dot.filled {
+      background: var(--pink-deep);
+      border-color: var(--charcoal);
+      transform: scale(1.22);
+    }
+
+    /* Bottom Action Buttons */
+    .action-row {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-squeeze {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--charcoal);
+      background: linear-gradient(180deg, #FFD6E0 0%, var(--pink) 100%);
+      border: 2.5px solid var(--charcoal);
+      border-radius: 999px;
+      padding: 11px 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--charcoal);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-squeeze:active, .btn-squeeze.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--charcoal);
+    }
+
+    .btn-keep {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFDF9;
+      background: var(--charcoal);
+      border: 2.5px solid var(--charcoal);
+      border-radius: 999px;
+      padding: 11px 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(60, 58, 70, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-keep:hover { background: #504D5E; }
+    .btn-keep.nudge { animation: keep-nudge 1.1s ease-in-out infinite; }
+    @keyframes keep-nudge {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(60, 58, 70, 0.22); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(247, 181, 198, 0.75); }
+    }
+    .btn-keep:active { transform: scale(0.96); }
+
+    /* Debug Overlay (Key: D) */
+    #debug-panel {
+      position: absolute;
+      top: 64px;
+      left: 14px;
+      z-index: 25;
+      width: 265px;
+      background: rgba(60, 58, 70, 0.90);
+      color: #FFF8EE;
+      border-radius: 16px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      display: none;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    #debug-panel.open { display: block; }
+    #debug-timeline {
+      width: 100%;
+      height: 54px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* FOMO Check-In & Photo Card Modal */
+    #fomo-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(60, 58, 70, 0.42);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #fomo-modal.open { display: flex; }
+
+    .modal-card {
+      width: min(100%, 410px);
+      max-height: 92%;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 3px solid var(--pink);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(60, 58, 70, 0.22);
+      text-align: center;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--pink);
+      background: var(--cream-soft);
+      color: var(--charcoal);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fomo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .fomo-chip {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--charcoal);
+      background: var(--cream-soft);
+      border: 2px solid #F3C4D0;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .fomo-chip:hover {
+      background: var(--pink-pale);
+      border-color: var(--pink-deep);
+      transform: translateY(-1px);
+    }
+
+    .companion-box {
+      background: var(--cream-soft);
+      border: 2px solid var(--pink);
+      border-radius: 20px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .companion-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      color: var(--charcoal);
+    }
+    .companion-msg {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--charcoal);
+      margin: 0;
+    }
+
+    #photocard-preview {
+      width: 100%;
+      max-width: 240px;
+      border-radius: 18px;
+      border: 3px solid #F6CBD6;
+      box-shadow: 0 10px 24px rgba(106, 65, 52, 0.14);
+      margin: 10px auto;
+      display: block;
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 40;
+      background: var(--charcoal);
+      color: #FFFDF9;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blob b1"></div>
+  <div class="bg-blob b2"></div>
+
+  <div id="app-shell">
+    <div id="kiosk-frame">
+      <!-- Mirrored Webcam -->
+      <video id="webcam" autoplay playsinline muted></video>
+      <div id="cam-vignette"></div>
+
+      <!-- Idle Pastel Showcase Dome -->
+      <div id="idle-dome"></div>
+
+      <!-- 2D FX Canvas & 3D Three.js Overlay -->
+      <canvas id="fx-canvas"></canvas>
+      <canvas id="three-canvas"></canvas>
+
+      <!-- Speech Bubble & Celebration Banner -->
+      <div id="speech-bubble">Squeeze me!</div>
+      <div id="celebrate-banner">
+        <div class="big-title">Ppomo is full! ✨</div>
+        <div class="sub-title">All your FOMO safely puffed away</div>
+      </div>
+
+      <!-- Main UI Layer -->
+      <div id="ui-layer">
+        <div class="top-bar">
+          <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <span class="brand-name">Ppomo</span>
+            <span class="brand-tag" id="status-tag">Interactive Mirror</span>
+          </div>
+
+          <div id="operator-corner">
+            <button id="btn-ble" class="op-btn conn-only" type="button" title="Connect Bluetooth (B)">BLE</button>
+            <button id="btn-usb" class="op-btn conn-only" type="button" title="Connect USB Serial (C)">USB</button>
+            <button id="btn-sound" class="op-btn" type="button" title="Toggle Sound (M)">🔊</button>
+          </div>
+        </div>
+
+        <div class="bottom-dock">
+          <div id="idle-prompt">
+            <span class="hand-icon">🤏</span>
+            <span id="idle-prompt-text">Squeeze Ppomo — whenever you feel FOMO</span>
+          </div>
+
+          <div id="puff-meter" aria-label="Puff Progress"></div>
+
+          <div class="action-row">
+            <button id="btn-squeeze" class="btn-squeeze" type="button">Hold to Squeeze</button>
+            <button id="btn-keep" class="btn-keep" type="button">✨ Keep My Ppomo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operator Debug Overlay (Key: D) -->
+      <div id="debug-panel">
+        <div id="debug-text"></div>
+        <canvas id="debug-timeline" width="240" height="54"></canvas>
+      </div>
+
+      <!-- FOMO Check-In & EVERFILM Photo Card Modal -->
+      <div id="fomo-modal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div class="modal-title" id="modal-title">What gave you FOMO today?</div>
+            <button id="modal-close" class="close-btn" type="button">✕</button>
+          </div>
+
+          <div id="fomo-step-1">
+            <div style="font-size:13px; color:#8E7A80;">Pick one to hatch your custom Ppomo companion & photo card.</div>
+            <div class="fomo-grid" id="fomo-grid"></div>
+          </div>
+
+          <div id="fomo-step-2" style="display:none;">
+            <div class="companion-box">
+              <div class="companion-badge" id="companion-badge"></div>
+              <p class="companion-msg" id="companion-msg"></p>
+            </div>
+            <img id="photocard-preview" alt="Ppomo Photo Card Preview" />
+            <div class="action-row" style="margin-top:12px;">
+              <button id="btn-download-card" class="btn-squeeze" type="button">Download Photo Card (.png)</button>
+              <button id="btn-fomo-back" class="op-btn" type="button">Pick Another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. PERSISTENT TUNING, CONSTANTS & STATE MACHINE
+    // =========================================================================
+    // v2: the old saved threshold (25, in "Pa") must not come back, so the key changed
+    const TUNE_KEY = 'ppomo-tune-v2';
+    const DEFAULT_TUNE = {
+      threshold: 3.0,      // hPa above resting: a squeeze starts above this (the device sends hPa above resting)
+      fillSpeed: 1.0,      // multiplier: 1 = AMOUNT_FULL hPa·s of squeezing puffs Ppomo all the way
+      volume: 0.75,        // master audio gain (0..1)
+      muted: false,
+    };
+
+    function loadTune() {
+      try {
+        const raw = localStorage.getItem(TUNE_KEY);
+        return raw ? { ...DEFAULT_TUNE, ...JSON.parse(raw) } : { ...DEFAULT_TUNE };
+      } catch {
+        return { ...DEFAULT_TUNE };
+      }
+    }
+    function saveTune() {
+      try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch {}
+    }
+
+    const tune = loadTune();
+
+    const START = 0.6;          // on the head Ppomo starts at 60% of the old size (cute, room to grow)
+    const GROW = 1.2;           // fully puffed: 2.2x the start size (fitInFrame keeps it inside the screen)
+    const PUFF_STEPS = 12;
+    // squeeze detection, same numbers as the playtest page
+    const RESTING = 1.0;        // hPa: below this Ppomo counts as untouched
+    const PRESS_OFF = 1.5;      // hPa: a squeeze ends below this (starts above tune.threshold)
+    const AMOUNT_FULL = 60;     // hPa·s of squeezing (pressure x time) to puff Ppomo all the way
+    const MIN_STEP = 1 / 12;    // every squeeze puffs at least one step, even a short one (the squeaker lets air out)
+    const STUCK_MS = 6000;      // a reading that stays flat this long becomes the new zero
+    const FLAT_HPA = 0.6;
+    // keep the whole Ppomo inside the frame (fraction of the half-frame, in screen space)
+    const FRAME_LIMIT = 0.94;
+    const CELEBRATE_MS = 3000;
+    const LEAK_DELAY_MS = 6500;
+    const LEAVE_DELAY_MS = 14000;
+
+    // App State
+    const state = {
+      mode: 'idle',          // 'idle' | 'session' | 'celebrating' | 'leaking'
+      connected: false,
+      connType: 'none',      // 'none' | 'ble' | 'usb'
+      raw: 0,                // last number from the device (hPa above resting)
+      base: 0,               // our own zero on top of that
+      zeroNext: true,
+      flatSince: 0,
+      flatRef: 0,
+      delta: 0,              // hPa above our zero
+      lastSampleMs: 0,
+      fake: 0,               // SPACE / button pretend squeeze, in hPa
+      pressing: false,
+      fakePress: false,
+      pressStartMs: 0,
+      pressPeak: 0,
+      pressAmount: 0,        // hPa·s in the squeeze so far
+      puffAtStart: 0,
+      puff: 0,               // target puff 0..1
+      shownPuff: 0,          // smoothed puff 0..1
+      lastStep: 0,
+      squish: 0,
+      squishVel: 0,
+      bump: 0,
+      bumpVel: 0,
+      lastActivityMs: performance.now(),
+      celebrateUntilMs: 0,
+      dropProgress: 0,       // 0 = idle center, 1 = on head
+      faceDetected: false,
+      faceX: 0.5,            // normalized 0..1 in mirrored frame
+      faceY: 0.42,
+      faceW: 0.24,
+      faceTilt: 0,
+      smoothFaceX: 0.5,
+      smoothFaceY: 0.42,
+      smoothFaceW: 0.24,
+      smoothFaceTilt: 0,
+      debugOpen: false,
+      customTint: new THREE.Color('#FAD0D8'),
+      ppomoBox: null,
+      modalSince: 0,         // last touch inside the FOMO card window
+      squeezeLogs: [],
+      fomoLogs: [],
+      timeline: new Float32Array(120),
+      timelineIdx: 0,
+    };
+
+    // UI References
+    const frameEl = document.getElementById('kiosk-frame');
+    const videoEl = document.getElementById('webcam');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const threeCanvas = document.getElementById('three-canvas');
+    const idleDome = document.getElementById('idle-dome');
+    const speechBubble = document.getElementById('speech-bubble');
+    const celebrateBanner = document.getElementById('celebrate-banner');
+    const idlePrompt = document.getElementById('idle-prompt');
+    const idlePromptText = document.getElementById('idle-prompt-text');
+    const puffMeter = document.getElementById('puff-meter');
+    const statusTag = document.getElementById('status-tag');
+    const opCorner = document.getElementById('operator-corner');
+    const btnBle = document.getElementById('btn-ble');
+    const btnUsb = document.getElementById('btn-usb');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSqueeze = document.getElementById('btn-squeeze');
+    const debugPanel = document.getElementById('debug-panel');
+    const debugText = document.getElementById('debug-text');
+    const debugTimeline = document.getElementById('debug-timeline');
+    const debugCtx = debugTimeline.getContext('2d');
+    const toastEl = document.getElementById('toast');
+
+    // Build 12-dot Puff Meter
+    const puffDots = [];
+    for (let i = 0; i < PUFF_STEPS; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'puff-dot';
+      puffMeter.appendChild(dot);
+      puffDots.push(dot);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function setSpeech(text) {
+      if (speechBubble.textContent === text) return;
+      speechBubble.textContent = text;
+      speechBubble.classList.add('pop');
+      setTimeout(() => speechBubble.classList.remove('pop'), 220);
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZED SOUND ENGINE — createSound()
+    // =========================================================================
+    function createSound() {
+      let ctx = null;
+      let master = null;
+      const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        master.gain.setTargetAtTime(tune.muted ? 0 : tune.volume, ctx.currentTime, 0.02);
+        return ctx;
+      }
+
+      function tone(freqStart, freqEnd, dur, type = 'sine', gainPeak = 0.22, delay = 0) {
+        const c = ensure();
+        if (!c || tune.muted) return;
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      return {
+        unlock: () => ensure(),
+        squish: () => tone(240, 150, 0.14, 'triangle', 0.22),
+        bubble: (step) => {
+          const f = PENTATONIC[Math.min(PENTATONIC.length - 1, Math.max(0, step % PENTATONIC.length))];
+          tone(f * 0.85, f * 1.15, 0.16, 'sine', 0.24);
+        },
+        release: () => tone(260, 420, 0.12, 'sine', 0.14),
+        land: () => {
+          tone(340, 180, 0.14, 'sine', 0.20, 0);
+          tone(220, 310, 0.10, 'triangle', 0.14, 0.08);
+        },
+        full: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone(f, f * 1.01, 0.34, 'sine', 0.20, i * 0.085);
+          });
+        },
+        deflate: () => tone(460, 140, 0.42, 'sine', 0.16),
+        leak: () => tone(380, 290, 0.12, 'sine', 0.07),
+        leave: () => {
+          tone(440, 330, 0.18, 'sine', 0.14, 0);
+          tone(330, 260, 0.22, 'sine', 0.12, 0.12);
+        },
+        updateGain: () => { if (ctx && master) master.gain.setTargetAtTime(tune.muted ? 0 : tune.volume, ctx.currentTime, 0.02); },
+      };
+    }
+
+    const sound = createSound();
+
+    // =========================================================================
+    // 3. BUILT-IN 3D PPOMO MODEL (REAL-TIME SDF + SURFACE NETS — NO GLB NEEDED)
+    //    Confirmed Peach Cat: short rounded ears, 2 smooth bottom-heavy butt lobes
+    // =========================================================================
+    function smin(a, b, k) {
+      const h = Math.max(k - Math.abs(a - b), 0.0) / k;
+      return Math.min(a, b) - h * h * k * 0.25;
+    }
+    function smax(a, b, k) {
+      return -smin(-a, -b, k);
+    }
+    function smoothstep(e0, e1, v) {
+      const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+    function sdEllipsoid(px, py, pz, rx, ry, rz) {
+      const kx = px / rx, ky = py / ry, kz = pz / rz;
+      const k0 = Math.sqrt(kx * kx + ky * ky + kz * kz);
+      if (k0 < 1e-6) return -Math.min(rx, ry, rz);
+      const k1x = px / (rx * rx), k1y = py / (ry * ry), k1z = pz / (rz * rz);
+      const k1 = Math.sqrt(k1x * k1x + k1y * k1y + k1z * k1z);
+      return (k0 * (k0 - 1.0)) / k1;
+    }
+
+    const HEAD_R = 1.2;       // radius of the head Ppomo sits on (Ppomo is about 1.6 wide)
+    const HEAD_ARCH = 0.28;   // how far the middle of the bottom is raised
+    function ppomoSDF(x, y, z) {
+      const ax = Math.abs(x);
+      // 1. Main Loaf Torso
+      let d = sdEllipsoid(x, y - 0.42, z + 0.04, 0.80, 0.48, 0.92);
+
+      // 2. Head & Plump Cheeks (+Z)
+      const dHead = sdEllipsoid(x, y - 0.42, z - 0.54, 0.74, 0.46, 0.56);
+      const dCheek = sdEllipsoid(ax - 0.44, y - 0.28, z - 0.70, 0.34, 0.25, 0.32);
+      d = smin(d, smin(dHead, dCheek, 0.22), 0.22);
+
+      // 3. Two Short, Wide, Stubby Rounded Cat Ears (lower than peach butt peak)
+      const ex = ax - 0.45, ey = y - 0.80, ez = z - 0.54;
+      const ca = Math.cos(0.26), sa = Math.sin(0.26);
+      const dEar = sdEllipsoid(ex * ca - ey * sa, ex * sa + ey * ca, ez, 0.19, 0.16, 0.14);
+      d = smin(d, dEar, 0.08);
+
+      // 4. Peach Butt: EXACTLY TWO large continuous bottom-heavy domes (NO 4 lumps)
+      const yNorm = Math.max(0.0, Math.min(1.0, (0.95 - y) / 0.95));
+      const buttRx = 0.50 * (1.0 + 0.24 * yNorm);
+      const dButtL = sdEllipsoid(x + 0.35, y - 0.52, z + 0.56, buttRx, 0.58, 0.56);
+      const dButtR = sdEllipsoid(x - 0.35, y - 0.52, z + 0.56, buttRx, 0.58, 0.56);
+      d = smin(d, smin(dButtL, dButtR, 0.14), 0.24);
+
+      // 5. Single Central Vertical Peach Cleft at x = 0
+      if (z < -0.22 && y > 0.06) {
+        const cleftZ = smoothstep(-0.22, -0.58, z);
+        const cleftY = smoothstep(0.06, 0.30, y) * (1.0 - smoothstep(0.95, 1.18, y) * 0.25);
+        const cleftX = Math.exp(-(x * x) / 0.028);
+        d += 0.075 * cleftZ * cleftY * cleftX;
+      }
+
+      // 6. Four Small Stubby Paws resting on bottom
+      d = smin(d, sdEllipsoid(ax - 0.68, y - 0.10, z - 0.72, 0.20, 0.11, 0.22), 0.05);
+      d = smin(d, sdEllipsoid(ax - 0.80, y - 0.09, z + 0.64, 0.17, 0.10, 0.18), 0.05);
+
+      // 7. Arched bottom: hollowed by a sphere the size of a head, so Ppomo hugs a round head
+      //    (the middle is raised by HEAD_ARCH, the edges hang down a little)
+      const hy = y - (HEAD_ARCH - HEAD_R);
+      const dHeadCut = Math.sqrt(x * x + hy * hy + z * z) - HEAD_R;
+      return smax(d, -dHeadCut, 0.10);
+    }
+
+    function ppomoNormal(x, y, z) {
+      const e = 0.004;
+      const nx = ppomoSDF(x + e, y, z) - ppomoSDF(x - e, y, z);
+      const ny = ppomoSDF(x, y + e, z) - ppomoSDF(x, y - e, z);
+      const nz = ppomoSDF(x, y, z + e) - ppomoSDF(x, y, z - e);
+      const len = Math.hypot(nx, ny, nz) || 1;
+      return new THREE.Vector3(nx / len, ny / len, nz / len);
+    }
+
+    function buildSurfaceNetsGeometry() {
+      const nx = 52, ny = 42, nz = 58;
+      const xMin = -1.25, xMax = 1.25;
+      const yMin = -0.15, yMax = 1.65;
+      const zMin = -1.45, zMax = 1.40;
+      const dx = (xMax - xMin) / nx;
+      const dy = (yMax - yMin) / ny;
+      const dz = (zMax - zMin) / nz;
+      const sx = nx + 1, sy = ny + 1;
+      const field = new Float32Array(sx * sy * (nz + 1));
+      const fIdx = (i, j, k) => (k * sy + j) * sx + i;
+
+      for (let k = 0; k <= nz; k++) {
+        const z = zMin + k * dz;
+        for (let j = 0; j <= ny; j++) {
+          const y = yMin + j * dy;
+          for (let i = 0; i <= nx; i++) {
+            field[fIdx(i, j, k)] = ppomoSDF(xMin + i * dx, y, z);
+          }
+        }
+      }
+
+      const EDGES = [
+        [0,0,0,1,0,0],[0,1,0,1,1,0],[0,0,1,1,0,1],[0,1,1,1,1,1],
+        [0,0,0,0,1,0],[1,0,0,1,1,0],[0,0,1,0,1,1],[1,0,1,1,1,1],
+        [0,0,0,0,0,1],[1,0,0,1,0,1],[0,1,0,0,1,1],[1,1,0,1,1,1],
+      ];
+
+      const cellToVert = new Int32Array(nx * ny * nz).fill(-1);
+      const cIdx = (i, j, k) => (k * ny + j) * nx + i;
+      const positions = [];
+
+      for (let k = 0; k < nz; k++) {
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            let mask = 0;
+            if (field[fIdx(i,   j,   k  )] < 0) mask |= 1;
+            if (field[fIdx(i+1, j,   k  )] < 0) mask |= 2;
+            if (field[fIdx(i,   j+1, k  )] < 0) mask |= 4;
+            if (field[fIdx(i+1, j+1, k  )] < 0) mask |= 8;
+            if (field[fIdx(i,   j,   k+1)] < 0) mask |= 16;
+            if (field[fIdx(i+1, j,   k+1)] < 0) mask |= 32;
+            if (field[fIdx(i,   j+1, k+1)] < 0) mask |= 64;
+            if (field[fIdx(i+1, j+1, k+1)] < 0) mask |= 128;
+            if (mask === 0 || mask === 255) continue;
+
+            let sumX = 0, sumY = 0, sumZ = 0, count = 0;
+            for (let e = 0; e < 12; e++) {
+              const ed = EDGES[e];
+              const v0 = field[fIdx(i + ed[0], j + ed[1], k + ed[2])];
+              const v1 = field[fIdx(i + ed[3], j + ed[4], k + ed[5])];
+              if ((v0 < 0) !== (v1 < 0)) {
+                const t = v0 / (v0 - v1);
+                sumX += ed[0] + t * (ed[3] - ed[0]);
+                sumY += ed[1] + t * (ed[4] - ed[1]);
+                sumZ += ed[2] + t * (ed[5] - ed[2]);
+                count++;
+              }
+            }
+            if (count > 0) {
+              cellToVert[cIdx(i, j, k)] = positions.length / 3;
+              positions.push(
+                xMin + (i + sumX / count) * dx,
+                yMin + (j + sumY / count) * dy,
+                zMin + (k + sumZ / count) * dz
+              );
+            }
+          }
+        }
+      }
+
+      const indices = [];
+      const addQuad = (a, b, c, d, flip) => {
+        if (a < 0 || b < 0 || c < 0 || d < 0) return;
+        if (!flip) indices.push(a, b, c, a, c, d);
+        else indices.push(a, c, b, a, d, c);
+      };
+
+      for (let k = 1; k < nz; k++) {
+        for (let j = 1; j < ny; j++) {
+          for (let i = 1; i < nx; i++) {
+            const v0 = field[fIdx(i, j, k)];
+            if (i < nx && (v0 < 0) !== (field[fIdx(i + 1, j, k)] < 0)) {
+              addQuad(cellToVert[cIdx(i, j-1, k-1)], cellToVert[cIdx(i, j, k-1)], cellToVert[cIdx(i, j, k)], cellToVert[cIdx(i, j-1, k)], v0 >= 0);
+            }
+            if (j < ny && (v0 < 0) !== (field[fIdx(i, j + 1, k)] < 0)) {
+              addQuad(cellToVert[cIdx(i-1, j, k-1)], cellToVert[cIdx(i-1, j, k)], cellToVert[cIdx(i, j, k)], cellToVert[cIdx(i, j, k-1)], v0 >= 0);
+            }
+            if (k < nz && (v0 < 0) !== (field[fIdx(i, j, k + 1)] < 0)) {
+              addQuad(cellToVert[cIdx(i-1, j-1, k)], cellToVert[cIdx(i, j-1, k)], cellToVert[cIdx(i, j, k)], cellToVert[cIdx(i-1, j, k)], v0 >= 0);
+            }
+          }
+        }
+      }
+
+      const vCount = positions.length / 3;
+      const posArr = new Float32Array(positions);
+      const neighbors = Array.from({ length: vCount }, () => []);
+      for (let t = 0; t < indices.length; t += 3) {
+        const a = indices[t], b = indices[t+1], c = indices[t+2];
+        neighbors[a].push(b, c);
+        neighbors[b].push(a, c);
+        neighbors[c].push(a, b);
+      }
+
+      const tmp = new Float32Array(posArr.length);
+      const smoothPass = (factor) => {
+        for (let v = 0; v < vCount; v++) {
+          const nb = neighbors[v];
+          if (!nb.length) continue;
+          let ax = 0, ay = 0, az = 0;
+          for (let n = 0; n < nb.length; n++) {
+            const idx = nb[n] * 3;
+            ax += posArr[idx]; ay += posArr[idx+1]; az += posArr[idx+2];
+          }
+          const inv = 1 / nb.length;
+          tmp[v*3]   = posArr[v*3]   + factor * (ax * inv - posArr[v*3]);
+          tmp[v*3+1] = posArr[v*3+1] + factor * (ay * inv - posArr[v*3+1]);
+          tmp[v*3+2] = posArr[v*3+2] + factor * (az * inv - posArr[v*3+2]);
+        }
+        posArr.set(tmp);
+      };
+      smoothPass(0.45); smoothPass(-0.47);
+      smoothPass(0.45); smoothPass(-0.47);
+
+      const normals = new Float32Array(posArr.length);
+      const colors = new Float32Array(posArr.length);
+      const cBase = new THREE.Color('#FFFFFF'); // tinted by material color
+      const cBelly = new THREE.Color('#FFF6E5');
+      const cBlush = new THREE.Color('#F5A3A9');
+      const cCleft = new THREE.Color('#E89FB0');
+      const cWork = new THREE.Color();
+
+      for (let v = 0; v < vCount; v++) {
+        const x = posArr[v*3], y = posArr[v*3+1], z = posArr[v*3+2];
+        const n = ppomoNormal(x, y, z);
+        normals[v*3] = n.x; normals[v*3+1] = n.y; normals[v*3+2] = n.z;
+
+        cWork.copy(cBase);
+        const chinLift = z > 0.55 ? smoothstep(0.55, 1.05, z) * 0.08 : 0.0;
+        const pawFade = 1.0 - smoothstep(0.55, 0.85, Math.abs(x)) * 0.45;
+        const bellyW = (1.0 - smoothstep(0.14, 0.34 + chinLift, y)) * pawFade;
+        cWork.lerp(cBelly, bellyW * 0.85);
+
+        const dBlush = Math.hypot(Math.abs(x) - 0.46, (y - 0.28) * 1.25, z - 1.00);
+        cWork.lerp(cBlush, (1.0 - smoothstep(0.06, 0.25, dBlush)) * 0.55);
+
+        if (z < -0.22 && y > 0.14) {
+          const cleftX = 1.0 - smoothstep(0.0, 0.20, Math.abs(x));
+          const cleftZ = smoothstep(-0.22, -0.58, z);
+          const cleftY = smoothstep(0.14, 0.40, y);
+          cWork.lerp(cCleft, cleftX * cleftZ * cleftY * 0.55);
+        }
+
+        colors[v*3] = cWork.r; colors[v*3+1] = cWork.g; colors[v*3+2] = cWork.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    // Surface-Projected Facial Expressions (5 states)
+    function projectToSurface(x, y, zStart = 1.5) {
+      let z = zStart;
+      for (let i = 0; i < 56; i++) {
+        const d = ppomoSDF(x, y, z);
+        if (Math.abs(d) < 0.0006) break;
+        z -= d * 0.85;
+        if (z < -0.5) break;
+      }
+      return { p: new THREE.Vector3(x, y, z), n: ppomoNormal(x, y, z) };
+    }
+
+    function placeOnSurface(mesh, x, y, offset = 0.015) {
+      const { p, n } = projectToSurface(x, y);
+      mesh.position.copy(p).addScaledVector(n, offset);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      return mesh;
+    }
+
+    function makeProjectedArc(pts2D, radius, material, offset = 0.017) {
+      const pts3D = pts2D.map(([x, y]) => {
+        const { p, n } = projectToSurface(x, y);
+        return p.addScaledVector(n, offset);
+      });
+      return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts3D), 16, radius, 10, false), material);
+    }
+
+    // =========================================================================
+    // 4. THREE.JS TRANSPARENT OVERLAY SCENE
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
+    camera.position.set(0, 0.55, 5.2);
+
+    scene.add(new THREE.HemisphereLight(0xfffcf7, 0xf7b5c6, 1.3));
+    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.05);
+    keyLight.position.set(3.2, 5.0, 4.5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xffd0dc, 0.75);
+    rimLight.position.set(-3.5, 2.5, -3.0);
+    scene.add(rimLight);
+
+    const deformUniforms = {
+      uSquish: { value: 0 },
+      uPuff: { value: 0 },
+      uBump: { value: 0 },
+      uTime: { value: 0 },
+      uRootMat: { value: new THREE.Matrix4() },   // Ppomo's own space -> world, set every frame
+      uRootInv: { value: new THREE.Matrix4() },   // world -> Ppomo's own space
+    };
+
+    function applyDeformShader(mat, mode = 'body') {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uSquish = deformUniforms.uSquish;
+        shader.uniforms.uPuff = deformUniforms.uPuff;
+        shader.uniforms.uBump = deformUniforms.uBump;
+        shader.uniforms.uTime = deformUniforms.uTime;
+        shader.uniforms.uRootMat = deformUniforms.uRootMat;
+        shader.uniforms.uRootInv = deformUniforms.uRootInv;
+
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', `
+          #include <common>
+          uniform float uSquish;
+          uniform float uPuff;
+          uniform float uBump;
+          uniform float uTime;
+          uniform mat4 uRootMat;
+          uniform mat4 uRootInv;
+        `);
+
+        const outlinePush = mode === 'outline' ? 'p += normal * 0.032;' : '';
+        const isFace = mode === 'face';
+
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          // Work in Ppomo's own space. The face parts each have their own position on the body, so they are
+          // moved into that space first; then they get exactly the same squish and puff as the body under them.
+          vec3 p = ${isFace ? '(uRootInv * modelMatrix * vec4(transformed, 1.0)).xyz' : 'transformed'};
+          ${outlinePush}
+
+          float breath = sin(uTime * 2.4) * 0.014;
+          float wCheek = smoothstep(0.0, 0.38, uPuff);
+          float wBelly = smoothstep(0.28, 0.72, uPuff);
+          float wButt  = smoothstep(0.54, 1.00, uPuff);
+
+          float dCheekL = length(p - vec3(-0.46, 0.30, 0.74));
+          float dCheekR = length(p - vec3( 0.46, 0.30, 0.74));
+          float cheekMask = exp(-dCheekL * dCheekL * 3.8) + exp(-dCheekR * dCheekR * 3.8);
+          float dBelly = length(p - vec3(0.0, 0.46, 0.05));
+          float bellyMask = exp(-dBelly * dBelly * 1.4);
+          float dButtL = length(p - vec3(-0.35, 0.52, -0.56));
+          float dButtR = length(p - vec3( 0.35, 0.52, -0.56));
+          float buttMask = exp(-dButtL * dButtL * 1.8) + exp(-dButtR * dButtR * 1.8);
+
+          float sqTotal = clamp(uSquish - uBump * 0.35, -0.25, 1.0);
+          float sqY  = max(0.55, 1.0 - 0.30 * sqTotal + breath + uBump * 0.14);
+          float sqXZ = 1.0 + 0.19 * sqTotal - breath * 0.35 + uBump * 0.08;
+
+          // the face parts use the surface direction of the head under them (not their own small shape)
+          vec3 nrm = ${isFace ? 'normalize(vec3(p.x / 0.5476, (p.y - 0.42) / 0.2116, (p.z - 0.54) / 0.3136))' : 'normalize(normal + vec3(0.0001))'};
+          float push = cheekMask * wCheek * 0.15
+                     + bellyMask * wBelly * 0.18
+                     + buttMask  * wButt  * 0.24;
+          p += nrm * push;
+          p.y *= sqY;
+          p.x *= sqXZ;
+          p.z *= sqXZ;
+          ${isFace ? 'p = (inverse(modelMatrix) * uRootMat * vec4(p, 1.0)).xyz;' : ''}
+          transformed = p;
+        `);
+      };
+      mat.customProgramCacheKey = () => `ppomo-kiosk-${mode}-v2`;
+      return mat;
+    }
+
+    const ppomoRoot = new THREE.Group();
+    scene.add(ppomoRoot);
+
+    const bodyGeo = buildSurfaceNetsGeometry();
+    const bodyMat = applyDeformShader(
+      new THREE.MeshStandardMaterial({
+        color: state.customTint,
+        vertexColors: true,
+        roughness: 0.82,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.82,          // slightly see-through, like the silicone
+      }),
+      'body'
+    );
+    // Depth first (draws nothing visible), so the see-through body shows only its front surface,
+    // not its own back and bottom through itself.
+    const bodyDepth = new THREE.Mesh(bodyGeo, applyDeformShader(new THREE.MeshBasicMaterial({ colorWrite: false }), 'body'));
+    ppomoRoot.add(bodyDepth);
+    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    ppomoRoot.add(bodyMesh);
+
+    const outlineMat = applyDeformShader(
+      new THREE.MeshBasicMaterial({ color: '#7A4E3E', side: THREE.BackSide }),
+      'outline'
+    );
+    // no outline (removed on purpose)
+
+    const cocoaMat = applyDeformShader(new THREE.MeshStandardMaterial({ color: '#3C3A46', roughness: 0.5 }), 'face');
+    const whiteMat = applyDeformShader(new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), 'face');
+    const dropMat  = applyDeformShader(new THREE.MeshStandardMaterial({ color: '#9FD8FF', roughness: 0.25 }), 'face');
+    const blushDeepMat = applyDeformShader(new THREE.MeshBasicMaterial({ color: '#F28AA4', transparent: true, opacity: 0.55 }), 'face');
+
+    const makeWMouth = () => {
+      const g = new THREE.Group();
+      g.add(makeProjectedArc([[-0.085, 0.345], [-0.045, 0.325], [0.0, 0.355]], 0.014, cocoaMat));
+      g.add(makeProjectedArc([[0.0, 0.355], [0.045, 0.325], [0.085, 0.345]], 0.014, cocoaMat));
+      const nose = placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), cocoaMat), 0, 0.365, 0.012);
+      nose.scale.set(1.15, 0.85, 0.7);
+      g.add(nose);
+      return g;
+    };
+
+    const exprGroups = {};
+    const blinkEyes = [];
+
+    // 1. Idle (blinking dot eyes + w mouth)
+    const gIdle = new THREE.Group();
+    for (const s of [-1, 1]) {
+      const eye = placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 12), cocoaMat), s * 0.29, 0.41, 0.012);
+      eye.scale.set(1, 1.08, 0.65);
+      gIdle.add(eye);
+      blinkEyes.push(eye);
+      gIdle.add(placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), whiteMat), s * 0.29 - 0.012, 0.425, 0.036));
+    }
+    gIdle.add(makeWMouth());
+    exprGroups.idle = gIdle;
+
+    // 2. Squeezing (> < closed eyes + deeper blush)
+    const gSqueeze = new THREE.Group();
+    gSqueeze.add(makeProjectedArc([[-0.34, 0.445], [-0.25, 0.41], [-0.34, 0.375]], 0.015, cocoaMat));
+    gSqueeze.add(makeProjectedArc([[0.34, 0.445], [0.25, 0.41], [0.34, 0.375]], 0.015, cocoaMat));
+    gSqueeze.add(makeWMouth());
+    for (const s of [-1, 1]) {
+      const bl = placeOnSurface(new THREE.Mesh(new THREE.CircleGeometry(0.085, 18), blushDeepMat), s * 0.42, 0.31, 0.014);
+      gSqueeze.add(bl);
+    }
+    exprGroups.squeezing = gSqueeze;
+
+    // 3. Puffing (wide eyes + o mouth + sweat drop)
+    const gPuff = new THREE.Group();
+    for (const s of [-1, 1]) {
+      const eye = placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), cocoaMat), s * 0.29, 0.418, 0.012);
+      eye.scale.set(1, 1.08, 0.65);
+      gPuff.add(eye);
+      gPuff.add(placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), whiteMat), s * 0.29 - 0.012, 0.436, 0.040));
+    }
+    gPuff.add(placeOnSurface(new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.013, 10, 20), cocoaMat), 0, 0.342, 0.016));
+    const sweat = placeOnSurface(new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), dropMat), 0.46, 0.54, 0.022);
+    sweat.scale.set(0.75, 1.35, 0.65);
+    gPuff.add(sweat);
+    exprGroups.puffing = gPuff;
+
+    // 4. Full (^ ^ happy eyes)
+    const gFull = new THREE.Group();
+    gFull.add(makeProjectedArc([[-0.35, 0.395], [-0.29, 0.448], [-0.23, 0.395]], 0.016, cocoaMat));
+    gFull.add(makeProjectedArc([[0.23, 0.395], [0.29, 0.448], [0.35, 0.395]], 0.016, cocoaMat));
+    gFull.add(makeWMouth());
+    exprGroups.full = gFull;
+
+    // 5. Leaking (sleepy/droopy eyes)
+    const gLeak = new THREE.Group();
+    gLeak.add(makeProjectedArc([[-0.35, 0.42], [-0.29, 0.395], [-0.23, 0.42]], 0.015, cocoaMat));
+    gLeak.add(makeProjectedArc([[0.23, 0.42], [0.29, 0.395], [0.35, 0.42]], 0.015, cocoaMat));
+    gLeak.add(makeProjectedArc([[-0.06, 0.34], [0, 0.335], [0.06, 0.34]], 0.012, cocoaMat));
+    exprGroups.leaking = gLeak;
+
+    Object.entries(exprGroups).forEach(([k, g]) => {
+      g.visible = k === 'idle';
+      ppomoRoot.add(g);
+    });
+
+    function setExpression(name) {
+      Object.entries(exprGroups).forEach(([k, g]) => { g.visible = k === name; });
+    }
+
+    // =========================================================================
+    // 5. 2D PARTICLE FX (AIR BUBBLES, HEARTS, STARS)
+    // =========================================================================
+    const particles = [];
+    function spawnParticles(kind, count = 6) {
+      const w = fxCanvas.width;
+      const h = fxCanvas.height;
+      const bx = state.ppomoBox;
+      const cx = bx ? ((bx.x0 + bx.x1) / 2 + 1) / 2 * w : 0.5 * w;
+      const cy = bx ? Math.max(0.12 * h, (1 - bx.y1) / 2 * h + 30) : 0.48 * h;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 110;
+        particles.push({
+          kind,
+          x: cx + (Math.random() - 0.5) * 60,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 65,
+          size: kind === 'bubble' ? 6 + Math.random() * 10 : 12 + Math.random() * 12,
+          life: 1,
+          decay: 0.7 + Math.random() * 0.6,
+          rot: Math.random() * Math.PI,
+          color: ['#F7B5C6', '#F29AB2', '#FFD97D', '#FFFDF9'][i % 4],
+        });
+      }
+    }
+
+    function drawHeart(ctx, x, y, s, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.3);
+      ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.5, -s, 0, -s * 0.35);
+      ctx.bezierCurveTo(s * 0.5, -s, s, -s * 0.35, 0, s * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(ctx, x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. SENSOR PIPELINE: feed(), zeroed(), sample(), endPress(), celebrate()
+    // =========================================================================
+    // Z key: take the next reading as zero (nobody touching Ppomo)
+    function zeroed() {
+      state.zeroNext = true;
+      showToast('Zeroed baseline!');
+    }
+
+    // Re-zero on this side. Closing the sealed body squeezes the air inside, so the device can read a steady
+    // few hPa even when nobody touches it. A real squeeze rises and falls; a closed body just sits there, so a
+    // reading that stays flat for STUCK_MS becomes the new zero. It also follows slow drift while resting.
+    // A dip below zero (air coming back in through the squeaker after letting go) counts as resting.
+    function rezero(raw) {
+      const now = performance.now();
+      if (state.zeroNext) { state.base = raw; state.zeroNext = false; state.flatSince = now; state.flatRef = raw; }
+      if (Math.abs(raw - state.flatRef) > FLAT_HPA) { state.flatRef = raw; state.flatSince = now; }
+      else if (now - state.flatSince > STUCK_MS && Math.abs(raw - state.base) > PRESS_OFF) state.base = raw;
+      const v = raw - state.base;
+      if (v >= 0 && v < RESTING) state.base += (raw - state.base) * 0.01;
+      return Math.max(0, v);
+    }
+
+    const btnKeep = document.getElementById('btn-keep');
+    const DEFAULT_TINT = '#FAD0D8';
+    // back to the start for the next visitor: pink Ppomo, no card window, no nudge
+    function backToIdle() {
+      state.customTint.set(DEFAULT_TINT);
+      bodyMat.color.copy(state.customTint);
+      fomoModal.classList.remove('open');
+      btnKeep.classList.remove('nudge');
+    }
+
+    function celebrate() {
+      state.mode = 'celebrating';
+      state.puff = 1.0;
+      state.celebrateUntilMs = performance.now() + CELEBRATE_MS;
+      celebrateBanner.classList.add('show');
+      setSpeech('Ppomo is full! ✨');
+      sound.full();
+      spawnParticles('heart', 14);
+      spawnParticles('star', 14);
+      btnKeep.classList.add('nudge');   // now is the moment to keep it
+    }
+
+    // a new puff step: bounce, blop, bubbles; full: celebrate
+    function checkStep() {
+      const step = Math.floor(state.puff * PUFF_STEPS);
+      if (step > state.lastStep) {
+        state.lastStep = step;
+        state.bumpVel = 5.5;
+        sound.bubble(step);
+        spawnParticles('bubble', 4);
+      }
+      if (state.puff >= 0.995) celebrate();
+    }
+
+    function endPress() {
+      if (!state.pressing) return;
+      state.pressing = false;
+      // a short spike still gives one step
+      if (state.mode === 'session' && state.puff < state.puffAtStart + MIN_STEP) {
+        state.puff = Math.min(1, state.puffAtStart + MIN_STEP);
+        checkStep();
+      }
+      const durMs = Math.round(performance.now() - state.pressStartMs);
+      state.squeezeLogs.push({
+        ts: new Date().toISOString(),
+        durationMs: durMs,
+        peakHpa: Number(state.pressPeak.toFixed(1)),
+        amount: Number(state.pressAmount.toFixed(2)),
+        puffAfter: Number(state.puff.toFixed(3)),
+      });
+      state.pressPeak = 0;
+      state.pressAmount = 0;
+      sound.release();
+    }
+
+    // one reading: hPa above zero. Ppomo fills by squeeze amount (pressure x time).
+    function sample(v) {
+      const now = performance.now();
+      const dt = state.lastSampleMs ? Math.min((now - state.lastSampleMs) / 1000, 0.1) : 0.02;
+      state.lastSampleMs = now;
+      state.delta = v;
+      state.timeline[state.timelineIdx] = v;
+      state.timelineIdx = (state.timelineIdx + 1) % state.timeline.length;
+
+      if (!state.pressing && v > tune.threshold) {
+        state.pressing = true;
+        state.pressStartMs = now;
+        state.pressPeak = v;
+        state.pressAmount = 0;
+        state.puffAtStart = state.puff;
+        sound.squish();
+        if (state.mode === 'idle') {
+          state.mode = 'session';
+          sound.land();
+        } else if (state.mode === 'leaking') {
+          state.mode = 'session';
+        }
+      }
+      if (state.pressing) {
+        state.lastActivityMs = now;
+        state.pressPeak = Math.max(state.pressPeak, v);
+        const add = Math.max(0, v - RESTING) * dt;
+        state.pressAmount += add;
+        if (state.mode === 'session') {
+          state.puff = Math.min(1.0, state.puff + add * tune.fillSpeed / AMOUNT_FULL);
+          checkStep();
+        }
+        if (v < PRESS_OFF) endPress();
+      }
+    }
+
+    let lineBuf = '';
+    function feed(chunk) {
+      lineBuf += chunk;
+      const lines = lineBuf.split(/\r?\n/);
+      lineBuf = lines.pop() || '';
+      for (const line of lines) {
+        const num = parseFloat(line.trim());
+        if (!Number.isFinite(num)) continue;
+        state.raw = num;
+        if (state.fakePress || state.fake > 0) continue;   // SPACE test wins while it is held
+        sample(rezero(num));
+      }
+    }
+
+    // =========================================================================
+    // 7. WEB BLUETOOTH (XIAO nRF52840 NUS) & WEB SERIAL (115200)
+    // =========================================================================
+    const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_TX_CHAR = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    let bleDevice = null;
+
+    async function connectBLE() {
+      sound.unlock();
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth not supported here');
+        return;
+      }
+      try {
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'Ppomo' }],
+          optionalServices: [NUS_SERVICE],
+        });
+        bleDevice.addEventListener('gattserverdisconnected', () => {
+          state.connected = false;
+          state.connType = 'none';
+          opCorner.classList.remove('connected-hide');
+          btnSqueeze.style.display = '';
+          statusTag.textContent = 'Reconnecting…';
+          setTimeout(() => reconnectBLE(), 1500);
+        });
+        await attachBLE(bleDevice);
+      } catch (err) {
+        if (err.name !== 'NotFoundError') showToast('BLE connection failed');
+      }
+    }
+
+    async function reconnectBLE() {
+      if (!bleDevice || state.connected) return;
+      try { await attachBLE(bleDevice); } catch {}
+    }
+
+    async function attachBLE(dev) {
+      const server = await dev.gatt.connect();
+      const service = await server.getPrimaryService(NUS_SERVICE);
+      const tx = await service.getCharacteristic(NUS_TX_CHAR);
+      await tx.startNotifications();
+      const decoder = new TextDecoder();
+      tx.addEventListener('characteristicvaluechanged', (e) => {
+        feed(decoder.decode(e.target.value));
+      });
+      state.connected = true;
+      state.connType = 'ble';
+      state.zeroNext = true;
+      opCorner.classList.add('connected-hide');
+      btnSqueeze.style.display = 'none';   // visitors squeeze the real Ppomo
+      statusTag.textContent = 'Ppomo Connected';
+      showToast('Connected to Ppomo (BLE)');
+    }
+
+    async function connectUSB() {
+      sound.unlock();
+      if (!navigator.serial) {
+        showToast('Web Serial not supported here');
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        state.connected = true;
+        state.connType = 'usb';
+        state.zeroNext = true;
+        opCorner.classList.add('connected-hide');
+        btnSqueeze.style.display = 'none';
+        statusTag.textContent = 'Ppomo USB';
+        showToast('Connected via USB (115200)');
+
+        const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) feed(value);
+        }
+      } catch (err) {
+        if (err.name !== 'NotFoundError') showToast('USB connection failed');
+      }
+    }
+
+    btnBle.addEventListener('click', connectBLE);
+    btnUsb.addEventListener('click', connectUSB);
+    btnSound.addEventListener('click', () => {
+      tune.muted = !tune.muted;
+      saveTune();
+      sound.updateGain();
+      btnSound.textContent = tune.muted ? '🔇' : '🔊';
+      showToast(tune.muted ? 'Sound Muted' : 'Sound On');
+    });
+    btnSound.textContent = tune.muted ? '🔇' : '🔊';
+
+    // =========================================================================
+    // 8. WEBCAM + MEDIAPIPE FACE DETECTOR (GPU WITH CPU FALLBACK)
+    // =========================================================================
+    let faceDetector = null;
+    let lastDetectMs = 0;
+
+    async function initWebcamAndFace() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+      } catch {
+        statusTag.textContent = 'Mirror Demo Mode';
+        return;
+      }
+
+      try {
+        const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+        const fileset = await vision.FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        const modelAssetPath = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+        try {
+          faceDetector = await vision.FaceDetector.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath, delegate: 'GPU' },
+            runningMode: 'VIDEO',
+          });
+        } catch {
+          faceDetector = await vision.FaceDetector.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath, delegate: 'CPU' },
+            runningMode: 'VIDEO',
+          });
+        }
+      } catch (e) {
+        console.warn('MediaPipe fallback:', e);
+      }
+    }
+
+    function detectFace(now) {
+      if (!faceDetector || videoEl.readyState < 2 || now - lastDetectMs < 45) return;
+      lastDetectMs = now;
+      try {
+        const res = faceDetector.detectForVideo(videoEl, now);
+        if (res.detections && res.detections.length > 0) {
+          const det = res.detections[0];
+          const bb = det.boundingBox;
+          const vw = videoEl.videoWidth || 640;
+          const vh = videoEl.videoHeight || 480;
+          // The video fills the frame with object-fit: cover, so part of it is cut off. Map video pixels to
+          // 0..1 of the frame the same way (in a 9:16 frame most of the 16:9 video's sides are cut).
+          const fw = frameEl.clientWidth || vw, fh = frameEl.clientHeight || vh;
+          const k = Math.max(fw / vw, fh / vh);
+          const toFX = (px) => (px * k - (vw * k - fw) / 2) / fw;
+          const toFY = (py) => (py * k - (vh * k - fh) / 2) / fh;
+          // Mirror X because webcam is horizontally flipped
+          state.faceX = 1.0 - toFX(bb.originX + bb.width * 0.5);
+          state.faceY = toFY(bb.originY + bb.height * 0.15);
+          state.faceW = bb.width * k / fw;
+          if (det.keypoints && det.keypoints.length >= 2) {
+            const dx = det.keypoints[1].x - det.keypoints[0].x;
+            const dy = det.keypoints[1].y - det.keypoints[0].y;
+            state.faceTilt = Math.max(-0.45, Math.min(0.45, -Math.atan2(dy, dx)));
+          }
+          state.faceDetected = true;
+        } else {
+          state.faceDetected = false;
+        }
+      } catch {}
+    }
+
+    // =========================================================================
+    // 9. FOMO CHECK-IN, CUSTOM COLOR & EVERFILM PHOTO CARD
+    // =========================================================================
+    const FOMO_TYPES = [
+      { id: 'career',   label: '💼 Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',    msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
+      { id: 'social',   label: '🥂 Plans & Hangouts',   color: '#FFD8BE', badge: 'Apricot Mochi',  msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
+      { id: 'ai',       label: '🤖 New AI / Tech',      color: '#D8E2FF', badge: 'Cloud Mochi',    msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
+      { id: 'travel',   label: '✈️ Trips & Vacations',  color: '#D4F0E0', badge: 'Matcha Mochi',   msg: 'Every season has its own little adventure—even right here.' },
+      { id: 'scroll',   label: '📱 Late-Night Scroll',  color: '#E5D4FF', badge: 'Lavender Mochi', msg: 'Highlight reels are edited; your real moment is warm and unhurried.' },
+      { id: 'creative', label: '🎨 Making & Shipping',  color: '#FFF0B8', badge: 'Butter Mochi',   msg: 'Tiny messy steps still count as magic. Ppomo is cheering for you!' },
+      { id: 'money',    label: '💸 Trends & Drops',     color: '#F7C5D8', badge: 'Berry Mochi',    msg: 'The best things cannot sell out. You already have enough.' },
+      { id: 'other',    label: '☁️ Just a Vibe',        color: '#FAD8E4', badge: 'Cotton Mochi',   msg: 'Even unnamed feelings deserve a gentle squish. Thanks for checking in.' },
+    ];
+
+    const fomoModal = document.getElementById('fomo-modal');
+    const fomoGrid = document.getElementById('fomo-grid');
+    const fomoStep1 = document.getElementById('fomo-step-1');
+    const fomoStep2 = document.getElementById('fomo-step-2');
+    const modalTitle = document.getElementById('modal-title');
+    const companionBadge = document.getElementById('companion-badge');
+    const companionMsg = document.getElementById('companion-msg');
+    const photocardPreview = document.getElementById('photocard-preview');
+    let lastPhotoDataUrl = '';
+
+    FOMO_TYPES.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fomo-chip';
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => selectFomoType(item));
+      fomoGrid.appendChild(btn);
+    });
+
+    fomoModal.addEventListener('pointerdown', () => { state.modalSince = performance.now(); });
+    function selectFomoType(item) {
+      state.customTint.set(item.color);
+      bodyMat.color.copy(state.customTint);
+
+      state.fomoLogs.push({
+        ts: new Date().toISOString(),
+        type: item.id,
+        label: item.label,
+        badge: item.badge,
+        puffLevel: Number(state.shownPuff.toFixed(2)),
+      });
+
+      companionBadge.textContent = `${item.badge} · ${item.label}`;
+      companionBadge.style.background = item.color;
+      companionMsg.textContent = item.msg;
+      modalTitle.textContent = 'Your Custom Ppomo Card';
+
+      // Render EVERFILM-style pastel photo card
+      lastPhotoDataUrl = renderPhotoCard(item);
+      photocardPreview.src = lastPhotoDataUrl;
+
+      fomoStep1.style.display = 'none';
+      fomoStep2.style.display = 'block';
+    }
+
+    function renderPhotoCard(item) {
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 960;
+      const g = c.getContext('2d');
+
+      // Pastel cream card frame
+      g.fillStyle = '#FFF8EE';
+      g.fillRect(0, 0, c.width, c.height);
+
+      // Photo window
+      const px = 42, py = 42, pw = 636, ph = 660;
+      g.save();
+      g.beginPath();
+      g.roundRect(px, py, pw, ph, 32);
+      g.clip();
+
+      // First copy exactly what the screen shows (mirrored camera cropped like object-fit: cover, then Ppomo),
+      // so the photo is not stretched and Ppomo stays on the head. Then crop that into the photo window.
+      const fw = frameEl.clientWidth, fh = frameEl.clientHeight;
+      const shot = document.createElement('canvas');
+      shot.width = fw; shot.height = fh;
+      const sg = shot.getContext('2d');
+      const vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+      if (videoEl.readyState >= 2 && vw) {
+        const k = Math.max(fw / vw, fh / vh);
+        sg.save();
+        sg.translate(fw, 0);
+        sg.scale(-1, 1);
+        sg.drawImage(videoEl, (fw - vw * k) / 2, (fh - vh * k) / 2, vw * k, vh * k);
+        sg.restore();
+      } else {
+        const grad = sg.createLinearGradient(0, 0, 0, fh);
+        grad.addColorStop(0, '#FFF5E8');
+        grad.addColorStop(1, '#FCE3EA');
+        sg.fillStyle = grad;
+        sg.fillRect(0, 0, fw, fh);
+      }
+      renderer.render(scene, camera);
+      sg.drawImage(threeCanvas, 0, 0, fw, fh);
+      // crop around Ppomo and the face (centre of the frame width, upper part of the height)
+      const kk = Math.max(pw / fw, ph / fh);
+      const bx = state.ppomoBox;
+      const cxN = bx ? ((bx.x0 + bx.x1) / 2 + 1) / 2 : 0.5;
+      let sx = cxN * fw - pw / kk / 2, sy = (bx ? (1 - bx.y1) / 2 * fh - 20 : (fh - ph / kk) / 2);
+      sx = Math.max(0, Math.min(fw - pw / kk, sx));
+      sy = Math.max(0, Math.min(fh - ph / kk, sy));
+      g.drawImage(shot, sx, sy, pw / kk, ph / kk, px, py, pw, ph);
+      g.restore();
+
+      // Border around photo
+      g.strokeStyle = '#F7B5C6';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.roundRect(px, py, pw, ph, 32);
+      g.stroke();
+
+      // Footer text
+      g.fillStyle = '#3C3A46';
+      g.font = '700 32px Fredoka, sans-serif';
+      g.fillText(`Ppomo · ${item.badge}`, 46, 762);
+
+      g.fillStyle = '#8E7A80';
+      g.font = '600 20px Fredoka, sans-serif';
+      const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      g.fillText(`${item.label}  •  ${dateStr}`, 46, 798);
+
+      // Companion message wrapped
+      g.fillStyle = '#6A4134';
+      g.font = '500 22px Fredoka, sans-serif';
+      const words = item.msg.split(' ');
+      let line = '', y = 846;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (g.measureText(test).width > 620) {
+          g.fillText(line, 46, y);
+          line = w; y += 30;
+        } else {
+          line = test;
+        }
+      }
+      if (line) g.fillText(line, 46, y);
+
+      return c.toDataURL('image/png');
+    }
+
+    btnKeep.addEventListener('click', () => {
+      sound.unlock();
+      btnKeep.classList.remove('nudge');
+      state.modalSince = performance.now();
+      modalTitle.textContent = 'What gave you FOMO today?';
+      fomoStep1.style.display = 'block';
+      fomoStep2.style.display = 'none';
+      fomoModal.classList.add('open');
+    });
+    document.getElementById('modal-close').addEventListener('click', () => fomoModal.classList.remove('open'));
+    document.getElementById('btn-fomo-back').addEventListener('click', () => {
+      modalTitle.textContent = 'What gave you FOMO today?';
+      fomoStep1.style.display = 'block';
+      fomoStep2.style.display = 'none';
+    });
+    document.getElementById('btn-download-card').addEventListener('click', () => {
+      if (!lastPhotoDataUrl) return;
+      const a = document.createElement('a');
+      a.href = lastPhotoDataUrl;
+      a.download = `ppomo-card-${Date.now()}.png`;
+      a.click();
+      showToast('Photo card saved!');
+    });
+
+    // =========================================================================
+    // 10. CSV EXPORT & OPERATOR KEYBOARD SHORTCUTS
+    // =========================================================================
+    function saveCSV() {
+      const rows = ['kind,timestamp,detail1,detail2,detail3'];
+      state.squeezeLogs.forEach((s) => {
+        rows.push(`squeeze,${s.ts},${s.durationMs}ms,peak=${s.peakHpa}hPa,amount=${s.amount}hPa·s,puff=${s.puffAfter}`);
+      });
+      state.fomoLogs.forEach((f) => {
+        rows.push(`fomo,${f.ts},${f.type},"${f.badge}",puff=${f.puffLevel}`);
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ppomo-data-${Date.now()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Saved CSV (${state.squeezeLogs.length} squeezes, ${state.fomoLogs.length} FOMO)`);
+    }
+
+    function resetSession() {
+      state.mode = 'idle';
+      state.puff = 0;
+      state.shownPuff = 0;
+      state.lastStep = 0;
+      state.pressing = false;
+      state.fakePress = false;
+      celebrateBanner.classList.remove('show');
+      backToIdle();
+      setSpeech('Squeeze me!');
+      showToast('Session Reset');
+    }
+
+    // On-screen Squeeze Test Button
+    const startFake = () => { sound.unlock(); state.fakePress = true; btnSqueeze.classList.add('pressed'); };
+    const endFake = () => { state.fakePress = false; btnSqueeze.classList.remove('pressed'); };
+    btnSqueeze.addEventListener('pointerdown', startFake);
+    window.addEventListener('pointerup', endFake);
+    window.addEventListener('pointercancel', endFake);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat && e.code !== 'Space') return;
+      if (e.code === 'Space') { e.preventDefault(); startFake(); return; }
+      const k = e.key.toLowerCase();
+      if (k === 'b') connectBLE();
+      else if (k === 'c') connectUSB();
+      else if (k === 'z') zeroed();
+      else if (k === 'd') {
+        state.debugOpen = !state.debugOpen;
+        debugPanel.classList.toggle('open', state.debugOpen);
+      }
+      else if (k === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+      else if (k === 's') saveCSV();
+      else if (k === 'r') resetSession();
+      else if (k === 'm') btnSound.click();
+      else if (e.key === '[') { tune.volume = Math.max(0, +(tune.volume - 0.1).toFixed(2)); saveTune(); sound.updateGain(); showToast(`Volume ${Math.round(tune.volume * 100)}%`); }
+      else if (e.key === ']') { tune.volume = Math.min(1, +(tune.volume + 0.1).toFixed(2)); saveTune(); sound.updateGain(); showToast(`Volume ${Math.round(tune.volume * 100)}%`); }
+      else if (e.key === '-') { tune.fillSpeed = Math.max(0.3, +(tune.fillSpeed - 0.15).toFixed(2)); saveTune(); showToast(`Fill Speed ${tune.fillSpeed}x`); }
+      else if (e.key === '=') { tune.fillSpeed = Math.min(3.0, +(tune.fillSpeed + 0.15).toFixed(2)); saveTune(); showToast(`Fill Speed ${tune.fillSpeed}x`); }
+      else if (e.key === ',') { tune.threshold = Math.max(PRESS_OFF + 0.5, +(tune.threshold - 0.5).toFixed(1)); saveTune(); showToast(`Threshold ${tune.threshold} hPa`); }
+      else if (e.key === '.') { tune.threshold = Math.min(30, +(tune.threshold + 0.5).toFixed(1)); saveTune(); showToast(`Threshold ${tune.threshold} hPa`); }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') endFake();
+    });
+
+    // =========================================================================
+    // 11. RESIZE & MAIN 60FPS ANIMATION LOOP
+    // =========================================================================
+    function resize() {
+      const rect = frameEl.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+    }
+    window.addEventListener('resize', resize);
+
+    // ---- keep Ppomo inside the frame ----
+    // Points on the body (every 12th vertex), moved out by the most the shader can add: the puff pushes out
+    // along the normal by up to 0.24, the squish widens x/z by up to ~1.27x and the bump stretches y by ~1.14x.
+    const FIT_BOX = (() => {
+      const pos = bodyGeo.attributes.position, nrm = bodyGeo.attributes.normal, pts = [];
+      for (let i = 0; i < pos.count; i += 12) {
+        pts.push(new THREE.Vector3(
+          (pos.getX(i) + nrm.getX(i) * 0.24) * 1.27,
+          Math.max(0, (pos.getY(i) + nrm.getY(i) * 0.24) * 1.14),
+          (pos.getZ(i) + nrm.getZ(i) * 0.24) * 1.27));
+      }
+      return pts;
+    })();
+    const _v = new THREE.Vector3();
+    // screen-space box of Ppomo at (x, y) with scale k, in -1..1 (the edge of the frame)
+    function screenBox(x, y, k) {
+      ppomoRoot.position.set(x, y, 0);
+      ppomoRoot.scale.setScalar(k);
+      ppomoRoot.updateMatrixWorld(true);
+      let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of FIT_BOX) {
+        _v.copy(p).applyMatrix4(ppomoRoot.matrixWorld).project(camera);
+        x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y1 = Math.max(y1, _v.y);
+      }
+      return { x0, x1, y1 };
+    }
+    const fitsH = (b) => b.y1 <= FRAME_LIMIT;
+    const fitsW = (b) => b.x1 - b.x0 <= 2 * FRAME_LIMIT;
+    // largest scale in [lo, hi] that passes ok() (lo is used if nothing passes)
+    function largest(x, y, lo, hi, ok) {
+      if (ok(screenBox(x, y, hi))) return hi;
+      for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (ok(screenBox(x, y, mid))) lo = mid; else hi = mid; }
+      return lo;
+    }
+    function fitInFrame(x, y, baseScale, wantScale) {
+      // 1. never wider than the frame (in a narrow 9:16 frame this can mean smaller than the base size)
+      let k = largest(x, y, baseScale * 0.2, wantScale, fitsW);
+      // 2. not over the top: grow less, then get smaller down to 70% of the base size...
+      if (!fitsH(screenBox(x, y, k))) k = largest(x, y, Math.min(k, baseScale * 0.7), k, fitsH);
+      // ...then sit lower
+      let b = screenBox(x, y, k);
+      for (let i = 0; i < 60 && b.y1 > FRAME_LIMIT; i++) { y -= 0.03; b = screenBox(x, y, k); }
+      // over the left or right edge: slide in
+      b = screenBox(x, y, k);
+      const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z * camera.aspect;
+      for (let i = 0; i < 6 && (b.x0 < -FRAME_LIMIT || b.x1 > FRAME_LIMIT); i++) {
+        if (!fitsW(b)) k = largest(x, y, baseScale * 0.2, k, fitsW);   // seen from the side (perspective) it is a bit wider
+        b = screenBox(x, y, k);
+        if (b.x0 < -FRAME_LIMIT || b.x1 > FRAME_LIMIT) x += (b.x0 < -FRAME_LIMIT ? -FRAME_LIMIT - b.x0 : FRAME_LIMIT - b.x1) * halfW * 1.05;
+        b = screenBox(x, y, k);
+      }
+      ppomoRoot.position.set(x, y, 0);
+      ppomoRoot.scale.setScalar(k);
+      state.ppomoBox = b;   // screen box (-1..1), for the speech bubble and particles
+    }
+
+    let lastTime = performance.now();
+    let lastLeakSound = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // SPACE / button: a pretend squeeze that rises to 40 hPa while held. No data from the device: resting.
+      if (state.fakePress || state.fake > 0) {
+        state.fake = state.fakePress ? Math.min(state.fake + 120 * dt, 40) : Math.max(state.fake - 300 * dt, 0);
+        sample(state.fake);
+      } else if (!state.connected || now - state.lastSampleMs > 250) {
+        sample(0);
+      }
+
+      detectFace(now);
+
+      // Smooth face tracking
+      const fk = Math.min(1, dt * 8);
+      state.smoothFaceX += (state.faceX - state.smoothFaceX) * fk;
+      state.smoothFaceY += (state.faceY - state.smoothFaceY) * fk;
+      state.smoothFaceW += (state.faceW - state.smoothFaceW) * fk;
+      state.smoothFaceTilt += (state.faceTilt - state.smoothFaceTilt) * fk;
+
+      // The FOMO card window is open: Ppomo waits (no leak, no leaving). Untouched for 60 s: close it.
+      if (fomoModal.classList.contains('open')) {
+        state.lastActivityMs = now;
+        if (now - state.modalSince > 60000) fomoModal.classList.remove('open');
+      }
+
+      // State transitions: celebration -> deflate, inactivity -> leak -> leave
+      if (state.mode === 'celebrating' && now >= state.celebrateUntilMs) {
+        celebrateBanner.classList.remove('show');
+        state.mode = 'session';
+        state.puff = 0;
+        state.lastStep = 0;
+        state.lastActivityMs = now;
+        sound.deflate();
+      } else if (state.mode === 'session' && !state.pressing) {
+        const idleFor = now - state.lastActivityMs;
+        if (idleFor > LEAVE_DELAY_MS && state.puff <= 0.01) {
+          state.mode = 'idle';
+          backToIdle();
+          sound.leave();
+        } else if (idleFor > LEAK_DELAY_MS && state.puff > 0) {
+          state.mode = 'leaking';
+        }
+      } else if (state.mode === 'leaking') {
+        state.puff = Math.max(0, state.puff - dt * 0.14);
+        state.lastStep = Math.floor(state.puff * PUFF_STEPS);
+        if (now - lastLeakSound > 650 && state.puff > 0.02) {
+          lastLeakSound = now;
+          sound.leak();
+        }
+        if (state.puff <= 0.005 && now - state.lastActivityMs > LEAVE_DELAY_MS) {
+          state.mode = 'idle';
+          backToIdle();
+          sound.leave();
+        }
+      }
+
+      // Physics: Squish & Step Bump
+      // squish follows how hard you squeeze (light ~0.45, hard 0.75)
+      const targetSquish = state.pressing ? 0.35 + 0.4 * Math.min(1, state.delta / 15) : 0.0;
+      state.squishVel += ((targetSquish - state.squish) * 180 - state.squishVel * 14) * dt;
+      state.squish += state.squishVel * dt;
+
+      state.bumpVel += ((0 - state.bump) * 160 - state.bumpVel * 10) * dt;
+      state.bump += state.bumpVel * dt;
+
+      state.shownPuff += (state.puff - state.shownPuff) * Math.min(1, dt * 7);
+
+      // UI & Expression Sync
+      const inSession = state.mode !== 'idle';
+      idleDome.classList.toggle('hidden', inSession);
+      idlePrompt.classList.toggle('hidden', inSession);
+      puffMeter.classList.toggle('visible', inSession);
+
+      const filledCount = Math.round(state.shownPuff * PUFF_STEPS);
+      for (let i = 0; i < PUFF_STEPS; i++) {
+        puffDots[i].classList.toggle('filled', i < filledCount);
+      }
+
+      if (state.mode === 'idle') {
+        setExpression('idle');
+        setSpeech('Squeeze me!');
+        idlePromptText.textContent = state.faceDetected
+          ? 'Squeeze Ppomo — whenever you feel FOMO'
+          : 'Step in & squeeze Ppomo!';
+        // Blink animation in idle
+        const blinkCycle = (now * 0.001) % 3.8;
+        const eyeY = blinkCycle > 3.65 ? 0.12 : 1.08;
+        blinkEyes.forEach((e) => { e.scale.y = eyeY; });
+      } else if (state.mode === 'celebrating') {
+        setExpression('full');
+      } else if (state.mode === 'leaking') {
+        setExpression('leaking');
+        setSpeech('pssshh…');
+      } else if (state.pressing) {
+        setExpression(state.shownPuff > 0.35 ? 'puffing' : 'squeezing');
+        if (state.shownPuff < 0.35) setSpeech('puff!');
+        else if (state.shownPuff < 0.72) setSpeech('more!');
+        else setSpeech('almost!');
+      } else {
+        setExpression(state.shownPuff > 0.6 ? 'puffing' : 'idle');
+      }
+
+      // Position 3D Ppomo (Idle Center Dome vs Dropped on User's Head)
+      const targetDrop = inSession ? 1 : 0;
+      state.dropProgress += (targetDrop - state.dropProgress) * Math.min(1, dt * 6);
+
+      const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+      const visW = visH * camera.aspect;
+
+      const headX = (state.smoothFaceX - 0.5) * visW * 0.85;
+      const headY = (0.5 - state.smoothFaceY) * visH * 0.82 + 0.52;
+      const idleBob = Math.sin(now * 0.0028) * 0.10;
+      // idle: Ppomo sits in the middle of the round dome (dome = min(74% of the frame, 340px) wide, centred;
+      // Ppomo is about 2.0 wide and 1.1 tall in its own units)
+      const fwPx = frameEl.clientWidth || 1;
+      const idleScale = 0.75 * Math.min(fwPx * 0.74, 340) * (visW / fwPx) / 2.0;
+      const idleY = camera.position.y - 0.55 * idleScale + idleBob * idleScale;
+
+      const dance = state.mode === 'celebrating' ? Math.sin(now * 0.018) * 0.24 : 0;
+      ppomoRoot.rotation.y = THREE.MathUtils.lerp(Math.sin(now * 0.0011) * 0.36, dance, state.dropProgress);
+      ppomoRoot.rotation.z = THREE.MathUtils.lerp(0, state.smoothFaceTilt + dance * 0.5, state.dropProgress);
+
+      // Whole-body growth (START, GROW), but never out of the frame: first it grows less, then it gets
+      // a little smaller (down to 70%), then it sits lower, and it slides in from the left/right edge.
+      const baseScale = THREE.MathUtils.lerp(idleScale, (0.52 + state.smoothFaceW * 0.9) * START, state.dropProgress);
+      fitInFrame(
+        THREE.MathUtils.lerp(0, headX, state.dropProgress),
+        THREE.MathUtils.lerp(idleY, headY, state.dropProgress),
+        baseScale, baseScale * (1.0 + state.shownPuff * GROW)
+      );
+
+      // Update Shader Uniforms & Render 3D
+      ppomoRoot.updateMatrixWorld(true);
+      deformUniforms.uRootMat.value.copy(ppomoRoot.matrixWorld);
+      deformUniforms.uRootInv.value.copy(ppomoRoot.matrixWorld).invert();
+      deformUniforms.uSquish.value = state.squish;
+      deformUniforms.uPuff.value = state.shownPuff;
+      deformUniforms.uBump.value = state.bump;
+      deformUniforms.uTime.value = now * 0.001;
+      renderer.render(scene, camera);
+
+      // Speech bubble just above Ppomo (below the top bar)
+      if (state.ppomoBox) {
+        const fh = frameEl.clientHeight;
+        const top = (1 - state.ppomoBox.y1) / 2 * fh - speechBubble.offsetHeight - 14;
+        speechBubble.style.top = `${Math.max(64, Math.min(top, fh * 0.6))}px`;
+      }
+
+      // Render 2D Particles
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 90 * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        if (p.kind === 'bubble') {
+          fxCtx.strokeStyle = '#F29AB2';
+          fxCtx.fillStyle = 'rgba(255, 253, 249, 0.75)';
+          fxCtx.lineWidth = 2;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.stroke();
+        } else if (p.kind === 'heart') {
+          drawHeart(fxCtx, p.x, p.y, p.size, p.color);
+        } else {
+          drawStar(fxCtx, p.x, p.y, p.size, p.color);
+        }
+      }
+      fxCtx.globalAlpha = 1;
+
+      // Render Debug Overlay if open
+      if (state.debugOpen) {
+        debugText.innerHTML =
+          `MODE: ${state.mode} | CONN: ${state.connType}<br>` +
+          `Device: ${state.raw.toFixed(1)} hPa | Zero: ${state.base.toFixed(1)} | Δ: ${state.delta.toFixed(1)} hPa ${state.pressing ? 'PRESSING' : ''}<br>` +
+          `Thresh: ${tune.threshold} hPa (,/.) | Full: ${(AMOUNT_FULL / tune.fillSpeed).toFixed(0)} hPa·s (-/=)<br>` +
+          `Puff: ${(state.shownPuff * 100).toFixed(0)}% | Face: ${state.faceDetected ? 'YES' : 'NO'}<br>` +
+          `Vol: ${Math.round(tune.volume * 100)}% ([/]) | Logs: ${state.squeezeLogs.length}sq / ${state.fomoLogs.length}fomo`;
+
+        debugCtx.clearRect(0, 0, debugTimeline.width, debugTimeline.height);
+        debugCtx.strokeStyle = '#F7B5C6';
+        debugCtx.lineWidth = 1.5;
+        debugCtx.beginPath();
+        for (let i = 0; i < state.timeline.length; i++) {
+          const val = state.timeline[(state.timelineIdx + i) % state.timeline.length];
+          const x = (i / (state.timeline.length - 1)) * debugTimeline.width;
+          const y = debugTimeline.height - Math.min(1, val / (tune.threshold * 3)) * (debugTimeline.height - 6) - 3;
+          if (i === 0) debugCtx.moveTo(x, y); else debugCtx.lineTo(x, y);
+        }
+        debugCtx.stroke();
+      }
+    }
+
+    window.onload = () => {
+      resize();
+      initWebcamAndFace();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
