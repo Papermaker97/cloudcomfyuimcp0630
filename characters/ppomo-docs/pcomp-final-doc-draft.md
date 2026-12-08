@@ -100,7 +100,11 @@ The first face plug had a hole under the mouth for four wires. I did not want a 
 
 The XIAO has half-round pads, not pins, so it does not connect by sitting on a breadboard. I soldered four wires.
 
-**Code:** [TO FILL: link to the firmware and the screen page]
+**Code and CAD** (written with help from Claude):
+
+- Firmware: https://github.com/Papermaker97/cloudcomfyuimcp0630/tree/claude/sleepy-hawking-24znix/characters/ppomo-sensor-mprls/squeeze-amount-ble/ppomo_squeeze_ble_bmp280
+- Screen page: https://github.com/Papermaker97/cloudcomfyuimcp0630/tree/claude/sleepy-hawking-24znix/characters/ppomo-show/kiosk
+- Mold and face module CAD scripts: https://github.com/Papermaker97/cloudcomfyuimcp0630/tree/claude/sleepy-hawking-24znix/characters/ppomo-mold
 
 ## 7. The Face Module: Why the Face Looks Like This
 
@@ -170,3 +174,4 @@ The page adds up pressure × time, so a long, gentle hug counts as much as a qui
 - Adafruit BMP280 and MPRLS guides; Seeed XIAO nRF52840 wiki; Adafruit Bluefruit nRF52 (BLEUart) library.
 - MDN, Web Bluetooth API and Web Audio API; MediaPipe Face Detector; three.js.
 - Tom Igoe's lessons and office hours.
+- Claude (Anthropic): help with the firmware, the screen page and the CAD scripts.
