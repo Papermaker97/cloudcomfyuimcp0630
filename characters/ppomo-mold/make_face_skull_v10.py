@@ -65,7 +65,7 @@ WIN_W, WIN_H, WIN_R = SOCK_W + 0.4, SOCK_H + 0.35, 1.3
 POCK_W, POCK_H, POCK_R = 13.5, 7.5, 3.0
 # joint
 SLEEVE_L, SLEEVE_GAP = 3.0, 0.1                 # tongue length, gap
-TAB_W, TAB_BUMP = 6.0, 0.15
+TAB_W, TAB_BUMP = 8.0, 0.4                      # v10.1: real click (was 6 mm, 0.15 mm)
 MAX_OVERHANG = 55.0                             # back half: steepest slope when printed open edge down
 
 
@@ -244,13 +244,13 @@ def build():
     x_lip = min(A(Y_SPLIT + t) for t in np.linspace(0, 1.2, 7)) - half
     bump = x_lip + TAB_BUMP - x_out
     for sx in (-1, 1):
-        pts = [(x_out - 0.3, yb - 0.7), (x_out + bump, yb - 0.2), (x_out + bump, yb + 0.4), (x_out - 0.3, yb + 0.9)]
+        pts = [(x_out - 0.3, yb - 0.5), (x_out + bump, yb - 0.3), (x_out + bump, yb + 0.1), (x_out - 0.3, yb + 0.95)]  # back half slides on from +y: long ramp on +y, steep catch toward the face
         cs = CrossSection([pts]) if CrossSection([pts]).area() > 0 else CrossSection([pts[::-1]])
         w = Manifold.extrude(cs, TAB_W).translate([0, 0, r[4] - TAB_W / 2])
         print(f'  detent: bump {bump:.2f} mm tall, catches the lip by {TAB_BUMP} mm') if sx > 0 else None
         tongue += w if sx > 0 else w.mirror([1, 0, 0])
         x0, x1 = sorted((sx * (x_out - 0.3), sx * 40))
-        back -= bx(x0, x1, yb - 0.8, yb + 1.1, r[4] - TAB_W / 2 - 0.3, r[4] + TAB_W / 2 + 0.3)
+        back -= bx(x0, x1, yb - 0.6, yb + 1.1, r[4] - TAB_W / 2 - 0.3, r[4] + TAB_W / 2 + 0.3)
     sleeve = tongue
     front += sleeve
     parts = dict(sl=sl, Y_SPLIT=Y_SPLIT, y_in_back=y_in_back, y_far=y_far, inner=inner)
