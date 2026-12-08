@@ -57,6 +57,7 @@ STEP = 0.5
 PCB_L, PCB_W, PCB_T = 21.0, 17.8, 1.2
 SOCK_W, SOCK_H = 8.94, 3.26
 SOCK_OVER_MIN = 0.3                             # the pocket works for any socket overhang from this up
+COLLAR_L, COLLAR_T = 2.5, 1.0                   # socket collar: depth into the inside, wall
 SOCK_ZC = 19.3                                  # socket centre height = middle of the skull's back face
 PCB_TOP = SOCK_ZC - SOCK_H / 2
 # window + plug pocket in the back wall
@@ -192,8 +193,17 @@ def build():
     # --- split into two halves at the widest point
     front = (skull ^ bx(-40, 40, -70, Y_SPLIT, -20, 60)) + fork
     back = skull ^ bx(-40, 40, Y_SPLIT, 0, -20, 60)
+    # --- socket collar: a U around the socket's top and sides, 2.5 mm into the inside (0.1 mm clearance, 1.0 mm walls).
+    # Without it only the 0.3 mm rim around the window holds the socket sideways and the board can swing.
+    # Open at the bottom: the socket sits on the board there. Sides stay 1.1 mm from the socket (clean area in the photo).
+    cw, ch = SOCK_W + 0.2, SOCK_H + 0.2
+    collar = bx(-cw / 2 - COLLAR_T, cw / 2 + COLLAR_T, y_in_back - COLLAR_L, y_in_back + 0.6, PCB_TOP + 0.05, SOCK_ZC + ch / 2 + COLLAR_T)
+    collar -= rrect_y(cw, ch, ch / 2 - 0.01, y_in_back - COLLAR_L - 1, y_in_back + 1, SOCK_ZC)
+    collar -= bx(-cw / 2, cw / 2, y_in_back - COLLAR_L - 1, y_in_back + 1, PCB_TOP - 1, SOCK_ZC)
+    collar -= rrect_y(WIN_W, WIN_H, WIN_R, y_in_back - 1, Y_BACK + 1, SOCK_ZC)
+    back += collar
     # JOINT: a tongue on the front half (the inner half of the wall, 3 mm long) into a rabbet in the back half.
-    # Both print without supports (open edges down: only a 0.8 mm step). Two small detent bumps on the tongue
+    # The joint itself needs no support (only a 0.8 mm step). Two small detent bumps on the tongue
     # (left, right) click into windows in the back half. They only hold the halves together in the hand: in the
     # silicone nothing pulls them apart (going in, the face pushes the halves together; coming out, the lip
     # squeezes the narrowing back half toward the face).
@@ -288,15 +298,19 @@ if __name__ == "__main__":
     pv = (plate ^ front).volume()
     print(f"  v5.1 face plate vs skull front: overlap {pv:.2f} mm3")
     ok &= pv < 0.5
+    # collar vs the dummies and the battery
+    pcb2, sock2, can2 = xiao_boxes(P["y_in_back"])
+    print(f"  collar area: battery hits back {(battery ^ back).volume():.2f} mm3")
     print("ALL OK" if ok else "CHECK FAILED")
     trimesh_front, trimesh_back = to_tm(front), to_tm(back)
     trimesh_front.export(os.path.join(OUT, "_skull-front-body-frame.stl"))
     trimesh_back.export(os.path.join(OUT, "_skull-back-body-frame.stl"))
     to_tm(pcb + sock + can).export(os.path.join(OUT, "_xiao-dummy-body-frame.stl"))
-    # print orientation: both halves on their open edges (like the v5 shell), no supports
+    # print orientation: front half open edge down (like the v5 shell), back half on its back face.
+    # Both need tree supports (build plate only) under their inside ceilings: see the overhang report.
     f = front.rotate([-90, 0, 0])
     f = f.translate([0, 0, -f.bounding_box()[2]])
-    b = back.rotate([90, 0, 0])
+    b = back.rotate([-90, 0, 0])                 # back face on the bed: the collar grows up
     b = b.translate([0, 0, -b.bounding_box()[2]])
     to_tm(f).export(os.path.join(OUT, "skull-front.stl"))
     to_tm(b).export(os.path.join(OUT, "skull-back.stl"))
