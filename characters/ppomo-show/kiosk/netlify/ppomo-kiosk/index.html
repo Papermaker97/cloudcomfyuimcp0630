@@ -1613,6 +1613,8 @@
       spawnParticles('heart', 14);
       spawnParticles('star', 14);
       btnKeep.classList.add('nudge');   // now is the moment to keep it
+      // full: open the FOMO choice by itself after the celebration (no mouse needed)
+      setTimeout(() => { if (!fomoModal.classList.contains('open')) btnKeep.click(); }, 1800);
     }
 
     // a new puff step: bounce, blop, bubbles; full: celebrate
