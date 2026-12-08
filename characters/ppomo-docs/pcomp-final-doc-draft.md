@@ -115,12 +115,12 @@ The face is the one place nobody squeezes, so it became the opening. The face mo
 
 **Problems in the hand**
 - **A snap broke.** The tab on the back cap bent about 2.5%, across the print layers. PLA layers only take about 1–1.5%.
-- **The module crept out.** A hard squeeze pushes on the back of the module with up to about 9 N, and only friction held it. I designed a thin lock ring that catches on the back of the opening's lip.
+- **The module crept out,** even with the squeaker. A hard squeeze pushes on the back of the module with up to about 9 N, and only friction held it. I designed a thin lock ring that catches on the back of the opening's lip.
 - **The new cap failed.** I made a domed back cap with longer snaps and breathing holes. But the USB-C port sat deep inside the cap, and the extra room in the dome could not hold anything. It solved the snap and missed the point.
 
 [image: lock ring]
 
-**The skull.** Looking at the ring, the cylinder shell and the dome cap together, I saw the real answer: one rounded shell, like an animal's skull. It is the face, the plug, the case and the protection for the sensor at once, and its inside is round too, so the battery and the sensor use the room. The USB-C port sits at the back surface, so you can plug in right away, like earbuds. The skull also holds the board by its USB-C socket and its far edge, the only clean places on a soldered board.
+**The skull.** Looking at the ring, the cylinder shell and the dome cap together, I saw the real answer: one rounded shell, like an animal's skull. It is the face, the plug, the case and the protection for the sensor at once, and its inside is round too, so the battery and the sensor use the room. It is widest behind the opening's lip, so the silicone lip holds it against the air pressure without a separate ring. The USB-C port sits at the back surface, so you can plug in right away, like earbuds. The skull also holds the board by its USB-C socket and its far edge, the only clean places on a soldered board.
 
 [image: skull module render]
 
@@ -130,7 +130,7 @@ The face is the one place nobody squeezes, so it became the opening. The face mo
 
 After the playtest feedback, the screen made a sound on every squeeze. Then I bought a doll with a squeaker and liked its sound.
 
-Cast 2 showed that a fully sealed body comes back to its shape slowly, so it needs a small hole, but not one so big that the sensor loses the squeeze. A squeaker solves both: it lets a little air out only when you squeeze, it makes a real sound in your hands, and it also lowers the peak pressure that pushes the face module out. The trade-off: a long, steady squeeze no longer builds up pressure. Ppomo is pumped up with short squeezes instead.
+Cast 2 showed that a fully sealed body comes back to its shape slowly, so it needs a small hole, but not one so big that the sensor loses the squeeze. A squeaker solves both: it lets a little air out only when you squeeze, and it makes a real sound in your hands. I also hoped it would lower the pressure that pushes the face module out. It did not stop that: the module still crept out on hard squeezes (Phase 5). The trade-off: a long, steady squeeze no longer builds up pressure. Ppomo is pumped up with short squeezes instead.
 
 I took the squeaker out of the doll and set it into the threaded hole the screw left in the final cast.
 
