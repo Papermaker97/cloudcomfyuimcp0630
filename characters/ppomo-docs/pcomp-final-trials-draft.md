@@ -39,7 +39,7 @@ Every line comes from the project log, the commits or the doc source file. Items
 
 **Color: clear → cyan → pink**
 - Silicone needs silicone pigment (Silc Pig). At Blick every Silc Pig color but yellow was sold out.
-- Dec 3: at The Compleat Sculptor I could not afford white too, so I bought one pastel color. It was cyan.
+- Dec 3: at The Compleat Sculptor I wanted pink, but the pink was a hot pink, and softening it would mean buying white too. To buy only one, I chose cyan.
 - The cyan cast lost its clear look. I liked it, and I planned a fabric cover anyway.
 - I asked someone from my target audience, a Gen Z woman from China. She liked the clear look and said Ppomo should be pink, like the Ppomo on the screen.
 - Dec 5: I bought Mixol pink. A test cup set in about an hour.
@@ -48,7 +48,10 @@ Every line comes from the project log, the commits or the doc source file. Items
 - I sprayed mold release only once. Before, I had sprayed too much and the cyan body came out oily.
 - I mixed slightly more part A than part B to make it a bit firmer. (More B makes it softer and stickier.)
 - I added only a tiny amount of pigment. That gave the clear, glowing pink.
-- **[CHECK]** Did you scrape the top flat before it set?
+- The cyan cast had come out short of silicone, so this time I poured plenty.
+- The shop's tapes did not stick well, so I sealed the bottom of the mold with hot glue. That left the mold uneven, so it had to be propped up on both sides anyway.
+- The silicone at the front of the belly opening is thin, and I was afraid it would tear. So I raised the back of the mold a little, and the front of the belly opening came out slightly thicker and rounder.
+- Later I trimmed it with a knife. It did not come out pretty.
 
 ## 3. The face module
 
@@ -71,7 +74,7 @@ Every line comes from the project log, the commits or the doc source file. Items
 - My idea: let a little air out at the bottom through a squeaker. It makes a sound in your hands, it lowers the peak pressure that pushes the face out, and the sensor is sensitive enough not to need all of that pressure.
 - The trade-off: a long, steady squeeze no longer builds up. Ppomo is pumped up with short squeezes instead.
 - I took the squeaker out of the doll and put it into Ppomo.
-- **[CHECK]** Where is it in Ppomo (the 10 mm belly hole?) and how is it fixed?
+- To hold it, I needed a space in the cast. The core's old post socket had been plugged with hot glue, so I drove a screw into it. The screw kept a space open in the cast, and the squeaker sits there.
 
 ## 5. Code: firmware and upload
 
@@ -92,8 +95,5 @@ Every line comes from the project log, the commits or the doc source file. Items
 
 ---
 
-### Still to confirm
-1. Did you scrape the top flat on the pink cast?
-2. Where is the squeaker, and how is it fixed?
-3. The Silc Pig receipt from Dec 3 says Cyan, but there is also a record of Electric Pink. Which is right?
-4. Results of the Dec 1 user test (not in the records).
+### Notes
+- Dec 1 was listed as a user-testing day in the syllabus, but there was no test. I only reported my progress.
