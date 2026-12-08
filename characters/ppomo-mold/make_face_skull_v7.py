@@ -64,7 +64,7 @@ WIN_W, WIN_H, WIN_R = SOCK_W + 0.4, SOCK_H + 0.35, 1.3
 POCK_W, POCK_H, POCK_R = 12.8, 7.0, 3.0
 # joint
 SLEEVE_L, SLEEVE_GAP = 3.0, 0.1                 # tongue length, gap
-TAB_W, TAB_BUMP = 6.0, 0.3
+TAB_W, TAB_BUMP = 6.0, 0.15
 MAX_OVERHANG = 55.0                             # back half: steepest slope when printed open edge down
 
 
@@ -200,16 +200,22 @@ def build():
     half = WALL / 2
     tongue = loft(sl, half + SLEEVE_GAP, Y_SPLIT - 0.5, Y_SPLIT + SLEEVE_L) - loft(sl, WALL, Y_SPLIT - 1.0, Y_SPLIT + SLEEVE_L + 0.5)
     back -= loft(sl, half, Y_SPLIT - 0.5, Y_SPLIT + SLEEVE_L + 0.2) - loft(sl, WALL + 0.5, Y_SPLIT - 1.0, Y_SPLIT + SLEEVE_L + 0.7)
-    yb = Y_SPLIT + SLEEVE_L / 2
+    yb = Y_SPLIT + 2.0                    # bump sits behind a 1.2 mm lip of the back half: it has to flex over it
     r = at(sl, yb)
-    x_out = r[1] - half - SLEEVE_GAP
+    x_out = r[1] - half - SLEEVE_GAP                                # tongue's outer face at the bump
+    # the back half narrows, so the lip in front of the window is wider than the wall at the bump:
+    # measure the lip's inner face at its narrowest and make the bump stick TAB_BUMP past THAT
+    A = lambda y: float(np.interp(y, sl[:, 0], sl[:, 1]))
+    x_lip = min(A(Y_SPLIT + t) for t in np.linspace(0, 1.2, 7)) - half
+    bump = x_lip + TAB_BUMP - x_out
     for sx in (-1, 1):
-        pts = [(x_out - 0.3, yb - 1.2), (x_out + TAB_BUMP, yb - 0.5), (x_out + TAB_BUMP, yb + 0.3), (x_out - 0.3, yb + 0.9)]
+        pts = [(x_out - 0.3, yb - 0.7), (x_out + bump, yb - 0.2), (x_out + bump, yb + 0.4), (x_out - 0.3, yb + 0.9)]
         cs = CrossSection([pts]) if CrossSection([pts]).area() > 0 else CrossSection([pts[::-1]])
         w = Manifold.extrude(cs, TAB_W).translate([0, 0, r[4] - TAB_W / 2])
+        print(f'  detent: bump {bump:.2f} mm tall, catches the lip by {TAB_BUMP} mm') if sx > 0 else None
         tongue += w if sx > 0 else w.mirror([1, 0, 0])
         x0, x1 = sorted((sx * (x_out - 0.3), sx * 40))
-        back -= bx(x0, x1, yb - 1.3, yb + 1.0, r[4] - TAB_W / 2 - 0.3, r[4] + TAB_W / 2 + 0.3)
+        back -= bx(x0, x1, yb - 0.8, yb + 1.1, r[4] - TAB_W / 2 - 0.3, r[4] + TAB_W / 2 + 0.3)
     sleeve = tongue
     front += sleeve
     parts = dict(sl=sl, Y_SPLIT=Y_SPLIT, y_in_back=y_in_back, y_far=y_far, inner=inner)
