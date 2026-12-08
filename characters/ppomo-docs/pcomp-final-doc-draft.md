@@ -12,7 +12,7 @@ Ppomo is a squishy silicone companion that makes FOMO touchable. When you stand 
 
 The body is a hollow silicone cast, so the whole body works as one air bag. A squeeze anywhere raises the air pressure inside. A pressure sensor in the face module reads it, and a small Bluetooth board sends it to the screen. The face module is the face, the plug that seals the body, and the case for the electronics. You pull it out to charge it.
 
-**Phases:** concept → sensing → playtest → casting the body → going wireless → face module → screen → testing.
+**Phases:** concept → sensing → playtest → casting the body → going wireless → face module → Bluetooth code → screen → testing.
 
 ## 1. Concept: Making FOMO Touchable
 
@@ -100,7 +100,7 @@ The first face plug had a hole under the mouth for four wires. I did not want a 
 
 The XIAO has half-round pads, not pins, so it does not connect by sitting on a breadboard. I soldered four wires.
 
-**Code and CAD** (written with help from Claude):
+**Code and CAD** (written with help from Claude; Bluetooth is explained in section 8):
 
 - Firmware: https://github.com/Papermaker97/cloudcomfyuimcp0630/tree/claude/sleepy-hawking-24znix/characters/ppomo-sensor-mprls/squeeze-amount-ble/ppomo_squeeze_ble_bmp280
 - Screen page: https://github.com/Papermaker97/cloudcomfyuimcp0630/tree/claude/sleepy-hawking-24znix/characters/ppomo-show/kiosk
@@ -127,18 +127,124 @@ The face is the one place nobody squeezes, so it became the opening. The face mo
 
 **[TO FILL]** Which module was used in the final presentation, and whether the skull fits and stops the creep.
 
-## 8. The Screen: Why It Looks Like This
+## 8. Bluetooth: How the Code Works
 
-The XIAO reads the sensor 50 times a second and sends one number over Bluetooth: how many hPa above resting. It learns the resting pressure at start and follows slow changes in the room only while nobody squeezes.
+The face module has no wire coming out, so the numbers travel over Bluetooth Low Energy (BLE). The idea is to make BLE behave like a serial cable: the board prints one line of text 50 times a second, and the web page reads those lines.
+
+**The message.** Each line is one number and a newline: how many hPa the air inside Ppomo is above resting, for example `12.4\n`. Text, not binary, so I can read it in the Arduino Serial Monitor, and the page can use the same code for Bluetooth and for a USB cable.
+
+**The "serial cable" over BLE: Nordic UART Service (NUS).** BLE does not have a serial port. It has *services* that contain *characteristics* (small values with an ID). NUS is a common convention that fakes a serial port with two characteristics:
+
+| | UUID | Direction |
+| --- | --- | --- |
+| NUS service | `6e400001-b5a3-f393-e0a9-e50e24dcca9e` | |
+| TX characteristic | `6e400003-b5a3-f393-e0a9-e50e24dcca9e` | board → page, by *notifications* |
+| RX characteristic | `6e400002-b5a3-f393-e0a9-e50e24dcca9e` | page → board (not used) |
+
+The Adafruit Bluefruit library (included in the Seeed nRF52 board package) has NUS built in as `BLEUart`, so the board can `print()` to it like `Serial`.
+
+### Board side (Arduino, XIAO nRF52840)
 
 ```c++
-float hPa = bmp.readPressure() / 100.0;
-float delta = hPa - rest;                              // how far above resting air
-if (delta < RESTING) rest += (hPa - rest) * DRIFT;     // follow slow drift only while nobody squeezes
-if (Bluefruit.connected()) bleuart.print(String(delta, 1) + "\n");
+#include <bluefruit.h>
+#include <Wire.h>
+#include <Adafruit_BMP280.h>
+
+Adafruit_BMP280 bmp;
+BLEUart bleuart;                  // Nordic UART Service
+
+void setup() {
+  Serial.begin(115200);
+  bmp.begin(0x77) || bmp.begin(0x76);          // Adafruit boards use 0x77, many others 0x76
+  // ... learn the resting pressure: average 20 readings over about 1 second -> rest
+
+  Bluefruit.begin();
+  Bluefruit.setName("Ppomo");                  // the page looks for this name
+  bleuart.begin();
+  Bluefruit.Advertising.addFlags(BLE_GAP_ADV_FLAGS_LE_ONLY_GENERAL_DISC_MODE);
+  Bluefruit.Advertising.addService(bleuart);   // say "I have NUS" in the advertisement
+  Bluefruit.ScanResponse.addName();            // and send the name when scanned
+  Bluefruit.Advertising.restartOnDisconnect(true);  // after a disconnect, become findable again
+  Bluefruit.Advertising.start(0);              // advertise forever
+}
+
+void loop() {                                  // every 20 ms
+  float hPa = bmp.readPressure() / 100.0;      // the library gives pascals
+  float delta = hPa - rest;                    // how far above resting air
+  if (delta < 1.0) rest += (hPa - rest) * 0.01;  // follow slow drift (warm hands, weather) only while untouched
+  String line = String(delta, 1) + "\n";
+  Serial.print(line);                          // USB
+  if (Bluefruit.connected()) bleuart.print(line);  // Bluetooth
+}
 ```
 
-The page adds up pressure × time, so a long, gentle hug counts as much as a quick, hard squeeze, and every squeeze puffs Ppomo at least one step.
+- *Advertising* is how a BLE device says "I am here". The page finds the board by its name, `Ppomo`, and needs the NUS service in the advertisement to be allowed to use it.
+- The board sends the **difference** from resting air, not the raw pressure (about 1013 hPa, which changes with the weather). So the page does not need to know the weather.
+- The blue LED blinks while waiting and stays on when connected (`Bluefruit.autoConnLed(true)`). The red LED is on while squeezed. Both helped a lot when I could not see the screen.
+
+### Browser side (Web Bluetooth, Chrome)
+
+```js
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX_CHAR = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+async function connectBLE() {                       // must run from a button click
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ name: 'Ppomo' }],                   // Chrome shows a picker with only Ppomo
+    optionalServices: [NUS_SERVICE],                // without this, Chrome blocks the service
+  });
+  device.addEventListener('gattserverdisconnected', () => setTimeout(() => attachBLE(device), 1500));
+  await attachBLE(device);
+}
+
+async function attachBLE(device) {
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(NUS_SERVICE);
+  const tx = await service.getCharacteristic(NUS_TX_CHAR);
+  await tx.startNotifications();                    // "tell me every time the board prints"
+  const decoder = new TextDecoder();
+  tx.addEventListener('characteristicvaluechanged', (e) => feed(decoder.decode(e.target.value)));
+}
+
+let lineBuf = '';
+function feed(chunk) {                              // chunks are not lines: glue them, then split
+  lineBuf += chunk;
+  const lines = lineBuf.split(/\r?\n/);
+  lineBuf = lines.pop() || '';                      // keep the unfinished part for next time
+  for (const line of lines) {
+    const num = parseFloat(line);
+    if (Number.isFinite(num)) sample(rezero(num));
+  }
+}
+```
+
+- **Why `feed()` keeps a buffer.** One BLE notification can carry as little as 20 bytes, so a line can arrive cut in half (`12.` then `4\n`). Parsing each chunk on its own gives wrong numbers. Glue the chunks, split at newlines, and keep the last unfinished piece.
+- **Rules of Web Bluetooth.** It works in Chrome (not Safari), only on an `https://` page or `localhost`, and `requestDevice()` must be started by a user click. The visitor never sees this: the operator clicks "Bluetooth" once before the show.
+- **Reconnecting.** If the connection drops, the page tries to connect to the same device again after 1.5 s, without the picker. The board starts advertising again on its own.
+- **USB as a backup.** The same lines also go out on USB. A "USB" button uses Web Serial (`navigator.serial`, 115200 baud) and sends the text to the same `feed()`.
+
+### From numbers to squeezes (on the page)
+
+```js
+// a squeeze starts above 3.0 hPa and ends below 1.5 hPa
+// while squeezing: amount += (hPa - 1.0) * dt   (pressure x time)
+// Ppomo is full at 60 hPa·s; every squeeze gives at least 1/12
+```
+
+- **Pressure × time,** so a long, gentle hug counts as much as a quick, hard squeeze.
+- **Two thresholds** (3.0 to start, 1.5 to end) so a reading near the line does not flicker on and off.
+- **A minimum step,** because the squeaker lets air out and a short squeeze has little pressure × time.
+- **Re-zero on the page too.** When the face module is pushed in, it squeezes the sealed body a little, so the board reads a steady few hPa with nobody touching it. A real squeeze rises and falls; this offset stays flat. If a reading stays flat for 6 seconds, the page takes it as the new zero.
+
+### Setup problems I hit
+
+- **Board package.** Install "Seeed nRF52 Boards", not "Seeed nRF52 mbed-enabled Boards": only the first includes the Bluefruit library.
+- **Old macOS.** My laptop's macOS was too old for the upload tool, so I used one of ITP's Macs.
+- **Build stopped at a `python` step.** On that Mac the build failed while making a UF2 file, which the USB upload does not need. Commenting out the line `recipe.objcopy.uf2.pattern=` in the board package's `platform.txt` fixed it.
+- **Upload port disappears.** Double-tap the reset button; the board shows up as a USB drive and the upload goes through.
+- **Do not squeeze at power-on.** The board learns resting air in the first second.
+
+## 9. The Screen: Why It Looks Like This
 
 - **A jelly Ppomo with a curved bottom.** The physical Ppomo has a flat bottom, but a head is round, so the on-screen Ppomo has an arched bottom that sits on the head.
 - **It starts small** and grows with every squeeze, so it never outgrows the screen.
@@ -147,31 +253,31 @@ The page adds up pressure × time, so a long, gentle hug counts as much as a qui
 
 [image: kiosk-screens.png]
 
-## 9. Testing
+## 10. Testing
 
 - **Playtest, Nov 24.** See section 4.
 - **Real-setup test, Dec 7,** with the upright monitor and webcam: Ppomo sat on the forehead, so I changed how the top of the head is found. The on-screen buttons were too small, so they now scale. When someone stood close, the top of the head left the frame, so Ppomo now slides down over the forehead.
 - **Final presentation, Dec 8.** **[TO FILL]**
 
-## 10. What I Learned
+## 11. What I Learned
 
 - **Check it in your hands.** The bottom lid and the domed cap both looked right on screen and failed in my hands. The slow return of the sealed body only showed up in a real cast.
 - **Ask the people it is for.** I liked the cyan. My audience wanted clear pink.
 - **Test a risky material small first.** One cup of Mixol told me it would cure before I risked the final cast.
 - **One form should do several jobs.** The body is the air bag. The face is the plug, the seal and the case. Each time I gave a function its own part, it got complicated: the button skeleton, then ring + shell + cap.
 
-## 11. Next: Winter Show (Dec 18–19)
+## 12. Next: Winter Show (Dec 18–19)
 
 - [ ] Fit and test the one-shell face module
 - [ ] A fabric cover
 - [ ] Tuning on the sealed body with the squeaker
 - [ ] Booth: a table against the wall, the upright screen with the webcam, a floor mark for where to stand
 
-## 12. References
+## 13. References
 
 - Air-pressure sensing before me: the Martin Vigorimeter (grip strength as the air pressure in a squeezed bulb); TakkTile (barometer chips under rubber as touch sensors, Harvard).
 - Smooth-On Ecoflex 00-30, Silc Pig and Ease Release 200 technical sheets.
 - Adafruit BMP280 and MPRLS guides; Seeed XIAO nRF52840 wiki; Adafruit Bluefruit nRF52 (BLEUart) library.
 - MDN, Web Bluetooth API and Web Audio API; MediaPipe Face Detector; three.js.
 - Tom Igoe's lessons and office hours.
-- Claude (Anthropic): help with the firmware, the screen page and the CAD scripts.
+- Claude (Anthropic): help with the firmware, the screen page, the CAD scripts, and editing this page.
