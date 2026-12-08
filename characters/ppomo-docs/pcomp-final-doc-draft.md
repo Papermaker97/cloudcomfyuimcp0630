@@ -59,27 +59,30 @@ The biggest lesson: it still felt like a plush toy, not Ppomo, and bulb + tube +
 
 [image: mold assembly steps]
 
-**The first cast: clear.** It cured in 4 hours and came out in one piece, hollow. But the belly had problems: bubbles, a seam line, a 10 mm hole from the bridge post, and the outline of the open bottom, because I poured into the whole open bottom. The face opening also came out as a tunnel about 15 mm long, so I designed the face module to the real cast, not the CAD file.
+I cast the body three times. Each cast fixed what the one before taught me.
+
+**Cast 1: clear (Nov 27).** I poured into the open bottom of the mold, with the bridge post holding the core. It cured in 4 hours and came out clean, in one piece and hollow. But the belly showed the outline of the open bottom, the bridge post left a 10 mm hole, and there were bubbles and a seam line. The face opening also came out as a tunnel about 15 mm long, so I designed the face module to the real cast, not the CAD file.
 
 [image: pouring] [image: first cast]
 
-**A bottom lid that made it worse.** To get a clean belly, I designed a printed bottom lid: a raised patch to form the belly, one pour hole and vents over the feet. The patch did not meet the body exactly, so a thin film and a drop-shaped line formed around it, its print lines were stamped into the belly, and silicone leaked at the seams. I went back to the open bottom.
+**Cast 2: cyan, with a bottom lid (Dec 4).**
+- *What changed:* to close the belly hole and clean up the belly, I printed a bottom lid with a raised patch to form the belly, one pour hole and vents over the feet. No bridge post, so no hole. For color I bought one pigment. The pink I found was a hot pink, and softening it would mean buying white too, so to buy only one I chose cyan.
+- *What happened:* the lid made the belly worse. The patch did not meet the body exactly, so a thin film and a drop-shaped line formed around it, its print lines were stamped into the belly, and silicone leaked at the seams. The color came out so strong that the body lost its clear look. The surface was oily because I had sprayed too much mold release, and I had poured too little silicone.
+- *A surprise:* with no hole at all, the sealed body came back to its shape slowly after a squeeze, because of the air pressure inside. So Ppomo needs a small hole after all. But if the hole is too big, the pressure leaks away and the sensor cannot measure the squeeze. That led to the squeaker (Phase 6).
+- *The color decision:* I liked the cyan, and I planned a fabric cover anyway. But when I asked someone from my target audience, a Gen Z woman from China, she said the clear look was the pretty one and that Ppomo should simply be pink, like the Ppomo on the screen.
 
-[image: mold lid] [image: cyan pour with leak]
+[image: mold lid] [image: cyan pour with leak] [image: cyan body out of the mold] [image: inside the cyan cast]
 
-**Color: clear → cyan → pink.** For the final body I wanted color. The pink I found was a hot pink, and softening it would mean buying white too, so to buy only one I chose cyan. The cyan cast lost its clear look. I liked it, and I planned a fabric cover anyway. But when I asked someone from my target audience, a Gen Z woman from China, she said the clear look was the pretty one and that Ppomo should simply be pink, like the Ppomo on the screen. So I made it again.
+**Cast 3: pink, the final (Dec 5).** I treated it as the last cast.
+- *Open bottom again, no lid and no bridge.* Instead of the bridge post I drove a screw into the core's old post socket. I thought a threaded hole would seal around the squeaker better than a plain hole.
+- *Mold release once,* so the surface would not be oily.
+- *A little firmer:* slightly more part A than part B.
+- *Very little pigment:* a test cup of Mixol pink set in about an hour, so I added only a tiny amount. That gave the clear, glowing pink.
+- *Enough silicone* this time.
+- *Hot glue on the mold:* the shop's tapes did not stick well, so I sealed the bottom of the mold with hot glue. That left the mold uneven, so I had to prop it up on both sides.
+- *A stronger front:* the silicone at the front of the belly opening is thin and could tear, so I raised the back of the mold a little to make the front thicker. I trimmed it with a knife later. It did not come out pretty.
 
-[image: cyan body out of the mold] [image: inside the cyan cast]
-
-**The final pink cast.** I treated it as the last cast and used the cyan cast as a lesson:
-
-- **Mold release once.** I had sprayed too much before, and the cyan body came out oily.
-- **A little firmer.** Slightly more part A than part B.
-- **A pigment test first.** A test cup set in about an hour, so I added only a tiny amount. That gave the clear, glowing pink.
-- **Enough silicone.** The cyan cast had come out short, so this time I poured plenty.
-- **A stronger front.** The silicone at the front of the belly opening is thin and could tear, so I raised the back of the mold a little to make the front thicker. I trimmed it with a knife later. It did not come out pretty.
-
-[image: pigment test] [image: pink pour] [image: pink body out of the mold] [image: the three casts]
+[image: pigment test] [image: pink pour with the screw] [image: pink body out of the mold] [image: the three casts]
 
 ## 5. Phase 4: Going Wireless
 
@@ -127,9 +130,9 @@ The face is the one place nobody squeezes, so it became the opening. The face mo
 
 After the playtest feedback, the screen made a sound on every squeeze. Then I bought a doll with a squeaker and liked its sound.
 
-My idea was to let a little air out at the bottom through a squeaker. It makes a real sound, it lowers the peak pressure that pushes the face module out, and the sensor is sensitive enough that it does not need all of that pressure. The trade-off: a long, steady squeeze no longer builds up pressure. Ppomo is pumped up with short squeezes instead.
+Cast 2 showed that a fully sealed body comes back to its shape slowly, so it needs a small hole, but not one so big that the sensor loses the squeeze. A squeaker solves both: it lets a little air out only when you squeeze, it makes a real sound in your hands, and it also lowers the peak pressure that pushes the face module out. The trade-off: a long, steady squeeze no longer builds up pressure. Ppomo is pumped up with short squeezes instead.
 
-I took the squeaker out of the doll. To hold it, the cast needed a space: I drove a screw into the core's old post socket, so the cast kept a space there, and the squeaker sits in it.
+I took the squeaker out of the doll and set it into the threaded hole the screw left in the final cast.
 
 [image: the doll's squeaker]
 
