@@ -99,7 +99,7 @@
         gap: 1.6vh;
         background:
           radial-gradient(circle at 50% 0%, rgba(255,255,255,0.7) 0 30%, transparent 60%),
-          repeating-linear-gradient(45deg, #FDE3EA 0 2.2vw, #FFF1F4 2.2vw 4.4vw);
+          linear-gradient(180deg, #FFF1F4, #FDE3EA);
       }
       #kiosk-frame {
         flex: none;
@@ -137,7 +137,7 @@
         background: #FDE9EE; border: 0.4vw solid #F7B5C6;
         font-size: 2.4vw; font-weight: 600; line-height: 1.25;
       }
-      #arcade-bottom .step b { display: block; font-size: 5vw; margin-bottom: 0.6vh; }
+      #arcade-bottom .step b { display: block; font-size: 5vw; font-weight: 700; color: #E8879F; margin-bottom: 0.6vh; }
       #arcade-bottom .blink { font-size: 3.1vw; font-weight: 700; color: var(--cocoa); animation: arcadeBlink 1.1s steps(2, start) infinite; }
       @keyframes arcadeBlink { to { visibility: hidden; } }
     }
@@ -685,7 +685,7 @@
       <!-- Speech Bubble & Celebration Banner -->
       <div id="speech-bubble">Squeeze me!</div>
       <div id="celebrate-banner">
-        <div class="big-title">Ppomo is full! ✨</div>
+        <div class="big-title">Ppomo is full!</div>
         <div class="sub-title">All your FOMO safely puffed away</div>
       </div>
 
@@ -715,7 +715,7 @@
 
           <div class="action-row">
             <button id="btn-squeeze" class="btn-squeeze" type="button">Hold to Squeeze</button>
-            <button id="btn-keep" class="btn-keep" type="button">✨ Keep My Ppomo</button>
+            <button id="btn-keep" class="btn-keep" type="button">Keep My Ppomo</button>
           </div>
         </div>
       </div>
@@ -765,9 +765,9 @@
     <div id="arcade-bottom">
       <div class="htp">HOW TO PLAY</div>
       <div class="steps">
-        <div class="step"><b>🙂</b>Stand in the box</div>
-        <div class="step"><b>✊</b>Squeeze Ppomo</div>
-        <div class="step"><b>🎉</b>Puff it full &amp; keep your card</div>
+        <div class="step"><b>1</b>Stand in the box</div>
+        <div class="step"><b>2</b>Squeeze Ppomo</div>
+        <div class="step"><b>3</b>Puff it full &amp; keep your card</div>
       </div>
       <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
@@ -1596,7 +1596,7 @@
       state.puff = 1.0;
       state.celebrateUntilMs = performance.now() + CELEBRATE_MS;
       celebrateBanner.classList.add('show');
-      setSpeech('Ppomo is full! ✨');
+      setSpeech('Ppomo is full!');
       sound.full();
       spawnParticles('heart', 14);
       spawnParticles('star', 14);
