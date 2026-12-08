@@ -538,7 +538,7 @@
 
     .modal-card {
       width: min(100%, 410px);
-      max-height: 92%;
+      max-height: 97%;
       overflow-y: auto;
       background: var(--cream);
       border: 3px solid var(--pink);
@@ -599,7 +599,7 @@
       border: 2px solid var(--pink);
       border-radius: 20px;
       padding: 14px;
-      margin: 12px 0;
+      margin: 8px 0;
     }
     .companion-badge {
       display: inline-block;
@@ -620,7 +620,7 @@
     /* step 2: the card on the left, the QR codes on the right */
     .modal-card.wide { width: min(100%, 560px); }
     .card-row { display: flex; gap: 14px; align-items: center; justify-content: center; }
-    .card-row #photocard-preview { flex: 1 1 0; min-width: 0; max-width: 185px; margin: 6px 0; }
+    .card-row #photocard-preview { flex: 1 1 0; min-width: 0; max-width: 150px; margin: 4px 0; }
     .qr-col { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
     .qr-box { display: none; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--cocoa); }
     .qr-box.show { display: flex; }
@@ -628,8 +628,8 @@
     #btn-photo-qr { font-size: 13px; padding: 10px 14px; }
     #photocard-preview {
       width: 100%;
-      max-width: 240px;
-      border-radius: 18px;
+      max-width: 118px;
+      border-radius: 14px;
       border: 3px solid #F6CBD6;
       box-shadow: 0 10px 24px rgba(106, 65, 52, 0.14);
       margin: 10px auto;
@@ -1859,14 +1859,14 @@
     // 9. FOMO CHECK-IN, CUSTOM COLOR & EVERFILM PHOTO CARD
     // =========================================================================
     const FOMO_TYPES = [
-      { id: 'career',   label: '💼 Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',    msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
-      { id: 'social',   label: '🥂 Plans & Hangouts',   color: '#FFD8BE', badge: 'Apricot Mochi',  msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
-      { id: 'ai',       label: '🤖 New AI / Tech',      color: '#D8E2FF', badge: 'Cloud Mochi',    msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
-      { id: 'travel',   label: '✈️ Trips & Vacations',  color: '#D4F0E0', badge: 'Matcha Mochi',   msg: 'Every season has its own little adventure—even right here.' },
-      { id: 'scroll',   label: '📱 Late-Night Scroll',  color: '#E5D4FF', badge: 'Lavender Mochi', msg: 'Highlight reels are edited; your real moment is warm and unhurried.' },
-      { id: 'creative', label: '🎨 Making & Shipping',  color: '#FFF0B8', badge: 'Butter Mochi',   msg: 'Tiny messy steps still count as magic. Ppomo is cheering for you!' },
-      { id: 'money',    label: '💸 Trends & Drops',     color: '#F7C5D8', badge: 'Berry Mochi',    msg: 'The best things cannot sell out. You already have enough.' },
-      { id: 'other',    label: '☁️ Just a Vibe',        color: '#FAD8E4', badge: 'Cotton Mochi',   msg: 'Even unnamed feelings deserve a gentle squish. Thanks for checking in.' },
+      { id: 'career',   label: 'Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',    msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
+      { id: 'social',   label: 'Plans & Hangouts',   color: '#FFD8BE', badge: 'Apricot Mochi',  msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
+      { id: 'ai',       label: 'New AI / Tech',      color: '#D8E2FF', badge: 'Cloud Mochi',    msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
+      { id: 'travel',   label: 'Trips & Vacations',  color: '#D4F0E0', badge: 'Matcha Mochi',   msg: 'Every season has its own little adventure—even right here.' },
+      { id: 'scroll',   label: 'Late-Night Scroll',  color: '#E5D4FF', badge: 'Lavender Mochi', msg: 'Highlight reels are edited; your real moment is warm and unhurried.' },
+      { id: 'creative', label: 'Making & Shipping',  color: '#FFF0B8', badge: 'Butter Mochi',   msg: 'Tiny messy steps still count as magic. Ppomo is cheering for you!' },
+      { id: 'money',    label: 'Trends & Drops',     color: '#F7C5D8', badge: 'Berry Mochi',    msg: 'The best things cannot sell out. You already have enough.' },
+      { id: 'other',    label: 'Just a Vibe',        color: '#FAD8E4', badge: 'Cotton Mochi',   msg: 'Even unnamed feelings deserve a gentle squish. Thanks for checking in.' },
     ];
 
     const fomoModal = document.getElementById('fomo-modal');
