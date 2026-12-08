@@ -121,11 +121,17 @@ The face is the one place nobody squeezes, so it became the opening. The face mo
 
 [image: face-cap-v6.png] [image: lock-ring.png]
 
-**Next version: one shell.** The ring, the shell and the cap are three parts doing one job. The next version is one rounded shell, like a skull: widest just behind the opening's lip so the silicone itself holds it in, round inside so the battery and sensor use the room, and the USB-C port at the back surface for charging. It holds the board only where a soldered board can be held: the USB-C socket and the far edge.
+**The final module: the skull.** The ring, the shell and the cap were three parts doing one job. For the final, they become one hard, rounded shell shaped like a skull. Ppomo's soft silicone body is the flesh, and the skull sits inside it.
 
-[image: skull-module-v7.png]
+- **The face is the cork.** The cute face on the front is the head of the plug. Its rim covers the silicone edge and stops at the same depth every time. A fingernail notch under the rim lets anyone lift it out.
+- **It seals and locks.** It closes the body's opening so no air leaks. A lock just behind the opening's lip keeps the air pressure from pushing it out when you squeeze.
+- **A deep cup and a lid.** The front is a deep cup for the BMP280, the XIAO, the battery and their wires. The back of the head is a lid that clicks shut and opens again for repairs.
+- **Breathing holes and charging.** Holes in the back of the head let the sensor feel the air inside the body. The USB-C port sits at the surface of the back of the head: pull the face out and plug it in.
+- **One brain, many bodies.** The same skull can go into different bodies and faces, so Ppomo can grow into a series of characters.
 
-**[TO FILL]** Which module was used in the final presentation, and whether the skull fits and stops the creep.
+[image: skull-module-v10.png]
+
+**[TO FILL]** Whether the printed skull fits the body and stops the creep, with a photo.
 
 ## 8. Bluetooth: How the Code Works
 
@@ -268,7 +274,7 @@ function feed(chunk) {                              // chunks are not lines: glu
 
 ## 12. Next: Winter Show (Dec 18–19)
 
-- [ ] Fit and test the one-shell face module
+- [ ] Fit and test the skull face module
 - [ ] A fabric cover
 - [ ] Tuning on the sealed body with the squeaker
 - [ ] Booth: a table against the wall, the upright screen with the webcam, a floor mark for where to stand
