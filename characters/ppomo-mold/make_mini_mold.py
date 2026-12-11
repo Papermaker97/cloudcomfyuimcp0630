@@ -1,6 +1,6 @@
 """Mini Ppomo mold (Winter Show give-aways). Written with help from Claude (Anthropic).
 
-Mini = the v6 body with the carved face, scaled to 0.30 (about 22 x 33 x 16 mm, ~6.8 cm3 of silicone each).
+Mini = the plain v6 body (no face: too small to read), scaled to 0.30 (about 22 x 33 x 16 mm, ~6.8 cm3 of silicone each).
 The body is round top AND bottom (widest about 1/3 up), so the mold is two parts split at the widest height.
 The mini lies upside down: head/ears in the BASE, belly in the LID. Pour through the hole in the lid
 (it lands on the belly, where the mark hides). 8 cavities per mold, 4 x 2.
@@ -37,7 +37,7 @@ def box(x0, x1, y0, y1, z0, z1):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    body = trimesh.load(os.path.join(HERE, "ppomo-v6-face-110mm.stl"))
+    body = trimesh.load(os.path.join(HERE, "ppomo-v6-body-110mm.stl"))
     # widest height of the full body (for the split)
     zs = np.arange(1, 50, 0.5)
     areas = []
