@@ -77,15 +77,19 @@ BATT = (-15.5, 15.5, -38.75, -21.25, 19.5, 23.8); BMP = (-12.8, 12.8, -46.0, -28
 # tray (hangs from the lid; touches the XIAO only at its short ends: long edges = solder pins stay free)
 #   spine above the board -> front wall (stops the board going forward when the plug goes in) + lip over its top
 #   battery rides on the spine, held by a ring; a cross bar above the USB socket ties the spine to the lid
-tray = bx(-3.0, 3.0, -34.5, -12.4, 17.4, 19.35)                             # spine (XIAO top parts end ~17.1)
-tray += bx(-9.0, 9.0, -34.5, -32.6, 14.25, 19.35)                           # front wall (BMP280 top is 14.1)
-tray += bx(-7.0, 7.0, -32.6, -31.8, 16.0, 17.0) ^ bx(-9, 9, -34.5, -31.8, 14, 20)  # lip over the board's front edge
+tray = bx(-3.0, 3.0, -24.0, -12.4, 17.4, 19.35)                             # spine above the board (top parts end ~17.1)
+# front stop = a flexible finger: lift it with a nail, slide the XIAO straight back until its socket sits in the
+# window, let go: the hook drops in front of the board's front edge. Pushing the plug in loads the finger along its length.
+tray += bx(-3.0, 3.0, -33.6, -23.5, 17.4, 18.4)                              # finger, 1 mm thick, 10 mm long
+tray += bx(-3.0, 3.0, -33.6, -32.6, 15.2, 17.5)                              # hook (0.7 mm below the board top)
 tray += bx(-17.2, 17.2, -30.0, -26.0, 17.4, 25.2) - bx(*BATT)                # battery ring (its back end stays free for the leads)
 tray += bx(-22.0, 22.0, -13.6, -11.0, 19.3, 21.0)                           # cross bar into the lid wall
 tray = tray ^ outer
 win = bx(-4.6, 4.6, -12.8, -8.0, 15.75, 19.35)   # socket 8.94 x 3.26: ~0.13 mm all round
 lid = (lid + tray) - win
 cup = cup - cup_windows
+# outside: a pocket around the USB window so the cable plug's overmold seats fully (socket face at y -9.0)
+lid -= bx(-6.9, 6.9, -9.0, -4.0, 17.55 - 3.9, 17.55 + 3.9)
 for x in (-7.5, 7.5): lid -= bx(x - 0.9, x + 0.9, -12, -8, 22.0, 23.8)      # breathing holes
 def tm(m):
     g = m.to_mesh(); return trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
@@ -114,6 +118,11 @@ for n, pts in WIRES.items():
     w = wire(pts); hits = {k: round((w ^ bx(*b)).volume(), 2) for k, b in parts.items()}
     print(f"wire {n}: hits cup {(w ^ cup).volume():.2f} lid/tray {(w ^ lid).volume():.2f} outside {(w - inside).volume():.2f} parts {hits}")
 print(f"groove y {Y0:.1f}..{YG:.1f} ({YG-Y0:.1f} mm for a {LIP} mm lip); inner jaw +{fa(YG+0.9)-20.8:.1f} side, +{ft(YG+0.9)-28.6:.1f} top")
+# XIAO install path: straight back from 3 mm forward, with the finger lifted
+FINGER = bx(-3.0, 3.0, -33.7, -23.5, 15.1, 18.5)
+xiao_all = bx(*XIAO) + bx(*SOCK) + bx(-7, 7, -30, -13, 15.9, 17.1)
+path = [round((xiao_all.translate([0, -d, 0]) ^ (lid - FINGER)).volume(), 2) for d in np.arange(0, 3.01, 0.25)]
+print("XIAO slides straight in (finger lifted), hits per step:", max(path), "| finger down, final pose hits:", round((xiao_all ^ lid).volume(), 2))
 print("lid skirt vs cup (want 0):", round((lid ^ cup).volume(), 2))
 print("pieces: cup", len(cup.decompose()), "lid+tray", [round(q.volume()) for q in lid.decompose()])
 print("cup", round(cup.volume()/1000, 2), "cm3 plastic; lid+tray", round(lid.volume()/1000, 2), "cm3; free inside", round(inner.volume()/1000, 1), "cm3")
