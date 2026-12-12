@@ -1,0 +1,57 @@
+== A1. front (y <= -37.5) is the printed v10; face plate v5.1
+  [OK ] outside y -51..-37.5 = printed v10 (max section difference <= 0.05 mm): 0.01
+  [OK ] plate vs cup overlap = 0: 0.001 mm3
+  [OK ] plate glue contact same as v10 (+-2%): 8583 vs 8583 points
+== A2. where the outside presses the silicone (mm into the cast; + = presses)
+  y -52..-37.5 tunnel = v10 (waist, seal): mean 0.10, 95% 0.77, max 1.92
+  y -37.5..-34 front shoulder (holds it IN): mean 0.90, 95% 1.80, max 1.97
+  y -34..-31.5 bulge top: mean 1.16, 95% 1.63, max 1.83
+  y -31.5..-29.5 rear of the bulge (cap rim): mean 0.36, 95% 1.14, max 1.55
+  y -29.5..-24 round back, front part: mean 0.00, 95% 0.00, max 0.03
+  y -24..-18 round back, rear part: mean 0.00, 95% 0.00, max 0.11
+  [OK ] behind y -29.5 nothing presses the silicone (95% <= 0.35 = measuring noise, max <= 0.8): 95% 0.00, max 0.11
+  [OK ] front shoulder presses >= 0.5 mm on average: 0.90
+  [OK ] silicone push: holding-in part at least 1.5 x the pushing-out part: in 129 vs out 47
+== A3. plug numbers
+  waist (in the tunnel, y -45): 41.7 x 23.6, perimeter 111 mm
+  bulge (y -33): 48.7 x 30.8, perimeter 130 mm  -> the tunnel must stretch 16% to let go
+  printed v10 at its widest: 46.3 x 28.0 -> 9%  (and its back pushed it out)
+  [OK ] rear of the bulge is steep (>= 45 deg): on the way out the tunnel pushes the cap TOWARD the cup: 47 deg
+== B. condition 2: all parts fit WITH their real wires (inside is empty; only the XIAO is held)
+  [OK ] XIAO (+ socket 0.3) vs cup + cap: -0.000
+  [OK ] XIAO (+ socket 1.5) vs cup + cap: -0.000
+  empty room inside the closed skull: 20.3 cm3 (the bare head space it sits in: 28.5 cm3)
+  [BAD] battery (+1.0 mm all round) has a place: None as None
+  [BAD] BMP280 (+1.0 mm all round) has a place beside the battery: None as None
+/home/user/cloudcomfyuimcp0630/characters/ppomo-mold/face-module-v17/check_v17.py:163: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  poly = max(sec_.to_planar()[0].polygons_full, key=lambda p: p.area)
+  [OK ] battery goes in through the cup's open back (0.5 mm clear): opening [-13.8 -22.8  13.8  22.8]
+  [OK ] BMP280 goes in through the cup's open back (0.5 mm clear): opening [-13.8 -22.8  13.8  22.8]
+== B5. USB
+  plug push: the board can slide in None mm before the slots' friction / glue must hold it (no hard stop in front)
+  [OK ] plug pull: PCB end is on the back wall (<= 0.05 mm): 0.05
+  [OK ] full wall (1.5 mm) behind the PCB corner -x: 3.30 of 3.30
+  [OK ] full wall (1.5 mm) behind the PCB corner +x: 3.30 of 3.30
+  [OK ] USB-C plug overmold fits (socket sticks out 0.3): hits 0.000
+  [OK ] USB-C plug overmold fits (socket sticks out 1.5): hits 0.000
+  [OK ] socket end cannot lift (web over the socket, <= 0.3): 0.3
+  [OK ] PCB rests on the ledges (0.3 mm down hits): 1.60
+  [OK ] PCB end held sideways by the guides (0.3 mm sideways hits): 0.36
+  air: 2 vents of 2 mm (6.3 mm2) + socket window gaps, in the back face, facing the neck hole
+== C. closing the cap (XIAO on the cap goes into the cup; battery + BMP280 already lie loose in the cup)
+  [OK ] closed: cup vs cap overlap = 0: -0.000
+  [OK ] XIAO on the cap never touches the cup on the way in: 0.000
+  [OK ] cap never touches the cup before the last 2 mm: 0.000
+  click: bumps interfere 2.48 mm3 in the last 2 mm (catch 0.3 mm, gap 0.2 mm; v10 was 0.4 / 0.1 and needed metal to open)
+  [OK ] the click exists: 2.48
+  [OK ] tongue guides the cap (free at 0.15 mm sideways, stopped by 0.3): 0.00 / 8.63
+== D. printing
+  [OK ] cup (face down): one piece, watertight (also after vertex merge): 1, True, True
+     6.0 g, size [48.7 20.1 30.8], overhang steeper than 50 deg: 861 mm2
+  [BAD] cap (back face down): one piece, watertight (also after vertex merge): 1, True, False
+     3.7 g, size [48.7 14.7 30.8], overhang steeper than 50 deg: 217 mm2
+  [OK ] cup wall >= 0.95 mm (1% thinnest of 4038 points; min 0.80): 1.24
+  [OK ] cap wall >= 0.95 mm everywhere (3675 skin points; 1% thinnest 1.04): min 0.99
+  [OK ] wall left under the 2 pry slots >= 0.95 mm: 1.34
+
+RESULT: 3 BAD: battery (+1.0 mm all round) has a place; BMP280 (+1.0 mm all round) has a place beside the battery; cap (back face down): one piece, watertight (also after vertex merge)
