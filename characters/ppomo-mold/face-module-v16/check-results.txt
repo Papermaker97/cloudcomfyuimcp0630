@@ -1,0 +1,81 @@
+== A1. front (y <= -37.5) is the printed v10; face plate v5.1
+  [OK ] outside y -51..-37.5 = printed v10 (max section difference <= 0.05 mm): 0.01
+  [OK ] plate vs cup overlap = 0: 0.001 mm3
+  [OK ] plate glue contact same as v10 (+-2%): 8610 vs 8610 points
+== A2. where the outside presses the silicone (mm into the cast; + = presses)
+  y -52..-37.5 tunnel = v10 (waist, seal): mean 0.11, 95% 0.82, max 1.91
+  y -37.5..-34 front shoulder (holds it IN): mean 1.04, 95% 2.41, max 2.87
+  y -34..-31.5 bulge top: mean 1.29, 95% 2.63, max 2.85
+  y -31.5..-29.5 rear of the bulge (cap rim): mean 0.67, 95% 1.94, max 2.60
+  y -29.5..-21 back = v10 (round): mean 0.55, 95% 1.90, max 3.14
+  y -21..-16 back = v5 shell 41 x 23: mean 3.16, 95% 5.55, max 6.52
+  y -16..-9.4 back = v6 dome (USB face): mean 3.22, 95% 6.99, max 7.67
+  NOTE: behind -29.5 the back is the v10 / v5 / v6 back (length). Against the CAD pocket it presses 95% 6.49, max 7.67 mm; the real cast already held these shapes. What decides holding is the push balance below.
+  [OK ] front shoulder presses >= 0.5 mm on average: 1.04
+  [BAD] silicone push: holding-in part at least 1.5 x the pushing-out part: in 232 vs out 2276
+== A3. plug numbers
+  waist (in the tunnel, y -45): 41.7 x 23.6, perimeter 111 mm
+  bulge (y -33): 51.2 x 29.4, perimeter 132 mm  -> the tunnel must stretch 19% to let go
+  printed v10 at its widest: 46.3 x 28.0 -> 9%  (and its back pushed it out)
+  [OK ] rear of the bulge is steep (>= 45 deg): on the way out the tunnel pushes the cap TOWARD the cup: 51 deg
+== B1. parts in place (overlap must be 0)
+  [OK ] XIAO vs cup / cap: 0.000 / 0.000
+  [OK ] BMP280 vs cup / cap: 0.000 / 0.000
+  [OK ] battery vs cup / cap: 0.000 / 0.000
+  [OK ] socket(+0.3) vs cup / cap: 0.000 / 0.000
+  [OK ] socket(+1.5) vs cup / cap: 0.000 / 0.000
+  [OK ] XIAO vs BMP280: 0.000
+  [OK ] XIAO vs battery: 0.000
+  [OK ] BMP280 vs battery: 0.000
+  [OK ] BMP280 vs socket(+0.3): 0.000
+  [OK ] BMP280 vs socket(+1.5): 0.000
+  [OK ] battery vs socket(+0.3): 0.000
+  [OK ] battery vs socket(+1.5): 0.000
+== B2. room (parts made 0.5 mm bigger must still not touch the cup or the cap; the face they are taped on stays)
+  [OK ] BMP280 + 0.5 mm vs cup: 0.000
+  [BAD] BMP280 + 0.5 mm vs cap (sideways and away from the beams): 1.176
+  [OK ] battery + 0.5 mm vs cup: 0.000
+  [OK ] battery + 0.5 mm vs cap (sideways and away from the beams): 0.000
+  layers: battery top 14.95 | PCB 16.62..17.82 (gap under PCB 1.67) | parts to 20.42 | BMP 21.30..25.90
+  [OK ] gap battery -> PCB underside >= 1.5 (battery wires + pads): 1.67
+  [OK ] wire channel over each PCB edge >= 2.0 x 2.5 mm: 2.0 x 3.5
+  [OK ] free space in front of the sled tip >= 3 mm: 14.2
+== B3. wires (all on the sled, none crosses the joint)
+  [OK ] BMP280 <-> XIAO pins, +x (2 wires): cup 0.000, cap 0.000, parts {'XIAO': 0.0, 'BMP280': 0.0, 'battery': 0.0}
+  [OK ] BMP280 <-> XIAO pins, -x (2 wires): cup 0.000, cap 0.000, parts {'XIAO': 0.0, 'BMP280': 0.0, 'battery': 0.0}
+  [OK ] battery leads -> round the front of the sled tip -> pads under the PCB: cup 0.000, cap 0.000, parts {'XIAO': 0.0, 'BMP280': 0.0, 'battery': 0.0}
+== B4. putting the XIAO on the sled (tilt the socket end in, press the far end down between the hooks)
+  [OK ] tilt 8 deg: XIAO vs cap (hooks aside): 0.000
+  [OK ] tilt 6 deg: XIAO vs cap (hooks aside): 0.000
+  [OK ] tilt 4 deg: XIAO vs cap (hooks aside): 0.000
+  [OK ] tilt 2 deg: XIAO vs cap (hooks aside): 0.000
+  [OK ] tilt 1 deg: XIAO vs cap (hooks aside): 0.000
+  [OK ] in place, the far corners are caught under the hooks (lifting 0.6 mm hits them): 0.69 mm3
+== B5. USB
+  [OK ] plug push: hooks stop the far corners after <= 0.3 mm: 0.3
+  [OK ] plug pull: PCB end is on the back wall (<= 0.05 mm): 0.05
+  [OK ] full wall (1.5 mm) behind the PCB corner -x: 3.30 of 3.30
+  [OK ] full wall (1.5 mm) behind the PCB corner +x: 3.30 of 3.30
+  [OK ] USB-C plug overmold fits (socket sticks out 0.3): hits 0.000
+  [OK ] USB-C plug overmold fits (socket sticks out 1.5): hits 0.000
+  [OK ] socket end cannot lift (web over the socket, <= 0.3): 0.3
+  [OK ] PCB rests on ledges / lips (0.3 mm down hits): 0.72
+  air: 2 vents of 2 mm (6.3 mm2) + socket window gaps, in the back face, facing the neck hole
+== C. closing the cap (sled with all parts and wires goes into the cup)
+  [OK ] closed: cup vs cap overlap = 0: -0.000
+  [OK ] parts + wires never touch the cup on the way in: 0.000
+  [OK ] cap never touches the cup before the last 2 mm: 0.000
+  click: bumps interfere 2.62 mm3 in the last 2 mm (catch 0.3 mm, gap 0.2 mm; v10 was 0.4 / 0.1 and needed metal to open)
+  [OK ] the click exists: 2.62
+  [OK ] tongue guides the cap (free at 0.15 mm sideways, stopped by 0.3): 0.00 / 9.19
+== D. printing
+  [OK ] cup (face down): one piece, watertight (also after vertex merge): 1, True, True
+     6.0 g, size [51.2 20.1 29.4], overhang steeper than 50 deg: 862 mm2
+  [OK ] cap (back face down): one piece, watertight (also after vertex merge): 1, True, True
+     6.4 g, size [51.2 24.5 29.6], overhang steeper than 50 deg: 169 mm2
+  [OK ] cup wall >= 0.95 mm (1% thinnest of 4081 points; min 0.74): 1.23
+  [OK ] cap wall >= 0.95 mm everywhere (4056 skin points; 1% thinnest 1.20): min 1.14
+  [OK ] wall left under the 2 pry slots >= 0.95 mm: 1.25
+  [OK ] spring beams: strain when the XIAO snaps in <= 0.6 % (PLA across layers takes about 1 %): 0.46 % (beam 22.9 mm long, pushed 0.8 mm)
+
+RESULT: 2 BAD: silicone push: holding-in part at least 1.5 x the pushing-out part; BMP280 + 0.5 mm vs cap (sideways and away from the beams)
