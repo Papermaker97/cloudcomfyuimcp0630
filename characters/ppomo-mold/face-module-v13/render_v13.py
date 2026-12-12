@@ -58,7 +58,7 @@ def sect(ax, o, nrm, ix, ylim, title, zoom=None):
 ax = fig.add_subplot(2, 3, 4); sect(ax, [0, 0, 0], [1, 0, 0], [1, 2], (-3, 44), '4. side cut to scale (pink = silicone at rest)')
 kw = dict(fontsize=7.5, ha='center', arrowprops=dict(arrowstyle='-', lw=.6), bbox=dict(fc='w', ec='none', alpha=.85, pad=.5), zorder=9)
 ax.annotate('GROOVE: silicone face lip\nsits here (4.0 mm, lip 4.5)', (-49.6, 29.1), (-48, 40), **kw)
-ax.annotate('inner jaw (forehead)\n+3 side / +2.2 top', (-46.5, 30.9), (-30, 41), **kw)
+ax.annotate('inner jaw (forehead)\n+4.5 side / +2.2 top', (-46.5, 30.9), (-30, 41), **kw)
 ax.annotate('face plate = outer jaw', (-54, 8), (-50, 0.5), **kw)
 ax.annotate('drawer lid: USB-C\nwindow + tray', (-10, 17.5), (-7, 30), **kw)
 ax.annotate('wires (dotted: beside the cut)', (-17, 14), (-26, 3), **kw)

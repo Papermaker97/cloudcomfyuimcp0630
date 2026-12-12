@@ -13,10 +13,10 @@ Y0 = -51.6                                       # back of the face plate (skull
 YG = Y0 + LIP - 0.5                              # groove end: 0.5 mm narrower than the lip (squeeze = seal)
 WALL, SPLIT = 1.6, -21.0
 # opening (from the cast core): half width 20.8, top 28.6, bottom 6.2. groove floor = opening + 0.3 (seal)
-Ys = [Y0, YG - 0.2, YG + 0.9, YG + 3.5, -38.0, -32.0, -26.0, -20.0, -15.0, -11.5, -9.5, -8.6]
-A  = [21.1, 21.1, 23.8, 25.0, 26.0, 26.2, 25.6, 22.8, 18.0, 12.5, 8.0, 0.5]
-T  = [28.9, 28.9, 30.8, 31.8, 33.4, 34.4, 34.6, 33.2, 30.6, 27.6, 25.2, 20.5]
-B  = [5.9, 5.9, 5.2, 5.1, 5.0, 5.0, 5.4, 6.8, 8.6, 10.6, 12.6, 16.0]
+Ys = [Y0 - 7.0, Y0, YG - 0.2, YG + 0.9, YG + 3.5, -38.0, -32.0, -26.0, -20.0, -15.0, -11.5, -9.5, -8.6]
+A  = [21.1, 21.1, 21.1, 25.3, 26.0, 26.6, 26.6, 25.8, 22.8, 18.0, 12.5, 8.0, 0.5]   # side jaw +4.5
+T  = [28.9, 28.9, 28.9, 30.8, 31.8, 33.4, 34.4, 34.6, 33.2, 30.6, 27.6, 25.2, 20.5]
+B  = [5.9, 5.9, 5.9, 5.2, 5.1, 5.0, 5.0, 5.4, 6.8, 8.6, 10.6, 12.6, 16.0]
 fa, ft, fb = P(Ys, A), P(Ys, T), P(Ys, B)
 E_ = 2.4
 def loft(off=0.0, y0=Ys[0], y1=Ys[-1], n=150, m=120):
@@ -37,7 +37,15 @@ def loft(off=0.0, y0=Ys[0], y1=Ys[-1], n=150, m=120):
     t = trimesh.Trimesh(v, np.array(F), process=True); t.fix_normals()
     return Manifold(Mesh(vert_properties=t.vertices.astype(np.float32), tri_verts=t.faces.astype(np.uint32)))
 def bx(x0, x1, y0, y1, z0, z1): return Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
-outer = loft(); inner = loft(WALL, Y0 + 2.4, -9.5 - WALL)
+# the front follows the v5.1 face plate's curved back (glue fit), front wall 2.4 behind it
+_pl = trimesh.load(os.path.join(HERE, 'face-module-v5', '_plate-v5.1-body-frame.stl'))
+PLM = Manifold(Mesh(vert_properties=_pl.vertices.astype(np.float32), tri_verts=_pl.faces.astype(np.uint32)))
+def sweep_fwd(m, back=0.0):
+    r = Manifold()
+    for k in range(6): r += m.translate([0, back - 2.0 * k, 0])
+    return r + bx(-40, 40, -80, -56.5 + back, -10, 50)
+outer = loft() - sweep_fwd(PLM)
+inner = loft(WALL, Ys[0], -9.5 - WALL) - sweep_fwd(PLM, 2.4)
 shell = outer - inner
 cup = shell ^ bx(-40, 40, -60, SPLIT, -10, 50)
 # BMP280 cradle on the cup floor: 2 side walls + 2 pads (the board sits on them; wires go out the back)
@@ -45,6 +53,24 @@ bmp_cr = (bx(-14.6, -13.0, -46.5, -30.0, 0, 12.0) + bx(13.0, 14.6, -46.5, -30.0,
           bx(-11.0, -7.0, -44.0, -32.0, 0, 9.5) + bx(7.0, 11.0, -44.0, -32.0, 0, 9.5))
 cup = cup + (bmp_cr ^ outer)
 lid = shell ^ bx(-40, 40, SPLIT, 0, -10, 50)
+# joint: the lid's skirt slides 4 mm into the cup; two snap tabs (left/right) click into windows in the cup wall
+SK0 = SPLIT - 4.0
+skirt = (loft(WALL + 0.15, SK0 - 1, SPLIT + 1) - loft(WALL + 1.55, SK0 - 2, SPLIT + 2)) ^ bx(-40, 40, SK0, SPLIT + 0.5, -10, 50)
+ZJ = float((ft(SPLIT - 2) + fb(SPLIT - 2)) / 2)                               # mid height of the side wall
+for sx in (-1, 1):
+    skirt -= bx(-40, 40, SK0 - 1, SPLIT - 1.0, ZJ + 3.0, ZJ + 3.8) ^ bx(*sorted((sx * 12, sx * 40)), -60, 0, -10, 50)   # slit above
+    skirt -= bx(-40, 40, SK0 - 1, SPLIT - 1.0, ZJ - 3.8, ZJ - 3.0) ^ bx(*sorted((sx * 12, sx * 40)), -60, 0, -10, 50)   # slit below
+lid = lid + skirt + ((loft(WALL - 0.3, SPLIT - 1, SPLIT + 2) - loft(WALL + 1.55, SPLIT - 2, SPLIT + 3)) ^ bx(-40, 40, SPLIT, SPLIT + 0.8, -10, 50))
+xin = lambda y: float(fa(y)) - WALL - 0.15                                    # skirt outside, at the side
+for sx in (-1, 1):
+    # hook: ramp on the leading (face) side, steep catch on the back side; sits inside the cup window
+    xo = xin(SK0 + 1.0)
+    base = bx(*sorted((sx * (xo - 0.6), sx * (xo + 0.01))), SK0 + 0.3, SK0 + 1.7, ZJ - 2.6, ZJ + 2.6)
+    tip = bx(*sorted((sx * (xo - 0.6), sx * (xo + 0.7))), SK0 + 1.4, SK0 + 1.7, ZJ - 2.6, ZJ + 2.6)
+    lid = lid + Manifold.hull(base + tip)
+cup_windows = Manifold()
+for sx in (-1, 1):
+    cup_windows += bx(*sorted((sx * 15, sx * 35)), SK0 + 0.1, SK0 + 2.0, ZJ - 3.0, ZJ + 3.0)
 # parts (body frame, from the v5/v10 layout)
 XIAO = (-8.9, 8.9, -32.5, -11.5, 14.7, 15.9); SOCK = (-4.47, 4.47, -12.6, -9.0, 15.9, 19.2)
 BATT = (-15.5, 15.5, -38.75, -21.25, 19.5, 23.8); BMP = (-12.8, 12.8, -46.0, -28.2, 9.5, 14.1)
@@ -59,6 +85,7 @@ tray += bx(-22.0, 22.0, -13.6, -11.0, 19.3, 21.0)                           # cr
 tray = tray ^ outer
 win = bx(-4.6, 4.6, -12.8, -8.0, 15.75, 19.35)   # socket 8.94 x 3.26: ~0.13 mm all round
 lid = (lid + tray) - win
+cup = cup - cup_windows
 for x in (-7.5, 7.5): lid -= bx(x - 0.9, x + 0.9, -12, -8, 22.0, 23.8)      # breathing holes
 def tm(m):
     g = m.to_mesh(); return trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
@@ -87,5 +114,30 @@ for n, pts in WIRES.items():
     w = wire(pts); hits = {k: round((w ^ bx(*b)).volume(), 2) for k, b in parts.items()}
     print(f"wire {n}: hits cup {(w ^ cup).volume():.2f} lid/tray {(w ^ lid).volume():.2f} outside {(w - inside).volume():.2f} parts {hits}")
 print(f"groove y {Y0:.1f}..{YG:.1f} ({YG-Y0:.1f} mm for a {LIP} mm lip); inner jaw +{fa(YG+0.9)-20.8:.1f} side, +{ft(YG+0.9)-28.6:.1f} top")
-print("pieces: cup", len(cup.decompose()), "lid+tray", len(lid.decompose()))
+print("lid skirt vs cup (want 0):", round((lid ^ cup).volume(), 2))
+print("pieces: cup", len(cup.decompose()), "lid+tray", [round(q.volume()) for q in lid.decompose()])
 print("cup", round(cup.volume()/1000, 2), "cm3 plastic; lid+tray", round(lid.volume()/1000, 2), "cm3; free inside", round(inner.volume()/1000, 1), "cm3")
+
+# ---- face plate vs cup, silicone left outside the skull, print files ----
+import make_hollow_mold as hm
+pl = trimesh.load(os.path.join(HERE, 'face-module-v5', '_plate-v5.1-body-frame.stl'))
+plm = Manifold(Mesh(vert_properties=pl.vertices.astype(np.float32), tri_verts=pl.faces.astype(np.uint32)))
+print("face plate vs cup overlap:", round((plm ^ cup).volume(), 2), "mm3")
+print("  after:", round((plm ^ cup).volume(), 2), "mm3; cup pieces", len(cup.decompose()))
+for y in (-51.4, -51.0, -50.5, -50.0):
+    sl = cup.slice(y) if False else None
+tm(cup).export(os.path.join(out, '_v13-cup-body-frame.stl'))
+# thinnest cup front wall left after the fit: sample along the axis
+mn = min(((cup ^ bx(x - .2, x + .2, -60, -40, z - .2, z + .2)).volume() / 0.16) for x in np.arange(-18, 18.1, 3) for z in np.arange(8, 27.1, 3))
+print(f"  thinnest front wall after the fit (sampled): {mn:.2f} mm")
+mk = hm.masks(); hh = hm.h; lo = mk['lo']
+k0 = int(round((17.5 - lo[2]) / hh)); i0 = int(round(-lo[0] / hh)); xs = lo[0] + np.arange(mk['body'].shape[0]) * hh; zs = lo[2] + np.arange(mk['body'].shape[2]) * hh
+for y in (-47, -44, -40, -34, -28):
+    j = int(round((y - lo[1]) / hh))
+    print(f"  y {y}: silicone left at side {xs[mk['body'][:, j, k0] & (xs > 0)].max() - fa(y):.1f} mm, top {zs[mk['body'][i0, j]].max() - ft(y):.1f} mm")
+R = trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])            # y -> z
+c = tm(cup); c.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])); c.apply_translation([0, 0, -c.bounds[0][2]])
+c.export(os.path.join(out, 'skull-v13-cup.stl'))                             # open back edge down (flat), face up
+l = tm(lid); l = trimesh.Trimesh(l.vertices, l.faces, process=True, validate=True); l.apply_transform(R); l.apply_translation([0, 0, -l.bounds[0][2]])
+l.export(os.path.join(out, 'skull-v13-lid-tray.stl'))                        # tray end down
+print("print: cup", c.extents.round(1), c.is_watertight, "| lid", l.extents.round(1), l.is_watertight)
