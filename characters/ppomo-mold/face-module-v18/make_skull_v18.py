@@ -103,6 +103,21 @@ def profile(bump=True):
             arr[j, 1] += dA * g
             arr[j, 2], arr[j, 4] = (top - bot) / 2, (top + bot) / 2
             arr[j, 3] = arr[j, 3] * (1 - g) + P["e"] * g
+    # top hump: SKULL_TOP_HUMP scales how far the top rises above the straight line from y -42 to -20
+    # (1 = as printed; 0.5 = half: the top no longer lifts the face opening; bottom and sides stay)
+    hump = float(os.environ.get("SKULL_TOP_HUMP", "1.0"))
+    if hump != 1.0:
+        ya, yb = -42.0, -20.0
+        ta = float(np.interp(ya, arr[:, 0], arr[:, 4] + arr[:, 2]))
+        tb = float(np.interp(yb, arr[:, 0], arr[:, 4] + arr[:, 2]))
+        for j, y in enumerate(arr[:, 0]):
+            if ya < y < yb:
+                top, bot = arr[j, 4] + arr[j, 2], arr[j, 4] - arr[j, 2]
+                base = ta + (tb - ta) * (y - ya) / (yb - ya)
+                u = min(y - ya, yb - y) / 5.0                    # fade in/out over 5 mm: no kink at the ends
+                w = 1.0 if u >= 1 else u * u * (3 - 2 * u)
+                top = base + (1 - (1 - hump) * w) * (top - base)
+                arr[j, 2], arr[j, 4] = (top - bot) / 2, (top + bot) / 2
     for j in np.where(arr[:, 0] > Y_BACK - 1.0)[0]:             # round the back edge r = 1
         d = arr[j, 0] - (Y_BACK - 1.0)
         q = 1.0 - np.sqrt(max(1.0 - d * d, 0.0))
