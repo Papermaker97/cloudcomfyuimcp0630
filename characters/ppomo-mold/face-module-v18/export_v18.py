@@ -25,7 +25,7 @@ def raw(m):
 
 # print-oriented copies: cup stands on its face, cap stands on its flat back
 files = []
-for name, m, ang in (("skull-v18-cup", P["cup"], 90), ("skull-v18-cap", P["cap"], -90)):
+for name, m, ang in (("skull-v18-cup", P["cup"], -90), ("skull-v18-cap", P["cap"], -90))   # cup: open edge down, face up (no supports); cap: back face down:
     t = raw(m)
     t.export(os.path.join(OUT, f"_{name}-body-frame.stl"))
     tp = t.copy()
