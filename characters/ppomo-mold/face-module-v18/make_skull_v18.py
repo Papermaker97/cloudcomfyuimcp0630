@@ -31,7 +31,10 @@ WALL = 1.6
 Y_V10 = -39.0                                   # up to here: the printed v10 (tunnel + plate fit), smoothed
 BUMP = (-40.0, -26.0, -33.0)                    # middle bulge: from, to, peak
 _A, _B, _ZC = k.pocket_section(-32.75, 2.3)
-P = dict(A=_A + 0.25 + 1.6, top=_ZC + _B + 0.25 + 1.6, bot=_ZC - _B - 0.25 - 1.6, e=2.3)   # peak section (= v17 shoulder)
+# how far the bulge goes past the head space: sides, top, bottom (mm). Printed v18: 1.6 / 1.6 / 1.6.
+# Variants (user: bulge a bit too big on top and sides): SKULL_BULGE="1.1,1.1,1.6" (slightly smaller), "0.6,0.6,1.6" (much smaller)
+BULGE_SIDE, BULGE_TOP, BULGE_BOT = (float(v) for v in os.environ.get("SKULL_BULGE", "1.6,1.6,1.6").split(","))
+P = dict(A=_A + 0.25 + BULGE_SIDE, top=_ZC + _B + 0.25 + BULGE_TOP, bot=_ZC - _B - 0.25 - BULGE_BOT, e=2.3)   # peak section
 Y_S = -16.0                                     # seam: long cup | short dome cap
 Y_BACK = -9.5                                   # v10 length
 Y_IN = Y_BACK - WALL                            # inside of the back wall = XIAO PCB end
