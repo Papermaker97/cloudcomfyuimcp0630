@@ -1,4 +1,4 @@
-"""Export print STLs + preview for skull v15. Written for Ppomo with help from Claude."""
+"""Export print STLs + preview for skull v18. Written for Ppomo with help from Claude."""
 import os
 import sys
 import zipfile
@@ -12,7 +12,7 @@ from matplotlib.patches import Rectangle
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_skull_v15 as s   # noqa: E402
+import make_skull_v18 as s   # noqa: E402
 
 P = s.build()
 OUT = s.OUT
@@ -25,7 +25,7 @@ def raw(m):
 
 # print-oriented copies: cup stands on its face, cap stands on its flat back
 files = []
-for name, m, ang in (("skull-v15-cup", P["cup"], 90), ("skull-v15-cap", P["cap"], -90)):
+for name, m, ang in (("skull-v18-cup", P["cup"], 90), ("skull-v18-cap", P["cap"], -90)):
     t = raw(m)
     t.export(os.path.join(OUT, f"_{name}-body-frame.stl"))
     tp = t.copy()
@@ -34,7 +34,7 @@ for name, m, ang in (("skull-v15-cup", P["cup"], 90), ("skull-v15-cap", P["cap"]
     tp.export(os.path.join(OUT, f"{name}.stl"))
     files.append(f"{name}.stl")
     print(name, "print size", np.round(tp.extents, 1), "watertight", t.is_watertight)
-with zipfile.ZipFile(os.path.join(OUT, "skull-v15-stl.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile(os.path.join(OUT, "skull-v18-stl.zip"), "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
         z.write(os.path.join(OUT, f), f)
 
@@ -98,8 +98,8 @@ sec(a, cap, [0, 0, zc], [0, 0, 1], (1, 0), CR, 1.6)
 b = s.XIAO
 a.add_patch(Rectangle((b[2], b[0]), b[3] - b[2], b[1] - b[0], fc="#2a9d8f", alpha=.5, ec="k", lw=.5))
 a.text((b[2] + b[3]) / 2, 0, "XIAO", ha="center", va="center", fontsize=8)
-a.annotate("bulge: 2 mm per side,\nonly y -37.5..-29.5", (-33, 25.6), (-58, 33), fontsize=8, arrowprops=dict(arrowstyle="->"))
-a.annotate("spring beam + hook", (-40, -10.6), (-58, -33), fontsize=8, arrowprops=dict(arrowstyle="->"))
+a.annotate("middle bulge only\n(y -40..-26)", (-33, 24.3), (-58, 33), fontsize=8, arrowprops=dict(arrowstyle="->"))
+a.annotate("XIAO slots + USB-C\nin the dome cap", (-12, -9.5), (-58, -33), fontsize=8, arrowprops=dict(arrowstyle="->"))
 a.axvline(s.Y_S, color="k", ls=":", lw=.8)
 a.set_title(f"top cut z={zc:.1f} (XIAO level)")
 a.set_xlim(-60, 0); a.set_ylim(-36, 36); a.set_aspect("equal"); a.set_xlabel("y mm"); a.set_ylabel("x mm")
@@ -114,7 +114,7 @@ sec(a, cap, [0, yq, 0], [0, 1, 0], (0, 2), CR, 1.2)
 for b, c, n in PARTS:
     a.add_patch(Rectangle((b[0], b[4]), b[1] - b[0], b[5] - b[4], fc=c, alpha=.55, ec="k", lw=.5))
     a.text(0, (b[4] + b[5]) / 2, n, ha="center", va="center", fontsize=8)
-a.set_title(f"cross cut y={yq:.0f} (the bulge; orange dashes = pocket at rest)\nred = sled beams and tongue of the cap")
+a.set_title(f"cross cut y={yq:.0f} (the bulge; orange dashes = pocket at rest)\nbattery / BMP280 loose (one way they fit)")
 a.set_xlim(-36, 36); a.set_ylim(0, 40); a.set_aspect("equal"); a.set_xlabel("x mm"); a.set_ylabel("z mm")
 
 # 4) back view
@@ -125,12 +125,12 @@ a.add_patch(Rectangle((-s.SOCK_W / 2, s.PCB_TOP), s.SOCK_W, s.SOCK_H, fc="#555",
 a.text(0, s.SOCK_TOP + 2.6, "USB-C", ha="center", fontsize=8)
 pocket(a, 1, -14.0, (0, 2))
 a.text(0, 10.6, "orange dashes = neck hole (cut y -14)", ha="center", fontsize=8, color="#b0621f")
-a.set_title("back view: flat back face with the USB-C pocket and 2 vents\n(outer line = cap rim at the seam)")
+a.set_title("back view: USB-C opens straight out of the dome\n(+ plug-head recess, 2 vents)")
 a.set_xlim(-30, 30); a.set_ylim(2, 38); a.set_aspect("equal"); a.set_xlabel("x mm"); a.set_ylabel("z mm")
 
 # 5/6) shaded views
 ls = np.array([0.3, -0.5, 0.8]); ls = ls / np.linalg.norm(ls)
-for k_, (elev, azim, ttl, shift) in enumerate(((18, -60, "closed (face front-left)", 0.0), (22, 35, "open: cap pulled back, sled with the hooks", 16.0))):
+for k_, (elev, azim, ttl, shift) in enumerate(((18, -60, "closed (face front-left)", 0.0), (22, 35, "open: dome cap pulled back (XIAO sits in it)", 12.0))):
     a = fig.add_subplot(2, 3, 5 + k_, projection="3d")
     for t, col, dy in ((cup, np.array([0.45, 0.62, 0.85]), 0.0), (cap, np.array([0.90, 0.50, 0.52]), shift)):
         tri = t.triangles + np.array([0, dy, 0])
@@ -139,5 +139,5 @@ for k_, (elev, azim, ttl, shift) in enumerate(((18, -60, "closed (face front-lef
     a.set_xlim(-30, 30); a.set_ylim(-55, 5); a.set_zlim(-10, 50)
     a.set_box_aspect((1, 1, 1)); a.view_init(elev=elev, azim=azim); a.set_axis_off(); a.set_title(ttl)
 plt.tight_layout()
-plt.savefig(os.path.join(OUT, "skull-v15-check.png"), dpi=110)
+plt.savefig(os.path.join(OUT, "skull-v18-check.png"), dpi=110)
 print("saved")

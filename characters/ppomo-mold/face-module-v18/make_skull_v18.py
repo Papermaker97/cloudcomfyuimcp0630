@@ -1,15 +1,11 @@
-"""Ppomo skull v17. Written for Ppomo with help from Claude.
+"""Ppomo skull v18 = v10 updated. Written for Ppomo with help from Claude.
 
-The user's conditions, all of them:
-  1. stays in when Ppomo is squeezed; comes out when the fingernail notch is lifted. HOW: like a silicone band holding a
-     tracker capsule, the soft face opening (the body's own lip: 2.8 mm narrower per side than the head behind it)
-     closes over the skull's shoulder. The shoulder is 1.6 mm bigger than the head space behind the lip, only there.
-  2. all parts fit WITH their real wires (user's photo: loose in the head space they fit easily). HOW: the inside is
-     EMPTY. Only the XIAO is held; battery and BMP280 go in loose (tape if wanted), wires as long as they are.
-  3. USB-C at the back surface, charge by taking the skull out; the plug cannot push the board (window + slots + glue).
-  4. seals the face (front = v10/v5 cork fit for the v5.1 plate), 2 breathing holes in the back.
-  5. ends inside the head space: nothing goes into the neck.
-  6. cup + cap, click with pry slots (opens with a fingernail / coin, no metal pin).
+  * size and length of v10 (face .. -9.5, 42 mm); smooth surface (the v10 voxel steps are smoothed out)
+  * only the middle bulges (y -40..-26, peak 48.7 x 30.8 at -33) so the face opening closes over it like a stopper
+  * long front CUP (face .. -16), empty inside: battery, BMP280 and the soldered wires go in loose
+  * short round dome CAP (-16 .. -9.5) like the back of an earbud; the XIAO sits in two corner slots on its back
+    wall (a drop of hot glue in each) and its USB-C opens straight out of the dome's back face, nothing in front of it
+  * the seam has a V groove all round and a deeper notch at each side for a fingernail; light click (0.2 mm)
 Body frame: face at y -54, +y to the back, z up. Units mm.
 """
 import os
@@ -32,21 +28,19 @@ OUT = HERE
 WALL = 1.6
 
 # ---- outside
-Y_V10 = -37.5                                   # up to here: the printed v10 (tunnel + plate fit)
-Y_P0, Y_P1 = -34.0, -31.5                       # bulge plateau (constant section: the joint slides in it)
-SNUG = 1.6                                      # shoulder 1.6 mm bigger than the head space behind the lip (tunnel stretches 14% to let go)
-_A, _B, _ZC = k.pocket_section(-32.75, 2.3)      # 0.25 mm clear fit -> grow by 0.25 + SNUG
-P = dict(A=_A + 0.25 + SNUG, top=_ZC + _B + 0.25 + SNUG, bot=_ZC - _B - 0.25 - SNUG, e=2.3)
-Y_S = Y_P1                                      # seam cup | cap = rear end of the plateau
-Y_R = -29.5                                     # behind the bulge the skull is back inside the pocket (0.25 clear) by here
-Y_BACK = -18.8
+Y_V10 = -39.0                                   # up to here: the printed v10 (tunnel + plate fit), smoothed
+BUMP = (-40.0, -26.0, -33.0)                    # middle bulge: from, to, peak
+_A, _B, _ZC = k.pocket_section(-32.75, 2.3)
+P = dict(A=_A + 0.25 + 1.6, top=_ZC + _B + 0.25 + 1.6, bot=_ZC - _B - 0.25 - 1.6, e=2.3)   # peak section (= v17 shoulder)
+Y_S = -16.0                                     # seam: long cup | short dome cap
+Y_BACK = -9.5                                   # v10 length
 Y_IN = Y_BACK - WALL                            # inside of the back wall = XIAO PCB end
 
 # ---- XIAO (21 x 17.8 x 1.2, USB-C 8.94 x 3.26)
 PCB_L, PCB_W, PCB_T = 21.0, 17.8, 1.2
 SOCK_W, SOCK_H, SOCK_L = 8.94, 3.26, 7.35
 SOCK_OVER = (0.3, 1.5)
-SOCK_ZC = 19.45
+SOCK_ZC = 17.5                                  # centre of the v10 back face
 PCB_TOP = SOCK_ZC - SOCK_H / 2
 PCB_BOT = PCB_TOP - PCB_T
 SOCK_TOP = PCB_TOP + SOCK_H
@@ -63,13 +57,13 @@ BEAM_Z0, BEAM_Z1 = PCB_BOT - 1.37, SOCK_TOP + 0.22   # top 0.2 above the socket:
 STOP_GAP = 0.25
 Y_TIP = Y_FAR - STOP_GAP - 1.6
 HOOK_X = 8.1                                    # hooks reach 0.8 mm over the PCB far corners
-BMP = (-12.8, 12.8, -43.4, -25.6, BEAM_Z1, BEAM_Z1 + 4.6)        # on the beams
+BMP = (-9.7, 8.3, -45.5, -19.7, 8.5, 13.3)          # one way it fits (found by check_v18): under the XIAO, long side along y
 TAPE = 0.3
-BAT = (-15.5, 15.5, -46.3, -28.8, BEAM_Z0 - TAPE - 4.3, BEAM_Z0 - TAPE)   # taped under the beams
+BAT = (-17.7, 13.3, -40.7, -23.3, 19.0, 23.3)        # one way it fits: over the XIAO
 
 # ---- joint
 T_GAP, T_T, T_L = 0.2, 1.2, 2.0                 # tongue: gap, thickness, length (inside the plateau)
-CATCH = 0.3                                     # click bumps catch the cup by this much (v10: 0.4, gap 0.1, no pry slot)
+CATCH = 0.2                                     # click bumps catch the cup by this much (v10: 0.4, gap 0.1, no pry slot)
 
 
 def row(y, A, top, bot, e):
@@ -80,47 +74,45 @@ def lerp(r0, r1, t):
     return tuple(a + (b - a) * t for a, b in zip(r0, r1))
 
 
-def profile():
+def profile(bump=True):
+    """v10 smoothed (no voxel steps) + a smooth bulge in the middle only."""
     sl10 = v10.fit_slices()
-    at10 = lambda y: tuple(float(np.interp(y, sl10[:, 0], sl10[:, c])) for c in range(5))
-    rP = row(0, P["A"], P["top"], P["bot"], P["e"])
-    rows = [tuple(r) for r in sl10 if r[0] <= Y_V10 + 1e-6]
-    r0 = at10(Y_V10)
-
-    def fit(y):                                   # largest section inside the pocket (0.25 clear); rounder at the back
-        e = 2.3 + 0.7 * float(np.clip((y + 26.0) / 5.0, 0, 1))
-        A, B, zc = k.pocket_section(y, e)
-        return (y, A, B, e, zc)
-
-    ys = sorted(set(np.round(np.arange(Y_V10 + 0.5, Y_BACK + 1e-6, 0.5), 3)) | {Y_P0, Y_P1, Y_R, Y_BACK, Y_IN})
-    back = np.array([fit(y) for y in ys if y >= Y_R - 1e-9])
-    for c in (1, 2):                              # smooth the voxel steps (only ever shrink)
-        sm = np.convolve(np.pad(back[:, c], 2, mode="edge"), np.ones(5) / 5, mode="valid")
-        back[:, c] = np.minimum(back[:, c], sm)
-    back[:, 4] = np.convolve(np.pad(back[:, 4], 2, mode="edge"), np.ones(5) / 5, mode="valid")
-    rR = tuple(back[0])
-    for y in ys:
-        if y < Y_P0:
-            rows.append((y,) + lerp(r0, rP, (y - Y_V10) / (Y_P0 - Y_V10))[1:])
-        elif y <= Y_P1:
-            rows.append((y,) + rP[1:])
-        elif y < Y_R:
-            rows.append((y,) + lerp(rP, rR, (y - Y_P1) / (Y_R - Y_P1))[1:])
-    rows += [tuple(r) for r in back]
-    arr = np.array(sorted(rows, key=lambda r: r[0]))
-    for i in np.where(arr[:, 0] > Y_BACK - 1.0)[0]:          # round the back edge r = 1
-        d = arr[i, 0] - (Y_BACK - 1.0)
-        s_ = 1.0 - np.sqrt(max(1.0 - d * d, 0.0))
-        arr[i, 1] -= s_
-        arr[i, 2] -= s_
+    ys = np.round(np.arange(sl10[0, 0], Y_BACK + 1e-6, 0.5), 3)
+    arr = np.array([[y] + [float(np.interp(y, sl10[:, 0], sl10[:, c])) for c in range(1, 5)] for y in ys])
+    keep = arr[:, 0] <= -49.0                        # the v5 cork + plate fit stays exactly as printed
+    from scipy.ndimage import gaussian_filter1d
+    for c in (1, 2, 3, 4):
+        sm = gaussian_filter1d(arr[:, c], 3.0, mode="nearest")      # sigma 1.5 mm
+        w = np.clip((arr[:, 0] + 49.0) / 3.0, 0, 1)
+        w = w * w * (3 - 2 * w)                                     # smooth blend over -49..-46 (the cork's own curve)
+        arr[:, c] = np.where(keep, arr[:, c], arr[:, c] * (1 - w) + sm * w)
+    # the bulge: cos^2 bell from BUMP[0] to BUMP[1], growing the section to P at the peak
+    y0, y1, yp = BUMP
+    i = np.argmin(np.abs(arr[:, 0] - yp))
+    dA = P["A"] - arr[i, 1]
+    dTop = P["top"] - (arr[i, 4] + arr[i, 2])
+    dBot = (arr[i, 4] - arr[i, 2]) - P["bot"]
+    for j, y in enumerate(arr[:, 0]):
+        if bump and y0 < y < y1:
+            t = (y - y0) / (yp - y0) if y < yp else (y1 - y) / (y1 - yp)
+            g = np.sin(np.pi / 2 * t) ** 2
+            top, bot = arr[j, 4] + arr[j, 2] + dTop * g, arr[j, 4] - arr[j, 2] - dBot * g
+            arr[j, 1] += dA * g
+            arr[j, 2], arr[j, 4] = (top - bot) / 2, (top + bot) / 2
+            arr[j, 3] = arr[j, 3] * (1 - g) + P["e"] * g
+    for j in np.where(arr[:, 0] > Y_BACK - 1.0)[0]:             # round the back edge r = 1
+        d = arr[j, 0] - (Y_BACK - 1.0)
+        q = 1.0 - np.sqrt(max(1.0 - d * d, 0.0))
+        arr[j, 1] -= q
+        arr[j, 2] -= q
     return arr
 
 
 def loft(rows):
     parts = []
     for a, b in zip(rows[:-1], rows[1:]):
-        pa = sup_pts(a[1], a[2], a[3], a[4], a[0])
-        pb = sup_pts(b[1], b[2], b[3], b[4], b[0])
+        pa = sup_pts(a[1], a[2], a[3], a[4], a[0], 192)
+        pb = sup_pts(b[1], b[2], b[3], b[4], b[0], 192)
         parts.append(Manifold.hull_points(np.vstack([pa, pb])))
     return Manifold.batch_boolean(parts, OpType.Add)
 
@@ -154,7 +146,7 @@ def build():
     body = to_mf(trimesh.load(mm.BODY_STL))
     outer_all = loft(sl)
     outer = outer_all ^ body.translate([0, m5.PLATE_T, 0])
-    rP = row(0, P["A"], P["top"], P["bot"], P["e"])
+    rP = (0.0,) + tuple(float(np.interp(Y_S, sl[:, 0], sl[:, c])) for c in range(1, 5))   # section at the seam
     zcP = rP[4]
     prows = lambda d, y0, y1: [(y0, rP[1] - d, rP[2] - d, rP[3], rP[4]), (y1, rP[1] - d, rP[2] - d, rP[3], rP[4])]
 
@@ -165,14 +157,13 @@ def build():
     # ---------------- CAP: seam .. back. Wall 1.6, thicker ring at the seam that carries the tongue
     t_in = WALL + T_GAP + T_T                                        # 3.0
     ring = lambda y: t_in if y <= Y_S + 1.4 else max(WALL, t_in - (y - (Y_S + 1.4)))
-    corners = bx(-60, -12.5, -60, 0, -20, 12.5) + bx(12.5, 60, -60, 0, -20, 12.5)     # the battery's lower corners pass here
-    cap_in = loft(inset(sl, ring, Y_S - 0.5, Y_IN)) + (loft(inset(sl, WALL, Y_S - 0.5, Y_IN)) ^ corners)
+    cap_in = loft(inset(sl, ring, Y_S - 0.5, Y_IN))
     # under the pry slots the ring is 0.6 mm thicker (the rim is steep there: 1.6 mm measured radially is only 0.8 mm of wall)
     pz = bx(-60, -8, -60, 0, zcP + 3.5, zcP + 10.5) + bx(8, 60, -60, 0, zcP + 3.5, zcP + 10.5)
     cap_in = (cap_in - pz) + (loft(inset(sl, lambda y: ring(y) + 0.6 * float(np.clip((Y_S + 3.4 - y) / 0.6, 0, 1)), Y_S - 0.5, Y_IN)) ^ pz)
     cap = (outer_all ^ bx(-60, 60, Y_S, 0, -20, 60)) - cap_in
     tongue = loft(prows(WALL + T_GAP, Y_S - T_L, Y_S + 0.05)) - loft(prows(t_in - 0.02, Y_S - T_L - 1, Y_S + 0.2))
-    cap += tongue - corners
+    cap += tongue
     # click bumps (left / right, 6 mm tall): long ramp going in, steep catch; recess in the cup wall;
     # a pry slot at the seam above each bump (coin / flat blade) to open it again
     h = T_GAP + CATCH
@@ -189,7 +180,17 @@ def build():
         r = Manifold.extrude(cr, 6.8).translate([0, 0, zcP - 3.4])
         cup -= r if sx > 0 else r.mirror([1, 0, 0])
         x0, x1 = sorted((sx * 10.0, sx * 40))
+        # fingernail notch at each side (above the click): 1.0 mm long into the cap, 1.4 mm deep
         cap -= bx(x0, x1, Y_S - 0.01, Y_S + 1.0, zcP + 4.5, zcP + 9.5) ^ (outer_all - loft(inset(sl, 1.4, Y_S - 1, Y_S + 2)))
+    # V groove all round the seam (1.6 wide, 0.8 deep): a fingernail finds the seam anywhere
+    sec = lambda y: [float(np.interp(y, sl[:, 0], sl[:, c])) for c in range(1, 5)]
+    vrows = []
+    for y, dd in ((Y_S - 1.1, -0.3), (Y_S, 0.8), (Y_S + 1.1, -0.3)):
+        A_, B_, e_, zc_ = sec(y)
+        vrows.append((y, A_ - dd, B_ - dd, e_, zc_))
+    vg = bx(-60, 60, Y_S - 1.1, Y_S + 1.1, -20, 60) - loft(vrows)
+    cup -= vg
+    cap -= vg
 
     # back wall: plug pocket (outer 1.0 mm) + socket window in a 0.6 mm web (holds the socket top) + 2 vents
     cap -= rrect_y(13.4, 7.4, 2.5, Y_IN + 0.6, Y_BACK + 1, SOCK_ZC)
@@ -205,6 +206,8 @@ def build():
         x0, x1 = 6.9, HX + 1.6
         cap += m(bx(x0, x1, Y_IN - 2.0, Y_IN + 0.01, PCB_BOT - 1.2, PCB_BOT - 0.1))          # ledge under
         cap += m(bx(HX + 0.15, x1, Y_IN - 2.0, Y_IN + 0.01, PCB_BOT - 1.2, PCB_TOP + 1.0))   # side guide
+    cup = max(cup.decompose(), key=lambda m_: m_.volume())          # drop zero-volume slivers
+    cap = max(cap.decompose(), key=lambda m_: m_.volume())
     return dict(sl=sl, cup=cup, cap=cap, outer=outer, outer_all=outer_all, body=body, cup_in=cup_in, cap_in=cap_in,
                 zcP=zcP, rP=rP)
 

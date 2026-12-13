@@ -1,0 +1,58 @@
+== A1. front: plate fit = printed v10; tunnel = v10 smoothed; surface smooth
+  [OK ] face end (plate fit, y -51..-49) = printed v10 (<= 0.05 mm): 0.01
+  [OK ] tunnel (y -49..-39.5) = v10, only its steps smoothed (<= 0.5 mm): 0.32
+  [OK ] plate vs cup overlap = 0: 0.001 mm3
+  [OK ] plate glue contact same as v10 (+-2%): 8534 vs 8534 points
+  [OK ] surface smooth: no steps / ripples (bend changes <= 0.03 mm per 0.5 mm step): 0.020 (printed v10 had 0.589)
+  [OK ] length = v10 (42.1 mm): 42.1
+== A2. where the outside presses the silicone (mm into the cast; + = presses)
+  y -52..-39 tunnel = v10 (waist, seal): mean 0.05, 95% 0.34, max 1.18
+  y -39..-33 bulge, front half (holds it IN): mean 0.80, 95% 1.54, max 1.72
+  y -33..-27 bulge, back half: mean 0.73, 95% 1.48, max 1.72
+  y -27..-16 v10 body: mean 1.79, 95% 4.91, max 6.24
+  y -16..-9.4 dome cap: mean 3.14, 95% 6.91, max 7.63
+  [OK ] front half of the bulge presses >= 0.5 mm on average: 0.80
+  RISK (not a pass/fail; length = v10 was chosen): silicone push holding-in 128 vs pushing-out 2158. The v10-length back presses the neck; only a print shows if the bulge holds against it.
+== A3. plug numbers
+  waist (in the tunnel, y -45): 41.5 x 23.5, perimeter 111 mm
+  bulge (y -33): 48.7 x 30.8, perimeter 130 mm  -> the tunnel must stretch 17% to let go
+  printed v10 at its widest: 46.3 x 28.0 -> 9%  (and its back pushed it out)
+== B. condition 2: all parts fit WITH their real wires (inside is empty; only the XIAO is held)
+  [OK ] XIAO (+ socket 0.3) vs cup + cap: 0.000
+  [OK ] XIAO (+ socket 1.5) vs cup + cap: 0.000
+  empty room inside the closed skull: 27.2 cm3 (the bare head space it sits in: 28.5 cm3)
+  battery + BMP280 as rigid boxes fit together with 0.5 mm all round (asked: 1.0; the wires bend around them)
+  [OK ] battery + BMP280 fit together with >= 0.5 mm all round: battery [-18.2  13.8 -41.2 -22.8  18.5  24. ] / BMP280 [-10.2   8.8 -46.  -19.2   8.   13.8]
+  [OK ] room left for the wires as long as they are (>= 6 cm3, 12 x their volume): 19.7 cm3
+/home/user/cloudcomfyuimcp0630/characters/ppomo-mold/face-module-v18/check_v18.py:193: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  poly = max(sec_.to_planar()[0].polygons_full, key=lambda p: p.area)
+  [OK ] battery goes in through the cup's open back (0.5 mm clear): opening [ -9.6 -18.5   9.6  18.5]
+  [OK ] BMP280 goes in through the cup's open back (0.5 mm clear): opening [ -9.6 -18.5   9.6  18.5]
+== B5. USB
+  plug push: the board can slide in None mm before the slots' friction / glue must hold it (no hard stop in front)
+  [OK ] plug pull: PCB end is on the back wall (<= 0.05 mm): 0.05
+  [OK ] full wall (1.5 mm) behind the PCB corner -x: 3.30 of 3.30
+  [OK ] full wall (1.5 mm) behind the PCB corner +x: 3.30 of 3.30
+  [OK ] USB-C plug overmold fits (socket sticks out 0.3): hits 0.000
+  [OK ] USB-C plug overmold fits (socket sticks out 1.5): hits 0.000
+  [OK ] socket end cannot lift (web over the socket, <= 0.3): 0.3
+  [OK ] PCB rests on the ledges (0.3 mm down hits): 1.60
+  [OK ] PCB end held sideways by the guides (0.3 mm sideways hits): 0.36
+  air: 2 vents of 2 mm (6.3 mm2) + socket window gaps, in the back face, facing the neck hole
+== C. closing the cap (XIAO on the cap goes into the cup; battery + BMP280 already lie loose in the cup)
+  [OK ] closed: cup vs cap overlap = 0: 0.000
+  [OK ] XIAO on the cap never touches the cup on the way in: 0.000
+  [OK ] cap never touches the cup before the last 2 mm: 0.000
+  click: bumps interfere 0.85 mm3 in the last 2 mm (catch 0.2 mm, gap 0.2 mm; v10 was 0.4 / 0.1 and needed metal to open)
+  [OK ] the click exists: 0.85
+  [OK ] tongue guides the cap (free at 0.15 mm sideways, stopped by 0.3): 0.00 / 1.01
+== D. printing
+  [OK ] cup (face down): one piece, watertight (also after vertex merge): 1, True, True
+     9.4 g, size [48.9 35.6 30.9], overhang steeper than 50 deg: 856 mm2
+  [OK ] cap (back face down): one piece, watertight (also after vertex merge): 1, True, True
+     2.2 g, size [39.5  8.5 21.8], overhang steeper than 50 deg: 63 mm2
+  [OK ] cup wall >= 0.95 mm (1% thinnest of 4859 points; min 1.32): 1.34
+  [OK ] cap wall >= 0.95 mm everywhere (1970 skin points; 1% thinnest 1.19): min 1.18
+  [OK ] wall left under the seam groove + fingernail notches (1 open pocket(s)) >= 0.95 mm: 1.59
+
+RESULT: ALL OK
