@@ -659,6 +659,24 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* ---- WIREFRAME MODE (?wire=1 or W key): grey boxes + labels saying which design asset goes where ---- */
+    .wf-tag { display: none; }
+    body.wire .wf-tag {
+      display: block; position: absolute; top: 3px; left: 3px; z-index: 60; pointer-events: none;
+      font: 700 11px/1.25 system-ui, 'Apple SD Gothic Neo', 'WenQuanYi Zen Hei', sans-serif;
+      color: #FFFFFF; background: #222222; padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+      letter-spacing: 0; text-transform: none;
+    }
+    body.wire .wf-rel { position: relative; }
+    body.wire [data-wf] { outline: 2px dashed rgba(0, 0, 0, 0.45); outline-offset: -2px; }
+    body.wire #app-shell { background: #DADADA !important; }
+    body.wire .bg-blob { display: none; }
+    body.wire #arcade-top, body.wire #arcade-bottom, body.wire #ui-layer, body.wire #fomo-pick, body.wire #card-screen,
+    body.wire #countdown, body.wire #celebrate-banner, body.wire #speech-bubble, body.wire #idle-dome,
+    body.wire #webcam, body.wire #cam-rot, body.wire #kiosk-frame { filter: grayscale(1); }
+    body.wire .marquee-logo { visibility: hidden; }
+    body.wire #arcade-top .marquee { min-width: 52vw; min-height: 9vh; background: #C8C8C8; border-radius: 1vw; }
+
     /* ---- squeeze-only flow (no mouse): FOMO picker, 3-2-1 countdown, flash, card + QR ---- */
     #btn-squeeze, #btn-keep { display: none !important; }       /* visitors only squeeze Ppomo */
     #operator-corner { visibility: hidden; }                     /* operator: D key shows it */
@@ -742,8 +760,8 @@
   <div class="bg-blob b2"></div>
 
   <div id="app-shell">
-    <div id="arcade-top">
-      <div class="marquee"><svg class="marquee-logo" viewBox="33 374 957 317" role="img" aria-label="PPOMO">
+    <div id="arcade-top" class="wf-rel" data-wf="A. 상단: 로고 + 슬로건 (배경·테두리 디자인)">
+      <div class="marquee wf-rel" data-wf="로고 (SVG 추천)"><svg class="marquee-logo" viewBox="33 374 957 317" role="img" aria-label="PPOMO">
         <defs>
           <linearGradient id="logo-fill" gradientUnits="userSpaceOnUse" x1="0" y1="424" x2="0" y2="641">
             <stop offset="0" stop-color="#FAD2DA"/><stop offset="0.5" stop-color="#FCDDE0"/><stop offset="1" stop-color="#FFF6DE"/>
@@ -758,14 +776,14 @@
       </svg></div>
       <div class="tagline">Squeeze your FOMO into a puff!</div>
     </div>
-    <div id="kiosk-frame">
+    <div id="kiosk-frame" data-wf="B. 카메라 창 = 관람객 거울 (테두리 디자인)">
       <!-- Mirrored Webcam -->
       <video id="webcam" autoplay playsinline muted></video>
       <canvas id="cam-rot" style="display:none"></canvas>
       <div id="cam-vignette"></div>
 
       <!-- Idle Pastel Showcase Dome -->
-      <div id="idle-dome"></div>
+      <div id="idle-dome" data-wf="대기: 뽀모 무대 (배경 장식)"></div>
 
       <!-- 2D FX Canvas & 3D Three.js Overlay -->
       <canvas id="fx-canvas"></canvas>
@@ -773,7 +791,7 @@
 
       <!-- Speech Bubble & Celebration Banner -->
       <div id="speech-bubble">Squeeze me!</div>
-      <div id="celebrate-banner">
+      <div id="celebrate-banner" data-wf="꽉 참 배너 (장식 PNG, 선택)">
         <div class="big-title">Ppomo is full!</div>
         <div class="sub-title">All your FOMO safely puffed away</div>
       </div>
@@ -795,12 +813,12 @@
         </div>
 
         <div class="bottom-dock">
-          <div id="idle-prompt">
+          <div id="idle-prompt" class="wf-rel" data-wf="대기 안내문 + 손 아이콘 (PNG 256px)">
             <span class="hand-icon">🤏</span>
             <span id="idle-prompt-text">Squeeze Ppomo — whenever you feel FOMO</span>
           </div>
 
-          <div id="puff-meter" aria-label="Puff Progress"></div>
+          <div id="puff-meter" class="wf-rel" data-wf="게이지 12칸" aria-label="Puff Progress"></div>
 
           <div class="action-row">
             <button id="btn-squeeze" class="btn-squeeze" type="button">Hold to Squeeze</button>
@@ -816,25 +834,25 @@
       </div>
 
       <!-- Squeeze-only flow: pick a FOMO (the chips light up in turn, squeeze to pick) -->
-      <div id="fomo-pick">
+      <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸(이름+색+아이콘 선택) · 기본/켜짐/선택됨">
         <div class="pick-title">What gave you FOMO today?</div>
         <div class="pick-sub">Squeeze Ppomo when yours lights up</div>
         <div id="pick-grid"></div>
       </div>
 
       <!-- 3, 2, 1 before the photo -->
-      <div id="countdown"><div class="num" id="cd-num"></div><div class="cap" id="cd-cap">Pose with your Ppomo!</div></div>
+      <div id="countdown" data-wf="카운트다운: 숫자 스타일 + 장식(선택)"><div class="num" id="cd-num"></div><div class="cap" id="cd-cap">Pose with your Ppomo!</div></div>
       <div id="flash"></div>
 
       <!-- The photo card and its QR -->
-      <div id="card-screen">
+      <div id="card-screen" data-wf="카드 화면 배경">
         <img id="card-img" alt="Your Ppomo photo card" />
         <div class="card-bottom">
-          <div class="card-text">
+          <div class="card-text wf-rel" data-wf="FOMO 이름 + 위로 문구">
             <div class="card-badge" id="card-badge"></div>
             <p class="card-msg" id="card-msg"></p>
           </div>
-          <div class="qr-col">
+          <div class="qr-col wf-rel" data-wf="QR + 테두리(선택)">
             <div class="qr-wait" id="qr-wait"></div>
             <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
@@ -845,12 +863,12 @@
 
       <div id="toast"></div>
     </div>
-    <div id="arcade-bottom">
+    <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
       <div class="htp">HOW TO PLAY</div>
       <div class="steps">
-        <div class="step"><b>1</b>Squeeze Ppomo big</div>
-        <div class="step"><b>2</b>Squeeze to pick your FOMO</div>
-        <div class="step"><b>3</b>Pose &amp; scan your card</div>
+        <div class="step wf-rel" data-wf="아이콘 1 (PNG 512px)"><b>1</b>Squeeze Ppomo big</div>
+        <div class="step wf-rel" data-wf="아이콘 2"><b>2</b>Squeeze to pick your FOMO</div>
+        <div class="step wf-rel" data-wf="아이콘 3"><b>3</b>Pose &amp; scan your card</div>
       </div>
       <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
@@ -1977,16 +1995,14 @@
     // =========================================================================
     // 9. FOMO CHECK-IN, CUSTOM COLOR & EVERFILM PHOTO CARD
     // =========================================================================
-    // colors: 8 clearly different pastels (the old list had three pinks that looked the same on screen)
+    // the final 6 FOMOs. Colours are placeholders: the designer picks the real ones.
     const FOMO_TYPES = [
-      { id: 'career',   label: 'Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',     msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
-      { id: 'social',   label: 'Plans & Hangouts',   color: '#FFCFA8', badge: 'Apricot Mochi',   msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
-      { id: 'ai',       label: 'New AI / Tech',      color: '#C7D2FF', badge: 'Cloud Mochi',     msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
-      { id: 'travel',   label: 'Trips & Vacations',  color: '#CDEBC0', badge: 'Matcha Mochi',    msg: 'Every season has its own little adventure—even right here.' },
-      { id: 'scroll',   label: 'Late-Night Scroll',  color: '#DCC8FF', badge: 'Lavender Mochi',  msg: 'Highlight reels are edited; your real moment is warm and unhurried.' },
-      { id: 'creative', label: 'Making & Shipping',  color: '#FFEB99', badge: 'Butter Mochi',    msg: 'Tiny messy steps still count as magic. Ppomo is cheering for you!' },
-      { id: 'money',    label: 'Trends & Drops',     color: '#F48FB1', badge: 'Raspberry Mochi', msg: 'The best things cannot sell out. You already have enough.' },
-      { id: 'other',    label: 'Just a Vibe',        color: '#B8EBE6', badge: 'Aqua Mochi',      msg: 'Even unnamed feelings deserve a gentle squish. Thanks for checking in.' },
+      { id: 'career', label: 'Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',    msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
+      { id: 'social', label: 'Plans & Hangouts',   color: '#FFCFA8', badge: 'Apricot Mochi',  msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
+      { id: 'ai',     label: 'New AI / Tech',      color: '#C7D2FF', badge: 'Cloud Mochi',    msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
+      { id: 'travel', label: 'Trips & Vacations',  color: '#CDEBC0', badge: 'Matcha Mochi',   msg: 'Every season has its own little adventure—even right here.' },
+      { id: 'love',   label: 'Love / Dating',      color: '#DCC8FF', badge: 'Lavender Mochi', msg: "Love isn't a race. You are already worth a gentle squish." },
+      { id: 'stocks', label: 'Stocks / Investing', color: '#FFEB99', badge: 'Butter Mochi',   msg: "Someone else's gains aren't your losses. Slow and steady still grows." },
     ];
 
     // 2D Ppomo illustrations for the card, one per FOMO: put them next to index.html as
@@ -2172,6 +2188,20 @@
         else line = test;
       }
       if (line) g.fillText(line, 46, y);
+      if (document.body.classList.contains('wire')) {
+        const box = (x, yy, w, h, label) => {
+          g.save(); g.setLineDash([12, 8]); g.lineWidth = 4; g.strokeStyle = '#222';
+          g.strokeRect(x, yy, w, h); g.setLineDash([]);
+          g.font = '700 24px system-ui, "WenQuanYi Zen Hei", sans-serif';
+          const tw = g.measureText(label).width;
+          g.fillStyle = '#222'; g.fillRect(x + 6, yy + 6, tw + 16, 34);
+          g.fillStyle = '#FFF'; g.fillText(label, x + 14, yy + 31); g.restore();
+        };
+        box(px, py, pw, ph, '사진: 웹캠 + 머리 위 3D 뽀모');
+        box(px + pw - 192, py + ph - 150, 210, 210, 'FOMO 일러스트');
+        box(42, 728, 636, 200, '텍스트: 이름 · FOMO · 날짜 · 문구');
+        box(0, 0, 720, 960, '카드 프레임 720×960 (3:4)');
+      }
       return c.toDataURL('image/png');
     }
 
@@ -2655,6 +2685,17 @@
       }
     }
 
+    // WIREFRAME MODE: ?wire=1 in the address, or the W key
+    document.querySelectorAll('[data-wf]').forEach((el) => {
+      const t = document.createElement('span');
+      t.className = 'wf-tag';
+      t.textContent = el.dataset.wf;
+      el.prepend(t);
+    });
+    if (new URLSearchParams(location.search).get('wire') === '1') document.body.classList.add('wire');
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'w' && !e.repeat) document.body.classList.toggle('wire');
+    });
     window.__ppomo = { state, FOMO_TYPES };
     window.onload = () => {
       resize();
