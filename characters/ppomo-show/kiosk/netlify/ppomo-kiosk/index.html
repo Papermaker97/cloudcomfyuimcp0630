@@ -20,14 +20,23 @@
 
   <style>
     :root {
-      --cream: #FFF8EE;
-      --cream-soft: #FFFDF9;
-      --pink: #F7B5C6;
-      --pink-deep: #F29AB2;
-      --pink-pale: #FDE9EE;
-      --charcoal: #3C3A46;
-      --cocoa: #6A4134;
-      --muted: #8E7A80;
+      --bg-white: #FFF9FC;
+      --cream: #FFF9FC;
+      --cream-soft: #FFFFFF;
+      --pink: #FF9ECE;
+      --pink-deep: #FF6EB4;
+      --pink-hot: #FF5EA8;
+      --pink-pale: #FFE8F4;
+      --blue: #7CCBFF;
+      --blue-pale: #DFF3FF;
+      --lavender: #C7A6FF;
+      --lavender-pale: #EFE5FF;
+      --mint: #8FEFD5;
+      --mint-pale: #DCFCF3;
+      --plum: #4A233A;
+      --charcoal: #4A233A;
+      --cocoa: #6D3B56;
+      --muted: #8E647D;
     }
 
     * {
@@ -41,26 +50,70 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 15%, #FFFDF9 0%, #FFF3E4 48%, #FDE8EE 100%);
       font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-      color: var(--charcoal);
+      color: var(--plum);
       user-select: none;
       -webkit-user-select: none;
+      /* Maximalist Pastel Gingham + Polka Dot Arcade Backdrop (zero yellow/orange) */
+      background-color: #FFEBF6;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.72) 2.2px, transparent 2.4px),
+        repeating-linear-gradient(90deg, rgba(255, 175, 217, 0.24) 0 28px, transparent 28px 56px),
+        repeating-linear-gradient(0deg, rgba(164, 216, 255, 0.22) 0 28px, transparent 28px 56px),
+        linear-gradient(180deg, #E2F4FF 0%, #FFE9F5 46%, #EFE4FF 100%);
+      background-size: 26px 26px, 56px 56px, 56px 56px, 100% 100%;
     }
 
-    /* Ambient floating pastel blobs for 16:9 side margins (zero black bars) */
+    /* Ambient floating pastel aura blobs */
     .bg-blob {
       position: fixed;
       border-radius: 50%;
-      filter: blur(55px);
-      opacity: 0.55;
+      filter: blur(48px);
+      opacity: 0.6;
       pointer-events: none;
       z-index: 0;
     }
-    .bg-blob.b1 { width: 42vw; height: 42vw; background: #FFD8E3; top: -12vw; left: -10vw; }
-    .bg-blob.b2 { width: 38vw; height: 38vw; background: #FFE6C7; bottom: -10vw; right: -8vw; }
+    .bg-blob.b1 { width: 44vw; height: 44vw; background: #B8E6FF; top: -14vw; left: -12vw; }
+    .bg-blob.b2 { width: 42vw; height: 42vw; background: #FFBDE2; bottom: -12vw; right: -10vw; }
 
-    /* Responsive Kiosk Shell: 9:16 friendly, adapts cleanly to 16:9 */
+    /* Decorative floating arcade stickers on outer background */
+    .deco-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .deco-lace-top, .deco-lace-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      height: 26px;
+      background-repeat: repeat-x;
+      background-size: 56px 26px;
+      opacity: 0.95;
+    }
+    .deco-lace-top {
+      top: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26' viewBox='0 0 56 26'%3E%3Cpath d='M0,0 H56 V10 Q42,26 28,10 Q14,26 0,10 Z' fill='%23FFFFFF' stroke='%23C7A6FF' stroke-width='2.4'/%3E%3C/svg%3E");
+    }
+    .deco-lace-bottom {
+      bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26' viewBox='0 0 56 26'%3E%3Cpath d='M0,26 H56 V16 Q42,0 28,16 Q14,0 0,16 Z' fill='%23FFFFFF' stroke='%23FF9ECE' stroke-width='2.4'/%3E%3C/svg%3E");
+    }
+    .deco-item {
+      position: absolute;
+      filter: drop-shadow(0 4px 6px rgba(74, 35, 58, 0.14));
+      animation: decoFloat 4.6s ease-in-out infinite;
+    }
+    .deco-item.d2 { animation-delay: -1.4s; animation-duration: 5.2s; }
+    .deco-item.d3 { animation-delay: -2.6s; animation-duration: 4.9s; }
+    .deco-item.d4 { animation-delay: -0.8s; animation-duration: 5.6s; }
+    @keyframes decoFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    /* Responsive Kiosk Shell */
     #app-shell {
       position: relative;
       z-index: 1;
@@ -69,82 +122,266 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(8px, 2vmin, 22px);
+      padding: clamp(10px, 2.2vmin, 26px);
     }
 
+    /* Chunky Glossy 3D Plastic Arcade Mirror Frame */
     #kiosk-frame {
       position: relative;
-      width: min(100%, calc((100vh - clamp(16px, 4vmin, 44px)) * 0.62));
+      width: min(100%, calc((100vh - clamp(20px, 4.4vmin, 52px)) * 0.62));
       min-width: min(100%, 420px);
       height: 100%;
       max-width: 100%;
-      background: var(--cream);
-      border: 4px solid #F6CBD6;
-      border-radius: clamp(24px, 3.5vmin, 40px);
+      background: linear-gradient(180deg, #E8F6FF 0%, #FFEBF6 100%);
+      border: 6px solid #4A233A;
+      border-radius: clamp(26px, 3.8vmin, 42px);
       box-shadow:
-        0 20px 60px rgba(106, 65, 52, 0.12),
-        0 0 0 6px rgba(255, 255, 255, 0.65);
+        0 0 0 6px #FFFFFF,
+        0 0 0 12px #FF9ECE,
+        0 0 0 16px #4A233A,
+        0 18px 40px rgba(74, 35, 58, 0.25),
+        inset 0 6px 0 rgba(255, 255, 255, 0.85);
       overflow: hidden;
     }
 
-    /* ---- A portrait display (monitor turned 90 deg): ARCADE CABINET layout ----
-       A title marquee on top, the camera window (its shape set by A: the wider it is, the smaller people look),
-       and a how-to-play panel below. The camera window is the same kiosk frame as before. */
+    /* Glossy plastic inner bezel & 4 corner star rivets */
+    #kiosk-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 16;
+      border: 6px solid transparent;
+      background:
+        linear-gradient(135deg, rgba(255, 165, 214, 0.92), rgba(199, 166, 255, 0.88), rgba(140, 214, 255, 0.9), rgba(154, 240, 216, 0.92)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.85);
+    }
+    .frame-rivets {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 17;
+    }
+    .frame-rivet {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      filter: drop-shadow(0 2px 0 rgba(74, 35, 58, 0.28));
+    }
+    .frame-rivet.tl { top: 10px; left: 10px; }
+    .frame-rivet.tr { top: 10px; right: 10px; transform: rotate(15deg); }
+    .frame-rivet.bl { bottom: 10px; left: 10px; transform: rotate(-12deg); }
+    .frame-rivet.br { bottom: 10px; right: 10px; transform: rotate(8deg); }
+
+    /* ---- Portrait Display (9:16 Monitor): ARCADE CABINET LAYOUT ---- */
     #arcade-top, #arcade-bottom { display: none; }
     @media (max-aspect-ratio: 10/16) {
       #app-shell {
-        padding: 2.2vh 3vw;
+        padding: 2.2vh 3.4vw 2.4vh;
         flex-direction: column;
         justify-content: space-between;
-        gap: 1.6vh;
-        background:
-          radial-gradient(circle at 50% 0%, rgba(255,255,255,0.7) 0 30%, transparent 60%),
-          linear-gradient(180deg, #FFF1F4, #FDE3EA);
+        gap: 1.5vh;
+        background: transparent;
       }
-      #kiosk-frame {
-        flex: none;
-        width: min(94vw, calc(66vh * var(--stage-ar, 1)));
-        min-width: 0;
-        height: auto;
-        aspect-ratio: var(--stage-ar, 1);
-        border: 0.9vw solid #F29AB2;
-        border-radius: 3.2vw;
-        box-shadow: 0 0 0 0.7vw #FFFFFF, 0 1.4vh 0 0.7vw #E07D99, 0 3vh 6vh rgba(106, 65, 52, 0.25);
-      }
-      #arcade-top, #arcade-bottom {
+
+      /* Compact Top Header (physical laser-cut logo hangs above the monitor!) */
+      #arcade-top {
         display: flex;
         width: 94vw;
         flex-direction: column;
         align-items: center;
         text-align: center;
-        background: #FFFDF9;
-        border: 0.6vw solid #F29AB2;
-        border-radius: 3.2vw;
-        box-shadow: 0 1vh 0 #E07D99;
-        color: var(--charcoal);
+        padding: 0.4vh 2vw 0.2vh;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        position: relative;
       }
-      #arcade-top { padding: 1.4vh 3vw 1.2vh; }
       #arcade-top .marquee {
         line-height: 0;
+        position: relative;
+        z-index: 2;
       }
-      #arcade-top .marquee-logo { width: 52vw; height: auto; overflow: visible; }
-      #arcade-top .tagline { margin-top: 0.8vh; font-size: 2.7vw; font-weight: 600; color: var(--cocoa); }
-      #arcade-bottom { flex: 1; min-height: 0; justify-content: center; gap: 1.6vh; padding: 1.6vh 3vw; }
-      #arcade-bottom .htp { font-size: 2.6vw; font-weight: 700; letter-spacing: 0.4vw; color: #E07D99; }
-      #arcade-bottom .steps { display: flex; gap: 2vw; width: 100%; justify-content: center; }
+      /* Compact logo so camera stage gets maximum space */
+      #arcade-top .marquee-logo {
+        width: 34vw;
+        max-width: 320px;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 4px 0 rgba(74, 35, 58, 0.16));
+      }
+      /* Sculpted Wavy Pastel Ribbon Banner */
+      #arcade-top .tagline {
+        position: relative;
+        margin-top: -0.4vh;
+        padding: 0.7vh 5.4vw;
+        font-size: 2.8vw;
+        font-weight: 700;
+        color: #FFFFFF;
+        letter-spacing: 0.02em;
+        -webkit-text-stroke: 0.9px var(--plum);
+        paint-order: stroke fill;
+        text-shadow: 0 2px 0 var(--plum);
+        background: linear-gradient(90deg, #FF9ECE 0%, #CFAFFF 50%, #8BD2FF 100%);
+        border: 0.55vw solid var(--plum);
+        border-radius: 999px;
+        box-shadow:
+          0 0 0 0.55vw #FFFFFF,
+          0 0.7vh 0 0.55vw rgba(74, 35, 58, 0.22),
+          inset 0 0.4vh 0 rgba(255, 255, 255, 0.65);
+        z-index: 3;
+      }
+      #arcade-top .tagline::before,
+      #arcade-top .tagline::after {
+        content: '✦';
+        display: inline-block;
+        margin: 0 1.4vw;
+        color: #FFFFFF;
+        font-size: 2.2vw;
+        vertical-align: 0.2vw;
+      }
+
+      /* Central Mirror Frame */
+      #kiosk-frame {
+        flex: none;
+        width: min(92vw, calc(68vh * var(--stage-ar, 1)));
+        min-width: 0;
+        height: auto;
+        aspect-ratio: var(--stage-ar, 1);
+        border: 0.8vw solid var(--plum);
+        border-radius: 4.2vw;
+        box-shadow:
+          0 0 0 0.9vw #FFFFFF,
+          0 0 0 2.0vw #FFB6DC,
+          0 0 0 2.7vw var(--plum),
+          0 1.6vh 0 2.7vw rgba(154, 108, 198, 0.45),
+          0 3vh 5vh rgba(74, 35, 58, 0.25);
+      }
+
+      /* Bottom How-To-Play Toy Console Panel */
+      #arcade-bottom {
+        display: flex;
+        width: 93vw;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.2vh;
+        padding: 1.5vh 3vw 1.4vh;
+        text-align: center;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 240, 250, 0.95) 100%);
+        border: 0.7vw solid var(--plum);
+        border-radius: 4vw;
+        box-shadow:
+          0 0 0 0.7vw #FFFFFF,
+          0 1.1vh 0 0.7vw #B997F5,
+          0 2.2vh 3.5vh rgba(74, 35, 58, 0.18),
+          inset 0 0.5vh 0 #FFFFFF;
+      }
+      #arcade-bottom .htp {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.4vw;
+        padding: 0.35vh 3.4vw;
+        font-size: 2.3vw;
+        font-weight: 700;
+        letter-spacing: 0.22vw;
+        color: #FFFFFF;
+        background: linear-gradient(90deg, #FF77BC, #B68CFF);
+        border: 0.45vw solid var(--plum);
+        border-radius: 999px;
+        box-shadow: 0 0.35vh 0 var(--plum);
+      }
+      #arcade-bottom .steps {
+        display: flex;
+        gap: 2vw;
+        width: 100%;
+        justify-content: center;
+      }
       #arcade-bottom .step {
-        flex: 1; max-width: 28vw; padding: 1.4vh 1vw; border-radius: 2vw;
-        background: #FDE9EE; border: 0.4vw solid #F7B5C6;
-        font-size: 2.4vw; font-weight: 600; line-height: 1.25;
+        flex: 1;
+        max-width: 29vw;
+        padding: 1.1vh 1.2vw 1.2vh;
+        border-radius: 2.6vw;
+        border: 0.5vw solid var(--plum);
+        font-size: 2.25vw;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--plum);
+        position: relative;
+        box-shadow:
+          0 0.55vh 0 var(--plum),
+          inset 0 0.45vh 0 rgba(255, 255, 255, 0.8);
       }
-      #arcade-bottom .step b { display: block; font-size: 5vw; font-weight: 700; color: #E8879F; margin-bottom: 0.6vh; }
-      #arcade-bottom .blink { font-size: 3.1vw; font-weight: 700; color: var(--cocoa); animation: arcadeBlink 1.1s steps(2, start) infinite; }
-      @keyframes arcadeBlink { to { visibility: hidden; } }
+      #arcade-bottom .step:nth-child(1) {
+        background: linear-gradient(180deg, #FFE4F2 0%, #FFBDE0 100%);
+      }
+      #arcade-bottom .step:nth-child(2) {
+        background: linear-gradient(180deg, #F0E6FF 0%, #D5BFFF 100%);
+      }
+      #arcade-bottom .step:nth-child(3) {
+        background: linear-gradient(180deg, #E0F5FF 0%, #B4E5FF 100%);
+      }
+      #arcade-bottom .step b {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 5.4vw;
+        height: 5.4vw;
+        margin: 0 auto 0.55vh;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 0.45vw solid var(--plum);
+        font-size: 3.1vw;
+        font-weight: 700;
+        color: var(--pink-hot);
+        box-shadow: 0 0.3vh 0 var(--plum);
+      }
+      #arcade-bottom .step:nth-child(2) b { color: #8D5CEB; }
+      #arcade-bottom .step:nth-child(3) b { color: #3A9CE6; }
+
+      #arcade-bottom .blink {
+        padding: 0.55vh 5vw;
+        font-size: 2.9vw;
+        font-weight: 700;
+        color: var(--plum);
+        background: linear-gradient(90deg, #DCFCF3 0%, #FFFFFF 50%, #FFE5F4 100%);
+        border: 0.5vw solid var(--plum);
+        border-radius: 999px;
+        box-shadow: 0 0.45vh 0 var(--plum);
+        animation: arcadePulse 1.35s ease-in-out infinite;
+      }
+      @keyframes arcadePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.04); box-shadow: 0 0.45vh 0 var(--plum), 0 0 18px rgba(255, 110, 180, 0.45); }
+      }
     }
+
+    /* UX v2: the bottom panel shows where you are (only the current step stays bright) */
+    #arcade-bottom .step { transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease; }
+    #arcade-bottom[data-stage="1"] .step:not(:nth-child(1)),
+    #arcade-bottom[data-stage="2"] .step:not(:nth-child(2)),
+    #arcade-bottom[data-stage="3"] .step:not(:nth-child(3)) { opacity: 0.35; filter: saturate(0.4); }
+    #arcade-bottom[data-stage="1"] .step:nth-child(1),
+    #arcade-bottom[data-stage="2"] .step:nth-child(2),
+    #arcade-bottom[data-stage="3"] .step:nth-child(3) { transform: scale(1.07); }
+    /* puffed enough and resting: Ppomo is about to move on to the FOMO pick */
+    #puff-meter.ending { animation: meterEnding 0.6s ease-in-out infinite; }
+    @keyframes meterEnding { 50% { opacity: 0.4; } }
+    /* card: while it is locked the line counts down instead of pulsing */
+    .card-again.wait { animation: none; }
+    .card-again.nudge { animation: cardNudge 0.4s ease; }
+    @keyframes cardNudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
     @media (min-aspect-ratio: 4/3) {
       #kiosk-frame {
-        width: min(92vw, calc((100vh - 36px) * 1.18));
+        width: min(92vw, calc((100vh - 44px) * 1.15));
       }
     }
 
@@ -156,28 +393,29 @@
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
-      background: linear-gradient(180deg, #FFF5E8 0%, #FCE3EA 100%);
       z-index: 1;
+      background: linear-gradient(180deg, #E2F4FF 0%, #FFEBF6 100%);
     }
 
-    /* Soft pastel vignette over webcam */
+    /* Dreamy cool-pastel arcade vignette over webcam */
     #cam-vignette {
       position: absolute;
       inset: 0;
-      pointer-events: none;
       z-index: 2;
+      pointer-events: none;
       background:
-        radial-gradient(circle at 50% 45%, rgba(255, 248, 238, 0) 54%, rgba(255, 240, 234, 0.42) 100%);
+        radial-gradient(circle at 50% 42%, transparent 56%, rgba(255, 198, 232, 0.32) 100%),
+        linear-gradient(to bottom, rgba(226, 244, 255, 0.28) 0%, transparent 18%, transparent 78%, rgba(235, 220, 255, 0.4) 100%);
     }
 
-    /* 2D FX Canvas (sparkles, air bubbles, hearts, stars) */
+    /* 2D FX Canvas */
     #fx-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
       z-index: 4;
+      pointer-events: none;
     }
 
     /* 3D Transparent Three.js Overlay */
@@ -186,11 +424,11 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
       z-index: 5;
+      pointer-events: none;
     }
 
-    /* Idle Showcase Dome */
+    /* Idle Pastel Cloud Showcase Dome */
     #idle-dome {
       position: absolute;
       left: 50%;
@@ -198,10 +436,14 @@
       transform: translate(-50%, -50%);
       width: min(74%, 340px);
       aspect-ratio: 1 / 1.05;
-      border-radius: 50% 50% 44% 44%;
-      background: radial-gradient(circle at 50% 35%, rgba(255, 253, 249, 0.86) 0%, rgba(253, 233, 238, 0.68) 72%, rgba(247, 181, 198, 0.35) 100%);
-      border: 3px dashed rgba(242, 154, 178, 0.72);
-      box-shadow: 0 18px 45px rgba(242, 154, 178, 0.22), inset 0 6px 24px rgba(255, 255, 255, 0.9);
+      border-radius: 50% 50% 46% 46%;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 224, 242, 0.65) 55%, rgba(196, 232, 255, 0.45) 100%);
+      border: 4px dashed rgba(255, 130, 194, 0.85);
+      box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.55),
+        0 18px 42px rgba(142, 92, 255, 0.22),
+        inset 0 8px 24px rgba(255, 255, 255, 0.95);
       z-index: 3;
       pointer-events: none;
       transition: opacity 0.45s ease, transform 0.45s ease;
@@ -236,25 +478,25 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 253, 249, 0.88);
-      border: 2px solid var(--pink);
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid var(--plum);
       border-radius: 999px;
-      padding: 6px 14px;
-      box-shadow: 0 6px 18px rgba(106, 65, 52, 0.08);
+      padding: 5px 14px;
+      box-shadow: 0 3px 0 var(--plum), 0 0 0 3px rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(8px);
     }
     .brand-dot {
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: var(--pink-deep);
-      box-shadow: 0 0 0 3px var(--pink-pale);
+      background: linear-gradient(135deg, #FF77BC, #9BEEDB);
+      border: 2px solid var(--plum);
     }
     .brand-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--charcoal);
-      letter-spacing: 0.01em;
+      color: var(--plum);
+      letter-spacing: 0.02em;
     }
     .brand-tag {
       font-size: 11px;
@@ -262,7 +504,7 @@
       color: var(--muted);
     }
 
-    /* Operator Corner Buttons (hide cleanly when connected) */
+    /* Operator Corner Buttons */
     #operator-corner {
       pointer-events: auto;
       display: flex;
@@ -270,48 +512,46 @@
       gap: 6px;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    #operator-corner.connected-hide .conn-only {
-      display: none;
-    }
+    #operator-corner.connected-hide .conn-only { display: none; }
 
     .op-btn {
       font-family: inherit;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--charcoal);
-      background: rgba(255, 253, 249, 0.9);
-      border: 2px solid #F3C4D0;
+      font-weight: 700;
+      color: var(--plum);
+      background: rgba(255, 255, 255, 0.94);
+      border: 2.5px solid var(--plum);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 4px 12px rgba(60, 58, 70, 0.07);
+      box-shadow: 0 3px 0 var(--plum);
       transition: transform 0.12s ease, background 0.15s ease;
     }
     .op-btn:hover { background: var(--pink-pale); }
-    .op-btn:active { transform: scale(0.94); }
-    .op-btn.active {
-      background: var(--pink);
-      border-color: var(--pink-deep);
-      color: var(--charcoal);
-    }
+    .op-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--plum); }
+    .op-btn.active { background: var(--mint); color: var(--plum); }
 
-    /* Dynamic Speech Bubble */
+    /* Dynamic Purikura Sticker Speech Bubble */
     #speech-bubble {
       position: absolute;
       left: 50%;
-      top: 14%;
-      transform: translate(-50%, 0);
-      background: var(--cream-soft);
-      border: 3px solid var(--pink-deep);
-      border-radius: 26px;
-      padding: 10px 22px;
-      font-size: clamp(16px, 2.5vmin, 22px);
+      top: 13%;
+      transform: translate(-50%, 0) rotate(-2deg);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFEAF5 100%);
+      border: 3.5px solid var(--plum);
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: clamp(18px, 2.8vmin, 26px);
       font-weight: 700;
-      color: var(--charcoal);
-      box-shadow: 0 10px 26px rgba(242, 154, 178, 0.25);
+      color: var(--plum);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 6px 0 3px var(--plum),
+        0 14px 24px rgba(74, 35, 58, 0.22),
+        inset 0 4px 0 rgba(255, 255, 255, 0.95);
       text-align: center;
       max-width: 84%;
       pointer-events: none;
@@ -322,55 +562,68 @@
       content: '';
       position: absolute;
       left: 50%;
-      bottom: -11px;
+      bottom: -12px;
       transform: translateX(-50%) rotate(45deg);
-      width: 16px;
-      height: 16px;
-      background: var(--cream-soft);
-      border-right: 3px solid var(--pink-deep);
-      border-bottom: 3px solid var(--pink-deep);
+      width: 17px;
+      height: 17px;
+      background: #FFEAF5;
+      border-right: 3.5px solid var(--plum);
+      border-bottom: 3.5px solid var(--plum);
     }
     #speech-bubble.below::after {
-      top: -11px;
+      top: -12px;
       bottom: auto;
+      background: #FFFFFF;
       transform: translateX(-50%) rotate(225deg);
     }
     #speech-bubble.pop {
-      transform: translate(-50%, -6px) scale(1.08);
+      transform: translate(-50%, -8px) scale(1.1) rotate(2deg);
     }
 
-    /* Celebration Banner */
+    /* Celebration Starburst Sticker Banner */
     #celebrate-banner {
       position: absolute;
       left: 50%;
-      bottom: 118px;           /* low, above the buttons: Ppomo sits up top on the head */
-      transform: translate(-50%, -10px) scale(0.85);
+      bottom: 106px;
+      transform: translate(-50%, -10px) scale(0.84) rotate(-1.5deg);
       opacity: 0;
       pointer-events: none;
       z-index: 14;
-      background: linear-gradient(135deg, #FFFDF9 0%, #FFE6EE 100%);
-      border: 3.5px solid var(--pink-deep);
-      border-radius: 30px;
-      padding: 14px 28px;
+      background: linear-gradient(95deg, #FF9ECE 0%, #CFAFFF 50%, #98F0D8 100%);
+      border: 4px solid var(--plum);
+      border-radius: 32px;
+      padding: 14px 30px;
       text-align: center;
-      box-shadow: 0 14px 36px rgba(242, 154, 178, 0.38);
+      box-shadow:
+        0 0 0 5px #FFFFFF,
+        0 8px 0 4px var(--plum),
+        0 16px 32px rgba(74, 35, 58, 0.28),
+        inset 0 5px 0 rgba(255, 255, 255, 0.72);
       transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     #celebrate-banner.show {
       opacity: 1;
-      transform: translate(-50%, 0) scale(1);
+      transform: translate(-50%, 0) scale(1) rotate(-1.5deg);
     }
     #celebrate-banner .big-title {
-      font-size: clamp(22px, 3.6vmin, 32px);
+      font-size: clamp(26px, 4.2vmin, 38px);
       font-weight: 700;
-      color: var(--charcoal);
-      line-height: 1.1;
+      color: #FFFFFF;
+      -webkit-text-stroke: 2px var(--plum);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 var(--plum);
+      line-height: 1.08;
     }
     #celebrate-banner .sub-title {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--plum);
       font-size: 13px;
-      font-weight: 600;
-      color: var(--cocoa);
-      margin-top: 4px;
+      font-weight: 700;
+      color: var(--plum);
     }
 
     /* Bottom Dock */
@@ -387,14 +640,17 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 253, 249, 0.92);
-      border: 2px solid var(--pink);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFEAF6 100%);
+      border: 3px solid var(--plum);
       border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--charcoal);
-      box-shadow: 0 8px 22px rgba(106, 65, 52, 0.09);
+      padding: 9px 20px;
+      font-size: clamp(13.5px, 2vmin, 16px);
+      font-weight: 700;
+      color: var(--plum);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 5px 0 3px var(--plum),
+        0 12px 22px rgba(74, 35, 58, 0.2);
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
     #idle-prompt.hidden {
@@ -404,25 +660,37 @@
     }
     .hand-icon {
       display: inline-block;
-      font-size: 20px;
+      font-size: 22px;
       animation: handSqueeze 1.4s ease-in-out infinite;
     }
     @keyframes handSqueeze {
       0%, 100% { transform: scale(1) rotate(0deg); }
       45% { transform: scale(0.82) rotate(-10deg); }
-      65% { transform: scale(1.06) rotate(4deg); }
+      65% { transform: scale(1.08) rotate(5deg); }
     }
 
-    /* 12-Dot Puff Meter */
+    /* Chunky 12-Segment Candy Arcade Power Gauge (inspired by reference 96e291a9) */
     #puff-meter {
       display: flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(255, 253, 249, 0.9);
-      border: 2px solid var(--pink);
-      border-radius: 999px;
-      padding: 8px 14px;
-      box-shadow: 0 8px 20px rgba(106, 65, 52, 0.08);
+      justify-content: center;
+      gap: 4px;
+      width: min(92%, 440px);
+      padding: 9px 11px;
+      border-radius: 22px;
+      /* Candy stripe glossy housing */
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #FFD0E8 0 10px,
+          #FFEBF5 10px 20px
+        );
+      border: 3.5px solid var(--plum);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 6px 0 3px var(--plum),
+        0 12px 24px rgba(74, 35, 58, 0.24),
+        inset 0 4px 0 rgba(255, 255, 255, 0.85);
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.3s ease, transform 0.3s ease;
@@ -432,20 +700,38 @@
       transform: translateY(0);
     }
     .puff-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #F4DCE3;
-      border: 1.5px solid #EAB5C4;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+      flex: 1;
+      height: clamp(22px, 3.4vmin, 30px);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #F3E9F5 0%, #DFD5E6 100%);
+      border: 2px solid rgba(74, 35, 58, 0.35);
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.7);
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
     }
     .puff-dot.filled {
-      background: var(--pink-deep);
-      border-color: var(--charcoal);
-      transform: scale(1.22);
+      border-color: var(--plum);
+      transform: scaleY(1.1);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -3px 0 rgba(74, 35, 58, 0.16),
+        0 0 10px rgba(255, 130, 200, 0.55);
     }
+    /* Smooth cool-pastel candy rainbow across the 12 segments */
+    .puff-dot.filled:nth-child(1)  { background: linear-gradient(180deg, #FFB5DA, #FF7BBE); }
+    .puff-dot.filled:nth-child(2)  { background: linear-gradient(180deg, #FFAAD8, #FF70B9); }
+    .puff-dot.filled:nth-child(3)  { background: linear-gradient(180deg, #F5A8E8, #EB73D9); }
+    .puff-dot.filled:nth-child(4)  { background: linear-gradient(180deg, #E2B0FF, #C784FA); }
+    .puff-dot.filled:nth-child(5)  { background: linear-gradient(180deg, #D3B4FF, #B286FA); }
+    .puff-dot.filled:nth-child(6)  { background: linear-gradient(180deg, #C2C0FF, #9A98FF); }
+    .puff-dot.filled:nth-child(7)  { background: linear-gradient(180deg, #AAD4FF, #79B8FF); }
+    .puff-dot.filled:nth-child(8)  { background: linear-gradient(180deg, #9CE2FF, #67CAFF); }
+    .puff-dot.filled:nth-child(9)  { background: linear-gradient(180deg, #98EEFF, #62DAF5); }
+    .puff-dot.filled:nth-child(10) { background: linear-gradient(180deg, #9CF5EA, #65E2D4); }
+    .puff-dot.filled:nth-child(11) { background: linear-gradient(180deg, #A4F7DF, #6CE6C5); }
+    .puff-dot.filled:nth-child(12) { background: linear-gradient(180deg, #B5FAE6, #74ECCB); }
 
-    /* Bottom Action Buttons */
+    /* Bottom Action Buttons (kept for non-kiosk/debug) */
     .action-row {
       pointer-events: auto;
       display: flex;
@@ -454,45 +740,32 @@
       gap: 10px;
       width: 100%;
     }
-
     .btn-squeeze {
       font-family: inherit;
       font-size: 15px;
       font-weight: 700;
-      color: var(--charcoal);
-      background: linear-gradient(180deg, #FFD6E0 0%, var(--pink) 100%);
-      border: 2.5px solid var(--charcoal);
+      color: var(--plum);
+      background: linear-gradient(180deg, #FFD6EA 0%, var(--pink) 100%);
+      border: 2.5px solid var(--plum);
       border-radius: 999px;
       padding: 11px 22px;
       cursor: pointer;
-      box-shadow: 0 4px 0 var(--charcoal);
+      box-shadow: 0 4px 0 var(--plum);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .btn-squeeze:active, .btn-squeeze.pressed {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--charcoal);
-    }
-
+    .btn-squeeze:active, .btn-squeeze.pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--plum); }
     .btn-keep {
       font-family: inherit;
       font-size: 14px;
       font-weight: 700;
-      color: #FFFDF9;
-      background: var(--charcoal);
-      border: 2.5px solid var(--charcoal);
+      color: #FFFFFF;
+      background: var(--plum);
+      border: 2.5px solid var(--plum);
       border-radius: 999px;
       padding: 11px 20px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(60, 58, 70, 0.22);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 4px 14px rgba(74, 35, 58, 0.22);
     }
-    .btn-keep:hover { background: #504D5E; }
-    .btn-keep.nudge { animation: keep-nudge 1.1s ease-in-out infinite; }
-    @keyframes keep-nudge {
-      0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(60, 58, 70, 0.22); }
-      50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(247, 181, 198, 0.75); }
-    }
-    .btn-keep:active { transform: scale(0.96); }
 
     /* Debug Overlay (Key: D) */
     #debug-panel {
@@ -501,8 +774,9 @@
       left: 14px;
       z-index: 25;
       width: 265px;
-      background: rgba(60, 58, 70, 0.90);
-      color: #FFF8EE;
+      background: rgba(45, 22, 38, 0.92);
+      color: #FFF9FC;
+      border: 2px solid #FF9ECE;
       border-radius: 16px;
       padding: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -510,7 +784,7 @@
       line-height: 1.45;
       display: none;
       pointer-events: auto;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
     }
     #debug-panel.open { display: block; }
     #debug-timeline {
@@ -522,120 +796,6 @@
       display: block;
     }
 
-    /* FOMO Check-In & Photo Card Modal */
-    #fomo-modal {
-      position: absolute;
-      inset: 0;
-      z-index: 30;
-      background: rgba(60, 58, 70, 0.42);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #fomo-modal.open { display: flex; }
-
-    .modal-card {
-      width: min(100%, 410px);
-      max-height: 97%;
-      overflow-y: auto;
-      background: var(--cream);
-      border: 3px solid var(--pink);
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(60, 58, 70, 0.22);
-      text-align: center;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .modal-title {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--charcoal);
-    }
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 2px solid var(--pink);
-      background: var(--cream-soft);
-      color: var(--charcoal);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .fomo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .fomo-chip {
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--charcoal);
-      background: var(--cream-soft);
-      border: 2px solid #F3C4D0;
-      border-radius: 16px;
-      padding: 10px 8px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .fomo-chip:hover {
-      background: var(--pink-pale);
-      border-color: var(--pink-deep);
-      transform: translateY(-1px);
-    }
-
-    .companion-box {
-      background: var(--cream-soft);
-      border: 2px solid var(--pink);
-      border-radius: 20px;
-      padding: 14px;
-      margin: 8px 0;
-    }
-    .companion-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      color: var(--charcoal);
-    }
-    .companion-msg {
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--charcoal);
-      margin: 0;
-    }
-
-    /* step 2: the card on the left, the QR codes on the right */
-    .modal-card.wide { width: min(100%, 560px); }
-    .card-row { display: flex; gap: 14px; align-items: center; justify-content: center; }
-    .card-row #photocard-preview { flex: 1 1 0; min-width: 0; max-width: 150px; margin: 4px 0; }
-    .qr-col { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    .qr-box { display: none; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--cocoa); }
-    .qr-box.show { display: flex; }
-    .qr-box img { width: 118px; height: 118px; image-rendering: pixelated; background: #fff; border: 3px solid #F6CBD6; border-radius: 12px; padding: 4px; }
-    #btn-photo-qr { font-size: 13px; padding: 10px 14px; }
-    #photocard-preview {
-      width: 100%;
-      max-width: 118px;
-      border-radius: 14px;
-      border: 3px solid #F6CBD6;
-      box-shadow: 0 10px 24px rgba(106, 65, 52, 0.14);
-      margin: 10px auto;
-      display: block;
-    }
-
     /* Toast */
     #toast {
       position: absolute;
@@ -643,23 +803,25 @@
       left: 50%;
       transform: translateX(-50%) translateY(-8px);
       z-index: 40;
-      background: var(--charcoal);
-      color: #FFFDF9;
+      background: var(--plum);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
       font-size: 12.5px;
-      font-weight: 600;
-      padding: 8px 16px;
+      font-weight: 700;
+      padding: 8px 18px;
       border-radius: 999px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
       white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(74, 35, 58, 0.28);
     }
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ---- WIREFRAME MODE (?wire=1 or W key): grey boxes + labels saying which design asset goes where ---- */
+    /* ---- WIREFRAME MODE (?wire=1 or W key) ---- */
     .wf-tag { display: none; }
     body.wire .wf-tag {
       display: block; position: absolute; top: 3px; left: 3px; z-index: 60; pointer-events: none;
@@ -670,113 +832,421 @@
     body.wire .wf-rel { position: relative; }
     body.wire [data-wf] { outline: 2px dashed rgba(0, 0, 0, 0.45); outline-offset: -2px; }
     body.wire #app-shell { background: #DADADA !important; }
-    body.wire .bg-blob { display: none; }
+    body.wire .bg-blob, body.wire .deco-layer { display: none; }
     body.wire #arcade-top, body.wire #arcade-bottom, body.wire #ui-layer, body.wire #fomo-pick, body.wire #card-screen,
     body.wire #countdown, body.wire #celebrate-banner, body.wire #speech-bubble, body.wire #idle-dome,
     body.wire #webcam, body.wire #cam-rot, body.wire #kiosk-frame { filter: grayscale(1); }
     body.wire .marquee-logo { visibility: hidden; }
-    body.wire #arcade-top .marquee { min-width: 52vw; min-height: 9vh; background: #C8C8C8; border-radius: 1vw; }
+    body.wire #arcade-top .marquee { min-width: 34vw; min-height: 7vh; background: #C8C8C8; border-radius: 1vw; }
 
-    /* ---- squeeze-only flow (no mouse): FOMO picker, 3-2-1 countdown, flash, card + QR ---- */
-    #btn-squeeze, #btn-keep { display: none !important; }       /* visitors only squeeze Ppomo */
-    #operator-corner { visibility: hidden; }                     /* operator: D key shows it */
+    /* ---- Squeeze-Only Flow ---- */
+    #btn-squeeze, #btn-keep { display: none !important; }
+    #operator-corner { visibility: hidden; }
     body.operator #operator-corner { visibility: visible; }
 
+    /* FOMO Picker: Glossy 3D Acrylic Toy Button Grid (inspired by reference e3f81653) */
     #fomo-pick {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 28;
-      display: none; flex-direction: column; align-items: center; gap: 7px;
-      padding: 40px 14px 16px;
-      background: linear-gradient(to top, rgba(255, 248, 238, 0.97) 72%, rgba(255, 248, 238, 0));
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 28;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 24px 14px 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 240, 250, 0) 0%, rgba(255, 240, 250, 0.94) 18%, rgba(235, 246, 255, 0.97) 100%);
+      backdrop-filter: blur(5px);
     }
-    #fomo-pick.open { display: flex; animation: pickIn 0.35s ease-out; }
-    @keyframes pickIn { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
-    #fomo-pick .pick-title { font-size: 21px; font-weight: 700; color: var(--charcoal); }
-    #fomo-pick .pick-sub { font-size: 13.5px; font-weight: 600; color: var(--cocoa); }
-    #pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%; max-width: 470px; margin-top: 4px; }
-    .pick-chip {
-      position: relative; overflow: hidden;
-      font-size: 13.5px; font-weight: 700; color: var(--charcoal);
-      background: var(--cream-soft); border: 2.5px solid #EED7DE; border-radius: 16px;
-      padding: 9px 8px 9px 32px; text-align: left;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-    .pick-chip .sw {
-      position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
-      border-radius: 50%; border: 2px solid var(--charcoal); background: var(--c);
-    }
-    .pick-chip .bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--charcoal); opacity: 0.45; }
-    .pick-chip.lit { border-color: var(--charcoal); background: var(--c); transform: scale(1.06); box-shadow: 0 4px 0 var(--charcoal); z-index: 1; }
-    .pick-chip.lit .bar { animation: pickBar var(--step, 1.5s) linear forwards; }
-    @keyframes pickBar { from { width: 0; } to { width: 100%; } }
-    .pick-chip.chosen { animation: chosenPop 0.7s ease forwards; }
-    .pick-chip.chosen .bar { animation: none; width: 100%; opacity: 0.8; }
-    @keyframes chosenPop { 0% { transform: scale(1.06); } 40% { transform: scale(1.2); } 100% { transform: scale(1.1); } }
+    #fomo-pick.open { display: flex; animation: pickIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes pickIn { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+    #fomo-pick .pick-title {
+      font-size: clamp(21px, 3.2vmin, 28px);
+      font-weight: 700;
+      color: #FFFFFF;
+      -webkit-text-stroke: 2px var(--plum);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 var(--plum);
+      line-height: 1.1;
+    }
+    #fomo-pick .pick-sub {
+      font-size: clamp(12.5px, 1.8vmin, 15px);
+      font-weight: 700;
+      color: var(--plum);
+      background: linear-gradient(90deg, #FFE4F3, #FFFFFF, #DFF4FF);
+      border: 2.5px solid var(--plum);
+      border-radius: 999px;
+      padding: 4px 16px;
+      box-shadow: 0 3px 0 var(--plum);
+    }
+
+    #pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 490px;
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid var(--plum);
+      box-shadow: 0 6px 0 rgba(74, 35, 58, 0.16), inset 0 4px 0 #FFFFFF;
+    }
+
+    .pick-chip {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 58px;
+      padding: 10px 12px 13px 10px;
+      border-radius: 18px;
+      border: 3px solid var(--plum);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #FFFFFF) 0%, var(--c) 100%);
+      color: var(--tc, var(--plum));
+      font-size: clamp(13px, 1.85vmin, 15.5px);
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.15;
+      box-shadow:
+        0 4px 0 var(--plum),
+        inset 0 5px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -4px 0 rgba(74, 35, 58, 0.14);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      filter: saturate(0.75) brightness(0.97);
+    }
+    /* Glossy jelly dome shine on each tile */
+    .pick-chip::before {
+      content: '';
+      position: absolute;
+      top: 4px; left: 10px; right: 10px;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+    .pick-chip .pick-num {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--plum);
+      color: var(--plum);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 rgba(74, 35, 58, 0.25);
+      position: relative;
+      z-index: 1;
+    }
+    .pick-chip .pick-ico {
+      flex: 0 0 auto;
+      font-size: 20px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 0 rgba(74, 35, 58, 0.2));
+      position: relative;
+      z-index: 1;
+    }
+    .pick-chip .pick-lbl {
+      flex: 1 1 auto;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+      text-shadow: var(--tshadow, none);
+    }
+    .pick-chip .bar {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 5px;
+      height: 6px;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFFFFF, #9CF5EA, #FF9ECE);
+      border: 1.5px solid var(--plum);
+      opacity: 0;
+      z-index: 2;
+    }
+
+    /* Active Lit-up Sparkling State */
+    .pick-chip.lit {
+      filter: saturate(1.18) brightness(1.06);
+      transform: scale(1.06) translateY(-2px);
+      border-color: #FFFFFF;
+      box-shadow:
+        0 0 0 3px var(--plum),
+        0 0 0 6px #FFFFFF,
+        0 0 22px 4px rgba(124, 203, 255, 0.85),
+        0 6px 0 3px var(--plum),
+        inset 0 6px 0 rgba(255, 255, 255, 0.78);
+      z-index: 3;
+    }
+    .pick-chip.lit .bar {
+      opacity: 1;
+      animation: pickBar var(--step, 1.5s) linear forwards;
+    }
+    @keyframes pickBar { from { width: 0; } to { width: calc(100% - 16px); } }
+
+    .pick-chip.chosen {
+      filter: saturate(1.25) brightness(1.08);
+      animation: chosenPop 0.65s ease forwards;
+      z-index: 4;
+    }
+    .pick-chip.chosen .bar {
+      animation: none;
+      opacity: 1;
+      width: calc(100% - 16px);
+    }
+    @keyframes chosenPop {
+      0% { transform: scale(1.06); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* 3-2-1 Countdown */
     #countdown {
-      position: absolute; inset: 0; z-index: 29; pointer-events: none;
-      display: none; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 9%;
+      position: absolute;
+      inset: 0;
+      z-index: 29;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8%;
     }
     #countdown.open { display: flex; }
     #countdown .num {
-      font-size: 150px; line-height: 1; font-weight: 700; color: #FFFDF9; min-height: 150px;
-      -webkit-text-stroke: 5px var(--charcoal); text-shadow: 0 8px 0 var(--charcoal);
+      font-size: clamp(120px, 20vmin, 168px);
+      line-height: 1;
+      font-weight: 700;
+      min-height: 140px;
+      background: linear-gradient(180deg, #FF9ECE 0%, #CFAFFF 52%, #7CCBFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 6px var(--plum);
+      filter: drop-shadow(0 0 0 #FFFFFF) drop-shadow(0 8px 0 var(--plum)) drop-shadow(0 14px 24px rgba(74, 35, 58, 0.25));
     }
     #countdown .num.pop { animation: cdPop 0.9s ease-out; }
-    @keyframes cdPop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 60% { transform: scale(1); } 100% { transform: scale(0.92); opacity: 0.85; } }
-    #countdown .cap {
-      font-size: 22px; font-weight: 700; color: var(--charcoal); margin-top: 10px;
-      background: rgba(255, 253, 249, 0.94); border: 2.5px solid var(--charcoal); border-radius: 999px; padding: 6px 18px;
+    @keyframes cdPop {
+      0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+      28% { transform: scale(1.18) rotate(3deg); opacity: 1; }
+      60% { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(0.94); opacity: 0.9; }
     }
+    #countdown .cap {
+      font-size: clamp(18px, 2.8vmin, 24px);
+      font-weight: 700;
+      color: var(--plum);
+      margin-top: 8px;
+      background: linear-gradient(90deg, #FFE4F3, #FFFFFF, #DFF4FF);
+      border: 3.5px solid var(--plum);
+      border-radius: 999px;
+      padding: 7px 22px;
+      box-shadow: 0 0 0 4px #FFFFFF, 0 5px 0 3px var(--plum);
+    }
+
     #flash { position: absolute; inset: 0; z-index: 31; background: #FFFFFF; opacity: 0; pointer-events: none; }
     #flash.go { animation: flashGo 0.7s ease-out; }
     @keyframes flashGo { 0% { opacity: 1; } 100% { opacity: 0; } }
 
+    /* Card Screen + Toy Handheld QR Console (inspired by reference f9142cdd) */
     #card-screen {
-      position: absolute; inset: 0; z-index: 30;
-      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      padding: 16px; background: rgba(255, 248, 238, 0.9); backdrop-filter: blur(6px);
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;   /* never push the card above the frame */
+      gap: 12px;
+      padding: 16px;
+      background-color: rgba(255, 241, 250, 0.94);
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255, 175, 217, 0.16) 0 22px, transparent 22px 44px),
+        repeating-linear-gradient(0deg, rgba(164, 216, 255, 0.16) 0 22px, transparent 22px 44px);
+      backdrop-filter: blur(8px);
     }
     #card-screen.open { display: flex; }
+
     #card-img {
-      max-height: 58%; max-width: 78%; border-radius: 16px;
-      border: 3px solid var(--charcoal); box-shadow: 0 8px 0 var(--charcoal);
-      transform: rotate(-2deg); animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 38%;   /* card + text + QR + "play again" line all fit inside the frame */
+      max-width: 74%;
+      border-radius: 20px;
+      border: 4px solid var(--plum);
+      box-shadow:
+        0 0 0 5px #FFFFFF,
+        0 8px 0 4px var(--plum),
+        0 18px 32px rgba(74, 35, 58, 0.25);
+      transform: rotate(-1.6deg);
+      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    @keyframes cardIn { from { transform: translateY(60px) rotate(-8deg) scale(0.7); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
-    .card-bottom { display: flex; gap: 14px; align-items: center; width: 100%; max-width: 470px; }
-    .card-text { flex: 1 1 0; min-width: 0; text-align: left; }
+    @keyframes cardIn {
+      from { transform: translateY(50px) rotate(-8deg) scale(0.72); opacity: 0; }
+      to { transform: rotate(-1.6deg); opacity: 1; }
+    }
+
+    .card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Comfort Quote Sticker Banner */
+    .card-text {
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4EBFF 100%);
+      border: 3px solid var(--plum);
+      border-radius: 20px;
+      padding: 9px 14px;
+      box-shadow: 0 0 0 3px #FFFFFF, 0 4px 0 2px var(--plum);
+    }
     .card-badge {
-      display: inline-block; font-size: 13px; font-weight: 700; color: var(--charcoal);
-      padding: 4px 12px; border-radius: 999px; border: 2px solid var(--charcoal); margin-bottom: 6px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--plum);
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--plum);
+      margin-bottom: 5px;
+      box-shadow: 0 2px 0 rgba(74, 35, 58, 0.2);
     }
-    .card-msg { font-size: 15px; line-height: 1.4; margin: 0; color: var(--charcoal); }
-    .qr-wait { font-size: 13px; font-weight: 700; color: var(--cocoa); max-width: 130px; text-align: center; }
-    .card-again { font-size: 15px; font-weight: 700; color: var(--cocoa); opacity: 0; transition: opacity 0.4s ease; }
-    .card-again.show { opacity: 1; animation: arcadeBlink 1.1s steps(2, start) infinite; }
+    .card-msg {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--plum);
+    }
+
+    /* Handheld Toy Console QR Box (Mint + Pink Frame with 3 Glossy Side Dots) */
+    .qr-col {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px 12px 34px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #B9F6E8 0%, #FFE2F3 55%, #D9F1FF 100%);
+      border: 3.5px solid var(--plum);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 6px 0 3px var(--plum),
+        inset 0 5px 0 rgba(255, 255, 255, 0.8);
+    }
+    /* 3 cute glossy candy console buttons on the left edge */
+    .qr-col::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 54px;
+      background:
+        radial-gradient(circle at 6px 8px, #FF77BC 4.5px, #4A233A 5px, transparent 6px),
+        radial-gradient(circle at 6px 27px, #C7A6FF 4.5px, #4A233A 5px, transparent 6px),
+        radial-gradient(circle at 6px 46px, #7CCBFF 4.5px, #4A233A 5px, transparent 6px);
+      pointer-events: none;
+    }
+
+    .qr-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--plum);
+    }
+    .qr-box.show { display: flex; }
+    .qr-box img {
+      width: 108px;
+      height: 108px;
+      image-rendering: pixelated;
+      background: #FFFFFF;
+      border: 3px solid var(--plum);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: 0 3px 0 rgba(74, 35, 58, 0.25);
+    }
+    .qr-wait {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--plum);
+      text-align: center;
+      padding: 12px 8px;
+    }
+
+    .card-again {
+      padding: 7px 20px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #DCFCF3, #FFFFFF, #FFE4F3);
+      border: 3px solid var(--plum);
+      box-shadow: 0 4px 0 var(--plum);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--plum);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .card-again.show { opacity: 1; animation: arcadePulse 1.35s ease-in-out infinite; }
   </style>
 </head>
 <body>
   <div class="bg-blob b1"></div>
   <div class="bg-blob b2"></div>
 
+  <!-- Maximalist Arcade Lace & Floating Sticker Layer -->
+  <div class="deco-layer" aria-hidden="true">
+    <div class="deco-lace-top"></div>
+    <div class="deco-lace-bottom"></div>
+    <!-- Floating pastel clouds, sparkles & hearts -->
+    <svg class="deco-item d1" style="top:4%; left:2.5%; width:54px;" viewBox="0 0 64 44">
+      <path d="M16 36h34a11 11 0 0 0 2-21.8A15 15 0 0 0 23 11a12 12 0 0 0-7 25Z" fill="#FFFFFF" stroke="#4A233A" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+    <svg class="deco-item d2" style="top:6%; right:3%; width:42px;" viewBox="0 0 48 48">
+      <path d="M24 3l5.5 14.5L44 24l-14.5 6.5L24 45l-5.5-14.5L4 24l14.5-6.5Z" fill="#98F0D8" stroke="#4A233A" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <svg class="deco-item d3" style="bottom:8%; left:2%; width:38px;" viewBox="0 0 48 48">
+      <path d="M24 42S6 30.5 6 17.5A10 10 0 0 1 24 11.5 10 10 0 0 1 42 17.5C42 30.5 24 42 24 42Z" fill="#FF9ECE" stroke="#4A233A" stroke-width="3.2" stroke-linejoin="round"/>
+    </svg>
+    <svg class="deco-item d4" style="bottom:10%; right:2.5%; width:46px;" viewBox="0 0 48 48">
+      <path d="M24 4l5.8 12.2 13.4 1.8-9.8 9.4 2.4 13.4L24 34.4 12.2 40.8l2.4-13.4-9.8-9.4 13.4-1.8Z" fill="#C7A6FF" stroke="#4A233A" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
   <div id="app-shell">
     <div id="arcade-top" class="wf-rel" data-wf="A. 상단: 로고 + 슬로건 (배경·테두리 디자인)">
-      <div class="marquee wf-rel" data-wf="로고 (SVG 추천)"><svg class="marquee-logo" viewBox="33 374 957 317" role="img" aria-label="PPOMO">
-        <defs>
-          <linearGradient id="logo-fill" gradientUnits="userSpaceOnUse" x1="0" y1="424" x2="0" y2="641">
-            <stop offset="0" stop-color="#FAD2DA"/><stop offset="0.5" stop-color="#FCDDE0"/><stop offset="1" stop-color="#FFF6DE"/>
-          </linearGradient>
-          <filter id="logo-glow" x="-15%" y="-60%" width="130%" height="220%"><feGaussianBlur stdDeviation="22"/></filter>
-        </defs>
-        <path d="M858.0 651.2 L842.0 651.5 L834.0 650.5 L828.0 649.2 L812.0 643.2 L800.0 635.5 L779.0 615.5 L771.5 626.0 L754.0 642.2 L742.0 647.5 L729.0 647.5 L724.0 646.2 L714.0 640.5 L698.5 625.0 L688.0 607.2 L678.0 615.2 L667.0 619.5 L659.0 619.5 L655.0 618.2 L650.7 616.0 L640.0 607.5 L636.2 616.0 L632.0 622.3 L613.5 641.0 L604.0 646.2 L599.0 647.5 L587.0 647.5 L574.0 642.2 L554.5 623.0 L550.0 616.5 L535.0 630.5 L526.3 637.0 L511.0 645.2 L494.0 650.2 L486.0 651.5 L466.0 651.5 L458.0 650.5 L437.0 644.2 L427.0 639.2 L416.0 631.5 L391.0 605.3 L380.8 587.0 L377.2 575.0 L375.0 573.9 L362.0 581.2 L345.0 586.1 L344.5 599.0 L339.3 615.0 L333.5 624.0 L318.0 639.5 L311.0 644.3 L301.0 648.2 L295.0 649.5 L283.0 649.5 L277.0 648.2 L267.0 644.2 L259.7 639.0 L245.5 625.0 L239.8 617.0 L234.8 606.0 L232.5 597.0 L230.5 585.0 L230.0 569.7 L222.0 575.2 L210.0 581.2 L194.0 585.7 L193.5 600.0 L189.3 614.0 L183.5 624.0 L167.0 640.5 L162.0 644.2 L152.0 648.2 L146.0 649.5 L136.0 649.5 L124.0 646.2 L111.0 638.5 L93.0 620.3 L82.8 603.0 L75.8 580.0 L72.5 559.0 L72.5 527.0 L74.5 510.0 L78.8 492.0 L83.8 478.0 L88.8 468.0 L97.5 455.0 L119.0 433.5 L127.0 427.8 L146.0 418.8 L165.0 414.5 L177.0 413.5 L192.0 414.5 L213.0 419.8 L220.0 422.8 L231.3 430.0 L252.0 449.8 L270.7 432.0 L278.0 426.8 L292.0 419.8 L313.0 414.5 L340.0 414.5 L361.0 419.8 L375.0 426.8 L383.5 433.0 L401.5 451.0 L408.0 459.1 L424.0 442.5 L438.0 431.8 L454.0 423.8 L474.0 418.5 L497.0 418.5 L508.0 420.8 L519.0 424.8 L527.0 428.8 L539.0 437.5 L558.0 456.1 L559.7 455.0 L566.5 444.0 L583.0 427.5 L587.0 424.8 L595.0 420.8 L603.0 418.5 L615.0 418.5 L628.0 422.8 L638.0 429.5 L653.5 445.0 L663.0 458.1 L665.0 457.3 L673.5 445.0 L689.0 429.5 L697.0 423.8 L712.0 418.5 L725.0 418.5 L738.0 422.8 L745.0 427.5 L764.5 447.0 L773.0 459.7 L795.0 437.5 L806.0 429.8 L816.0 424.7 L827.0 420.8 L838.0 418.5 L859.0 418.5 L879.0 423.8 L891.0 429.8 L900.0 435.8 L925.0 460.5 L929.2 466.0 L938.2 481.0 L947.2 506.0 L950.5 524.0 L950.5 552.0 L948.2 565.0 L943.2 582.0 L936.2 596.0 L926.5 610.0 L906.0 630.5 L894.0 639.2 L877.0 647.2 L858.0 651.2Z" fill="#EFA27A" opacity="0.8" filter="url(#logo-glow)"/>
-        <path d="M858.0 651.2 L842.0 651.5 L834.0 650.5 L828.0 649.2 L812.0 643.2 L800.0 635.5 L779.0 615.5 L771.5 626.0 L754.0 642.2 L742.0 647.5 L729.0 647.5 L724.0 646.2 L714.0 640.5 L698.5 625.0 L688.0 607.2 L678.0 615.2 L667.0 619.5 L659.0 619.5 L655.0 618.2 L650.7 616.0 L640.0 607.5 L636.2 616.0 L632.0 622.3 L613.5 641.0 L604.0 646.2 L599.0 647.5 L587.0 647.5 L574.0 642.2 L554.5 623.0 L550.0 616.5 L535.0 630.5 L526.3 637.0 L511.0 645.2 L494.0 650.2 L486.0 651.5 L466.0 651.5 L458.0 650.5 L437.0 644.2 L427.0 639.2 L416.0 631.5 L391.0 605.3 L380.8 587.0 L377.2 575.0 L375.0 573.9 L362.0 581.2 L345.0 586.1 L344.5 599.0 L339.3 615.0 L333.5 624.0 L318.0 639.5 L311.0 644.3 L301.0 648.2 L295.0 649.5 L283.0 649.5 L277.0 648.2 L267.0 644.2 L259.7 639.0 L245.5 625.0 L239.8 617.0 L234.8 606.0 L232.5 597.0 L230.5 585.0 L230.0 569.7 L222.0 575.2 L210.0 581.2 L194.0 585.7 L193.5 600.0 L189.3 614.0 L183.5 624.0 L167.0 640.5 L162.0 644.2 L152.0 648.2 L146.0 649.5 L136.0 649.5 L124.0 646.2 L111.0 638.5 L93.0 620.3 L82.8 603.0 L75.8 580.0 L72.5 559.0 L72.5 527.0 L74.5 510.0 L78.8 492.0 L83.8 478.0 L88.8 468.0 L97.5 455.0 L119.0 433.5 L127.0 427.8 L146.0 418.8 L165.0 414.5 L177.0 413.5 L192.0 414.5 L213.0 419.8 L220.0 422.8 L231.3 430.0 L252.0 449.8 L270.7 432.0 L278.0 426.8 L292.0 419.8 L313.0 414.5 L340.0 414.5 L361.0 419.8 L375.0 426.8 L383.5 433.0 L401.5 451.0 L408.0 459.1 L424.0 442.5 L438.0 431.8 L454.0 423.8 L474.0 418.5 L497.0 418.5 L508.0 420.8 L519.0 424.8 L527.0 428.8 L539.0 437.5 L558.0 456.1 L559.7 455.0 L566.5 444.0 L583.0 427.5 L587.0 424.8 L595.0 420.8 L603.0 418.5 L615.0 418.5 L628.0 422.8 L638.0 429.5 L653.5 445.0 L663.0 458.1 L665.0 457.3 L673.5 445.0 L689.0 429.5 L697.0 423.8 L712.0 418.5 L725.0 418.5 L738.0 422.8 L745.0 427.5 L764.5 447.0 L773.0 459.7 L795.0 437.5 L806.0 429.8 L816.0 424.7 L827.0 420.8 L838.0 418.5 L859.0 418.5 L879.0 423.8 L891.0 429.8 L900.0 435.8 L925.0 460.5 L929.2 466.0 L938.2 481.0 L947.2 506.0 L950.5 524.0 L950.5 552.0 L948.2 565.0 L943.2 582.0 L936.2 596.0 L926.5 610.0 L906.0 630.5 L894.0 639.2 L877.0 647.2 L858.0 651.2Z" fill="#C4825A" fill-rule="evenodd"/>
-        <path d="M147.0 638.2 L136.0 638.5 L131.0 637.5 L116.0 631.2 L104.0 620.3 L93.8 603.0 L86.8 580.0 L83.5 558.0 L83.5 526.0 L85.5 510.0 L89.8 492.0 L94.8 478.0 L104.8 460.0 L119.0 444.5 L127.0 438.8 L146.0 429.8 L165.0 425.5 L180.0 424.5 L192.0 425.5 L207.0 428.8 L220.0 433.8 L232.0 441.5 L242.0 451.7 L249.3 465.0 L253.2 477.0 L255.5 492.0 L254.5 510.0 L252.2 521.0 L243.2 542.0 L234.5 554.0 L226.3 561.0 L220.0 565.3 L204.0 572.2 L193.0 574.5 L182.0 575.1 L182.5 600.0 L179.2 612.0 L175.2 620.0 L169.0 627.5 L162.0 633.2 L147.0 638.2ZM296.0 638.2 L283.0 638.5 L277.0 637.2 L267.0 633.2 L259.7 628.0 L250.8 617.0 L245.8 606.0 L243.5 597.0 L241.5 585.0 L241.6 561.0 L250.2 549.0 L257.2 536.0 L261.2 525.0 L264.5 510.0 L265.5 497.0 L264.5 484.0 L258.3 459.0 L264.0 449.7 L270.7 443.0 L285.0 433.8 L298.0 428.8 L316.0 425.5 L340.0 425.5 L355.0 428.8 L370.0 434.8 L382.3 443.0 L391.0 451.7 L398.3 463.0 L403.2 476.0 L405.5 487.0 L405.5 507.0 L402.2 523.0 L399.2 532.0 L392.2 545.0 L386.5 553.0 L380.3 559.0 L370.0 566.2 L362.0 570.2 L346.0 574.5 L334.0 575.1 L333.5 599.0 L331.2 608.0 L327.2 617.0 L322.5 624.0 L313.0 632.2 L307.0 635.2 L296.0 638.2ZM487.0 640.2 L465.0 640.5 L452.0 638.2 L437.0 633.2 L420.7 624.0 L405.5 610.0 L397.8 599.0 L391.8 587.0 L386.8 569.0 L402.2 549.0 L409.2 535.0 L412.2 526.0 L416.5 502.0 L416.5 490.0 L412.5 470.0 L412.8 467.0 L423.5 454.0 L438.0 442.8 L454.0 434.8 L474.0 429.5 L497.0 429.5 L508.0 431.8 L527.0 439.8 L539.0 448.5 L548.0 457.7 L560.2 478.0 L567.2 500.0 L570.5 520.0 L570.5 541.0 L565.2 569.0 L557.2 590.0 L547.2 606.0 L535.0 619.5 L523.0 628.2 L505.0 636.2 L487.0 640.2ZM743.0 636.2 L729.0 636.5 L724.0 635.2 L715.0 630.2 L709.5 625.0 L705.8 620.0 L699.8 607.0 L696.0 583.8 L694.9 584.0 L684.0 599.5 L678.0 604.2 L667.0 608.5 L659.0 608.5 L651.0 605.2 L643.5 599.0 L633.0 584.5 L631.6 587.0 L630.2 601.0 L625.2 616.0 L620.5 623.0 L613.0 630.5 L604.0 635.2 L599.0 636.5 L586.0 636.2 L574.0 631.2 L565.5 623.0 L559.7 613.0 L558.2 608.0 L570.2 585.0 L575.2 570.0 L579.5 549.0 L580.5 538.0 L580.5 522.0 L578.5 505.0 L574.2 488.0 L566.8 470.0 L566.5 467.0 L569.8 457.0 L573.8 449.0 L583.0 438.5 L595.0 431.8 L603.0 429.5 L615.0 429.5 L628.0 433.8 L637.3 440.0 L642.5 445.0 L652.2 459.0 L658.8 472.0 L662.0 474.4 L666.0 474.2 L668.0 472.3 L674.8 459.0 L683.0 446.7 L688.5 441.0 L697.0 434.8 L707.0 430.8 L712.0 429.5 L724.0 429.5 L733.0 431.8 L744.3 438.0 L753.5 447.0 L763.2 464.0 L768.2 479.0 L771.5 493.0 L776.5 533.0 L777.5 556.0 L776.5 582.0 L773.2 601.0 L766.2 618.0 L757.3 629.0 L743.0 636.2ZM858.0 640.2 L842.0 640.5 L834.0 639.5 L828.0 638.2 L812.0 632.2 L800.0 624.5 L787.5 612.0 L782.9 605.0 L786.5 582.0 L787.5 554.0 L784.5 511.0 L782.5 497.0 L776.8 472.0 L786.5 457.0 L800.0 444.8 L818.0 434.8 L838.0 429.5 L859.0 429.5 L870.0 431.8 L879.0 434.8 L889.0 439.7 L901.0 447.5 L914.5 461.0 L926.2 479.0 L934.2 499.0 L939.5 524.0 L939.5 553.0 L937.5 564.0 L932.2 582.0 L922.2 601.0 L915.5 610.0 L906.5 619.0 L894.0 628.2 L877.0 636.2 L858.0 640.2ZM184.5 522.0 L191.0 518.5 L197.2 511.0 L198.5 507.0 L198.5 498.0 L197.0 493.7 L190.3 487.0 L180.0 484.5 L175.0 485.8 L167.0 490.7 L161.8 501.0 L161.5 508.0 L164.8 516.0 L169.0 520.2 L174.0 522.5 L184.5 522.0ZM337.5 522.0 L342.0 519.5 L347.2 514.0 L350.5 505.0 L350.2 499.0 L347.2 492.0 L343.0 487.8 L338.0 485.5 L328.0 485.8 L322.0 489.5 L316.7 497.0 L315.5 500.0 L315.8 511.0 L318.5 516.0 L325.0 521.3 L328.0 522.5 L337.5 522.0ZM483.5 556.0 L489.3 553.0 L495.2 547.0 L499.2 538.0 L500.5 527.0 L498.3 519.0 L493.0 511.5 L486.0 507.8 L477.0 507.5 L469.0 510.8 L463.8 516.0 L458.8 528.0 L458.5 539.0 L462.8 549.0 L467.0 553.2 L475.0 556.5 L483.5 556.0ZM857.5 556.0 L862.0 554.2 L868.2 549.0 L872.2 540.0 L873.5 530.0 L869.2 517.0 L863.0 510.5 L856.0 507.5 L848.0 507.5 L841.0 510.8 L836.8 515.0 L832.5 526.0 L832.5 536.0 L834.8 544.0 L840.0 551.5 L849.0 556.2 L857.5 556.0Z" fill="url(#logo-fill)" fill-rule="evenodd"/>
-        <path d="M184.0 522.2 L174.0 522.5 L169.0 520.2 L164.8 516.0 L161.5 508.0 L161.8 501.0 L167.0 490.7 L175.0 485.8 L180.0 484.5 L190.3 487.0 L197.0 493.7 L198.5 498.0 L198.5 507.0 L197.2 511.0 L191.0 518.5 L184.0 522.2ZM337.0 522.2 L328.0 522.5 L323.0 520.2 L318.0 515.3 L315.8 511.0 L315.5 500.0 L316.7 497.0 L322.0 489.5 L328.0 485.8 L338.0 485.5 L343.0 487.8 L347.2 492.0 L350.2 499.0 L350.5 505.0 L347.2 514.0 L342.0 519.5 L337.0 522.2ZM483.0 556.2 L475.0 556.5 L467.0 553.2 L462.8 549.0 L458.5 539.0 L458.8 528.0 L463.8 516.0 L469.0 510.8 L477.0 507.5 L486.0 507.8 L493.0 511.5 L498.3 519.0 L500.5 527.0 L499.2 538.0 L495.2 547.0 L489.3 553.0 L483.0 556.2ZM857.0 556.2 L849.0 556.2 L840.0 551.5 L834.8 544.0 L832.5 536.0 L832.5 526.0 L836.8 515.0 L841.0 510.8 L848.0 507.5 L856.0 507.5 L863.0 510.5 L869.2 517.0 L873.5 530.0 L872.2 540.0 L868.2 549.0 L862.0 554.2 L857.0 556.2Z" fill="#DDA894" fill-rule="evenodd" stroke="#C4825A" stroke-width="5"/>
-        <path d="M742.0 472.2 L739.0 472.2 L735.0 470.2 L728.0 462.5 L725.0 460.7 L718.0 457.8 L713.0 457.2 L707.7 455.0 L704.5 449.0 L704.8 446.0 L706.5 443.0 L711.0 439.5 L722.0 439.5 L726.0 440.8 L736.0 445.8 L741.0 449.5 L746.0 454.7 L748.2 458.0 L748.5 460.0 L748.5 466.0 L747.2 469.0 L745.0 471.2 L742.0 472.2ZM124.0 483.2 L116.7 483.0 L112.8 479.0 L111.8 475.0 L112.8 471.0 L115.8 465.0 L121.0 457.7 L130.0 449.8 L141.0 443.8 L149.0 441.5 L153.0 441.8 L155.3 443.0 L158.2 447.0 L158.9 451.0 L157.0 456.3 L142.0 463.8 L137.0 467.5 L131.0 474.7 L128.5 479.0 L124.0 483.2ZM275.0 481.2 L273.0 481.4 L268.7 480.0 L266.8 478.0 L265.5 475.0 L265.8 468.0 L271.5 458.0 L279.0 450.5 L288.0 444.8 L297.0 441.5 L302.0 441.5 L306.0 443.5 L308.2 447.0 L308.5 449.0 L308.2 453.0 L306.5 456.0 L304.0 458.2 L297.0 460.8 L291.0 464.5 L285.0 470.7 L280.5 478.0 L275.0 481.2ZM436.0 485.2 L434.0 485.2 L428.7 483.0 L426.8 480.0 L426.5 476.0 L428.8 469.0 L437.0 458.7 L444.0 452.8 L456.0 445.8 L464.0 443.5 L469.0 443.8 L472.0 445.5 L474.5 450.0 L474.4 455.0 L473.5 457.0 L470.0 460.2 L459.0 464.7 L452.7 469.0 L447.5 474.0 L440.5 483.0 L436.0 485.2ZM891.0 474.2 L885.0 472.2 L879.3 467.0 L874.0 463.8 L868.0 461.8 L863.0 461.2 L857.7 459.0 L855.8 456.0 L855.1 452.0 L856.5 447.0 L861.0 443.8 L865.0 443.1 L871.0 443.5 L883.0 447.8 L892.3 454.0 L898.2 461.0 L899.2 466.0 L897.0 471.3 L891.0 474.2ZM323.0 463.2 L319.0 463.2 L315.8 461.0 L314.6 457.0 L317.0 452.8 L321.0 451.6 L325.2 454.0 L326.4 459.0 L325.5 461.0 L323.0 463.2ZM490.0 463.2 L486.0 463.2 L483.5 461.0 L481.8 458.0 L483.5 454.0 L487.0 451.8 L491.0 452.8 L493.2 456.0 L493.2 460.0 L490.0 463.2ZM174.0 463.2 L169.0 463.2 L165.8 460.0 L165.8 455.0 L168.0 452.8 L174.0 452.8 L176.2 455.0 L176.9 458.0 L176.5 460.0 L174.0 463.2ZM906.0 488.2 L904.0 488.4 L901.0 487.2 L898.8 484.0 L898.8 481.0 L902.0 476.8 L907.0 476.8 L910.2 480.0 L910.2 484.0 L906.0 488.2ZM751.0 489.2 L747.0 488.2 L744.6 485.0 L744.8 480.0 L749.0 477.5 L753.0 478.5 L755.5 483.0 L755.0 486.3 L751.0 489.2Z" fill="#FFFFFF" fill-rule="evenodd"/>
-      </svg></div>
+      <div class="marquee wf-rel" data-wf="로고 (컴팩트 — 실물 레이저 커팅 로고가 모니터 위 배치)">
+        <img class="marquee-logo" src="art/ppomo-logo.png" alt="PPOMO" />
+      </div>
       <div class="tagline">Squeeze your FOMO into a puff!</div>
     </div>
+
     <div id="kiosk-frame" data-wf="B. 카메라 창 = 관람객 거울 (테두리 디자인)">
+      <!-- 4 Corner Glossy Star Rivets -->
+      <div class="frame-rivets" aria-hidden="true">
+        <svg class="frame-rivet tl" viewBox="0 0 36 36"><path d="M18 3l4.5 9.4 10.3 1.4-7.5 7.2 1.8 10.3L18 26.4l-9.1 4.9 1.8-10.3-7.5-7.2 10.3-1.4Z" fill="#FF9ECE" stroke="#4A233A" stroke-width="2.8" stroke-linejoin="round"/></svg>
+        <svg class="frame-rivet tr" viewBox="0 0 36 36"><path d="M18 3l4.5 9.4 10.3 1.4-7.5 7.2 1.8 10.3L18 26.4l-9.1 4.9 1.8-10.3-7.5-7.2 10.3-1.4Z" fill="#8CD6FF" stroke="#4A233A" stroke-width="2.8" stroke-linejoin="round"/></svg>
+        <svg class="frame-rivet bl" viewBox="0 0 36 36"><path d="M18 3l4.5 9.4 10.3 1.4-7.5 7.2 1.8 10.3L18 26.4l-9.1 4.9 1.8-10.3-7.5-7.2 10.3-1.4Z" fill="#C7A6FF" stroke="#4A233A" stroke-width="2.8" stroke-linejoin="round"/></svg>
+        <svg class="frame-rivet br" viewBox="0 0 36 36"><path d="M18 3l4.5 9.4 10.3 1.4-7.5 7.2 1.8 10.3L18 26.4l-9.1 4.9 1.8-10.3-7.5-7.2 10.3-1.4Z" fill="#98F0D8" stroke="#4A233A" stroke-width="2.8" stroke-linejoin="round"/></svg>
+      </div>
+
       <!-- Mirrored Webcam -->
       <video id="webcam" autoplay playsinline muted></video>
       <canvas id="cam-rot" style="display:none"></canvas>
@@ -790,7 +1260,7 @@
       <canvas id="three-canvas"></canvas>
 
       <!-- Speech Bubble & Celebration Banner -->
-      <div id="speech-bubble">Squeeze me!</div>
+      <div id="speech-bubble">Squeeze the real me!</div>
       <div id="celebrate-banner" data-wf="꽉 참 배너 (장식 PNG, 선택)">
         <div class="big-title">Ppomo is full!</div>
         <div class="sub-title">All your FOMO safely puffed away</div>
@@ -813,7 +1283,7 @@
         </div>
 
         <div class="bottom-dock">
-          <div id="idle-prompt" class="wf-rel" data-wf="대기 안내문 + 손 아이콘 (PNG 256px)">
+          <div id="idle-prompt" class="wf-rel" data-wf="대기 안내문 + 손 아이콘">
             <span class="hand-icon">🤏</span>
             <span id="idle-prompt-text">Squeeze Ppomo — whenever you feel FOMO</span>
           </div>
@@ -833,15 +1303,15 @@
         <canvas id="debug-timeline" width="240" height="54"></canvas>
       </div>
 
-      <!-- Squeeze-only flow: pick a FOMO (the chips light up in turn, squeeze to pick) -->
-      <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸(이름+색+아이콘 선택) · 기본/켜짐/선택됨">
+      <!-- Squeeze-only flow: pick a FOMO -->
+      <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸 · 기본/켜짐/선택됨">
         <div class="pick-title">What gave you FOMO today?</div>
-        <div class="pick-sub">Squeeze Ppomo when yours lights up</div>
+        <div class="pick-sub">✦ Squeeze Ppomo when yours lights up ✦</div>
         <div id="pick-grid"></div>
       </div>
 
       <!-- 3, 2, 1 before the photo -->
-      <div id="countdown" data-wf="카운트다운: 숫자 스타일 + 장식(선택)"><div class="num" id="cd-num"></div><div class="cap" id="cd-cap">Pose with your Ppomo!</div></div>
+      <div id="countdown" data-wf="카운트다운: 숫자 스타일 + 장식"><div class="num" id="cd-num"></div><div class="cap" id="cd-cap">Pose with your Ppomo!</div></div>
       <div id="flash"></div>
 
       <!-- The photo card and its QR -->
@@ -852,7 +1322,7 @@
             <div class="card-badge" id="card-badge"></div>
             <p class="card-msg" id="card-msg"></p>
           </div>
-          <div class="qr-col wf-rel" data-wf="QR + 테두리(선택)">
+          <div class="qr-col wf-rel" data-wf="QR + 토이 콘솔 테두리">
             <div class="qr-wait" id="qr-wait"></div>
             <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
@@ -863,12 +1333,13 @@
 
       <div id="toast"></div>
     </div>
+
     <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
-      <div class="htp">HOW TO PLAY</div>
+      <div class="htp">✦ HOW TO PLAY ✦</div>
       <div class="steps">
-        <div class="step wf-rel" data-wf="아이콘 1 (PNG 512px)"><b>1</b>Squeeze Ppomo big</div>
-        <div class="step wf-rel" data-wf="아이콘 2"><b>2</b>Squeeze to pick your FOMO</div>
-        <div class="step wf-rel" data-wf="아이콘 3"><b>3</b>Pose &amp; scan your card</div>
+        <div class="step wf-rel" data-wf="단계 1"><b>1</b>Squeeze Ppomo big</div>
+        <div class="step wf-rel" data-wf="단계 2"><b>2</b>Squeeze to pick your FOMO</div>
+        <div class="step wf-rel" data-wf="단계 3"><b>3</b>Pose &amp; scan your card</div>
       </div>
       <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
@@ -924,7 +1395,9 @@
     const AUTO_PICK_MIN = 0.3;      // puffed at least this much and stopped: go on with the size reached
     const AUTO_PICK_IDLE_MS = 5000;
     const PICK_STEP_MS = 1500;      // each FOMO chip stays lit this long; squeeze to pick the lit one
-    const PICK_LOOPS = 3;           // nobody picks for this many rounds: back to the start
+    const PICK_LOOPS = 3;
+    const PICK_GRACE_MS = 400;      // a squeeze this soon after the light moved picks the chip before (reaction time)
+    const AUTO_PICK_WARN_MS = 2000; // resting this long after puffing enough: "Done?" warning before the pick           // nobody picks for this many rounds: back to the start
     const CARD_LOCK_MS = 8000;      // the card stays at least this long (time to scan) before a squeeze restarts
     const CARD_MS = 30000;          // then back to the start by itself
     const LEAK_DELAY_MS = 6500;
@@ -1022,6 +1495,14 @@
     const idlePromptText = document.getElementById('idle-prompt-text');
     const puffMeter = document.getElementById('puff-meter');
     const statusTag = document.getElementById('status-tag');
+    const arcadeBottom = document.getElementById('arcade-bottom');
+    const htpEl = arcadeBottom.querySelector('.htp');
+    const blinkEl = arcadeBottom.querySelector('.blink');
+    let statusText = 'Interactive Mirror';
+    function setStatus(text) {
+      statusText = text;
+      statusTag.textContent = document.body.classList.contains('operator') ? text : 'Interactive Mirror';
+    }
     const opCorner = document.getElementById('operator-corner');
     const btnBle = document.getElementById('btn-ble');
     const btnUsb = document.getElementById('btn-usb');
@@ -1846,7 +2327,7 @@
           state.connType = 'none';
           opCorner.classList.remove('connected-hide');
           btnSqueeze.style.display = '';
-          statusTag.textContent = 'Reconnecting…';
+          setStatus('Reconnecting…');
           setTimeout(() => reconnectBLE(), 1500);
         });
         await attachBLE(bleDevice);
@@ -1874,7 +2355,7 @@
       state.zeroNext = true;
       opCorner.classList.add('connected-hide');
       btnSqueeze.style.display = 'none';   // visitors squeeze the real Ppomo
-      statusTag.textContent = 'Ppomo Connected';
+      setStatus('Ppomo Connected');
       showToast('Connected to Ppomo (BLE)');
     }
 
@@ -1892,7 +2373,7 @@
         state.zeroNext = true;
         opCorner.classList.add('connected-hide');
         btnSqueeze.style.display = 'none';
-        statusTag.textContent = 'Ppomo USB';
+        setStatus('Ppomo USB');
         showToast('Connected via USB (115200)');
 
         const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
@@ -1932,7 +2413,7 @@
         videoEl.srcObject = stream;
         await videoEl.play();
       } catch {
-        statusTag.textContent = 'Mirror Demo Mode';
+        setStatus('Mirror Demo Mode');
         return;
       }
 
@@ -1997,12 +2478,12 @@
     // =========================================================================
     // the final 6 FOMOs. Colours are placeholders: the designer picks the real ones.
     const FOMO_TYPES = [
-      { id: 'career', label: 'Career / Portfolio', color: '#FAD0D8', badge: 'Peach Mochi',    msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
-      { id: 'social', label: 'Plans & Hangouts',   color: '#FFCFA8', badge: 'Apricot Mochi',  msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
-      { id: 'ai',     label: 'New AI / Tech',      color: '#C7D2FF', badge: 'Cloud Mochi',    msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
-      { id: 'travel', label: 'Trips & Vacations',  color: '#CDEBC0', badge: 'Matcha Mochi',   msg: 'Every season has its own little adventure—even right here.' },
-      { id: 'love',   label: 'Love / Dating',      color: '#DCC8FF', badge: 'Lavender Mochi', msg: "Love isn't a race. You are already worth a gentle squish." },
-      { id: 'stocks', label: 'Stocks / Investing', color: '#FFEB99', badge: 'Butter Mochi',   msg: "Someone else's gains aren't your losses. Slow and steady still grows." },
+      { id: 'career', label: 'Career / Portfolio', color: '#FFB3D6', textColor: '#4A233A', icon: '🎓', badge: 'Berry Mochi',     msg: 'Your timeline is yours alone. Take a soft breath—you are right on time.' },
+      { id: 'social', label: 'Plans & Hangouts',   color: '#9BEEDB', textColor: '#4A233A', icon: '☕', badge: 'Mint Mochi',      msg: 'Missing one night out just means you saved cozy energy for your favorite people.' },
+      { id: 'ai',     label: 'New AI / Tech',      color: '#465A9E', textColor: '#FFFFFF', icon: '🤖', badge: 'Starlight Mochi', msg: 'You do not have to learn every tool today. Curiosity beats rushing.' },
+      { id: 'travel', label: 'Trips & Vacations',  color: '#7CCBFF', textColor: '#4A233A', icon: '✈️', badge: 'Sky Mochi',       msg: 'Every season has its own little adventure—even right here.' },
+      { id: 'love',   label: 'Love / Dating',      color: '#FF5EA8', textColor: '#FFFFFF', icon: '💗', badge: 'Heart Mochi',     msg: "Love isn't a race. You are already worth a gentle squish." },
+      { id: 'stocks', label: 'Stocks / Investing', color: '#8E5CFF', textColor: '#FFFFFF', icon: '🐷', badge: 'Grape Mochi',     msg: "Someone else's gains aren't your losses. Slow and steady still grows." },
     ];
 
     // 2D Ppomo illustrations for the card, one per FOMO: put them next to index.html as
@@ -2013,6 +2494,9 @@
       im.onload = () => { ART[t.id] = im; };
       im.src = `art/ppomo-${t.id}.png`;
     });
+    const logoIm = new Image();
+    logoIm.onload = () => { ART._logo = logoIm; };
+    logoIm.src = 'art/ppomo-logo.png';
 
     const pickEl = document.getElementById('fomo-pick');
     const pickGrid = document.getElementById('pick-grid');
@@ -2027,11 +2511,15 @@
     const cardAgain = document.getElementById('card-again');
     const qrWait = document.getElementById('qr-wait');
     pickEl.style.setProperty('--step', `${PICK_STEP_MS}ms`);
-    const pickChips = FOMO_TYPES.map((item) => {
+    const pickChips = FOMO_TYPES.map((item, idx) => {
       const el = document.createElement('div');
       el.className = 'pick-chip';
       el.style.setProperty('--c', item.color);
-      el.innerHTML = `<span class="sw"></span>${item.label}<span class="bar"></span>`;
+      el.style.setProperty('--tc', item.textColor || '#4A233A');
+      if (item.textColor === '#FFFFFF') {
+        el.style.setProperty('--tshadow', '0 2px 0 rgba(74, 35, 58, 0.55)');
+      }
+      el.innerHTML = `<span class="pick-num">${idx + 1}</span><span class="pick-ico">${item.icon || '✦'}</span><span class="pick-lbl">${item.label}</span><span class="bar"></span>`;
       pickGrid.appendChild(el);
       return el;
     });
@@ -2044,6 +2532,8 @@
       state.puff = state.bestPuff;
       state.lastStep = Math.floor(state.puff * PUFF_STEPS);
       state.pickIdx = -1;
+      state.pickPrevIdx = -1;
+      state.pickLitAt = 0;
       state.pickLoops = 0;
       state.pickNext = 0;
       state.pickArmedAt = performance.now() + 900;   // a squeeze still going on from puffing does not count
@@ -2053,6 +2543,8 @@
       sound.land();
     }
     function pickAdvance(now) {
+      state.pickPrevIdx = state.pickIdx;
+      state.pickLitAt = now;
       state.pickIdx = (state.pickIdx + 1) % FOMO_TYPES.length;
       if (state.pickIdx === 0 && state.pickNext) state.pickLoops++;
       if (state.pickLoops >= PICK_LOOPS) { backToIdle(); sound.leave(); return; }
@@ -2067,6 +2559,11 @@
     }
     function pickSqueeze(now) {
       if (now < state.pickArmedAt || state.pickIdx < 0) return;
+      if (state.pickPrevIdx >= 0 && now - state.pickLitAt < PICK_GRACE_MS) {
+        state.pickIdx = state.pickPrevIdx;               // they reacted to the chip that was lit a moment ago
+        pickChips.forEach((c) => c.classList.remove('lit'));
+        pickChips[state.pickIdx].classList.add('lit');
+      }
       choose(FOMO_TYPES[state.pickIdx]);
     }
 
@@ -2127,8 +2624,8 @@
         sg.restore();
       } else {
         const grad = sg.createLinearGradient(0, 0, 0, fh);
-        grad.addColorStop(0, '#FFF5E8');
-        grad.addColorStop(1, '#FCE3EA');
+        grad.addColorStop(0, '#E2F4FF');
+        grad.addColorStop(1, '#FFE6F3');
         sg.fillStyle = grad;
         sg.fillRect(0, 0, fw, fh);
       }
@@ -2141,15 +2638,53 @@
       const c = document.createElement('canvas');
       c.width = 720; c.height = 960;
       const g = c.getContext('2d');
-      g.fillStyle = '#FFF8EE';
+
+      // 1. Pastel Pink & Sky-Blue Gingham Background (strictly NO yellow/orange)
+      const bgGrad = g.createLinearGradient(0, 0, 0, c.height);
+      bgGrad.addColorStop(0, '#E8F6FF');
+      bgGrad.addColorStop(0.5, '#FFEBF6');
+      bgGrad.addColorStop(1, '#EFE5FF');
+      g.fillStyle = bgGrad;
       g.fillRect(0, 0, c.width, c.height);
 
-      // photo window: crop around Ppomo and the face (Ppomo centred, its top near the window top)
-      const px = 42, py = 42, pw = 636, ph = 660;
+      // Gingham stripes
+      g.fillStyle = 'rgba(255, 168, 214, 0.22)';
+      for (let x = 0; x < c.width; x += 48) g.fillRect(x, 0, 24, c.height);
+      g.fillStyle = 'rgba(156, 216, 255, 0.18)';
+      for (let y = 0; y < c.height; y += 48) g.fillRect(0, y, c.width, 24);
+
+      // Top scalloped lace edge
+      g.fillStyle = '#FFFFFF';
+      g.strokeStyle = '#C7A6FF';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(0, 0);
+      for (let x = 0; x <= c.width; x += 45) {
+        g.arc(x + 22.5, 12, 22.5, Math.PI, 0, true);
+      }
+      g.lineTo(c.width, 0);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // 2. Photo Window + Glossy 3D Arcade Bezel
+      const px = 44, py = 46, pw = 632, ph = 640;
+
+      // Outer white die-cut rim + plum shadow
+      g.save();
+      g.fillStyle = '#FFFFFF';
+      g.beginPath();
+      g.roundRect(px - 14, py - 14, pw + 28, ph + 28, 42);
+      g.fill();
+      g.lineWidth = 6;
+      g.strokeStyle = '#4A233A';
+      g.stroke();
+      g.restore();
+
       const shot = shotInfo.canvas, fw = shot.width, fh = shot.height, bx = shotInfo.box;
       g.save();
       g.beginPath();
-      g.roundRect(px, py, pw, ph, 32);
+      g.roundRect(px, py, pw, ph, 30);
       g.clip();
       const kk = Math.max(pw / fw, ph / fh);
       const cxN = bx ? ((bx.x0 + bx.x1) / 2 + 1) / 2 : 0.5;
@@ -2158,36 +2693,106 @@
       sy = Math.max(0, Math.min(fh - ph / kk, sy));
       g.drawImage(shot, sx, sy, pw / kk, ph / kk, px, py, pw, ph);
       g.restore();
-      g.strokeStyle = item.color;
-      g.lineWidth = 8;
+
+      // Gradient arcade bezel stroke
+      const bezelGrad = g.createLinearGradient(px, py, px + pw, py + ph);
+      bezelGrad.addColorStop(0, '#FF9ECE');
+      bezelGrad.addColorStop(0.5, '#C7A6FF');
+      bezelGrad.addColorStop(1, '#7CCBFF');
+      g.strokeStyle = bezelGrad;
+      g.lineWidth = 10;
       g.beginPath();
-      g.roundRect(px, py, pw, ph, 32);
+      g.roundRect(px, py, pw, ph, 30);
       g.stroke();
 
-      // the FOMO's 2D Ppomo, sitting on the bottom-right corner of the photo
+      g.strokeStyle = '#4A233A';
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.roundRect(px, py, pw, ph, 30);
+      g.stroke();
+
+      // Helper for tiny 4-point sparkles & 5-point stars on corners
+      const drawStar = (cx, cy, r, fill) => {
+        g.save();
+        g.translate(cx, cy);
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.48;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) g.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        g.lineWidth = 3;
+        g.strokeStyle = '#4A233A';
+        g.stroke();
+        g.restore();
+      };
+      drawStar(px + 10, py + 10, 17, '#FF9ECE');
+      drawStar(px + pw - 10, py + 10, 17, '#8CD6FF');
+      drawStar(px + 10, py + ph - 10, 17, '#C7A6FF');
+
+      // 3. Lower White Scalloped Footer Card
+      const fx = 36, fy = 710, fwCard = 648, fhCard = 216;
+      g.save();
+      g.fillStyle = '#FFFFFF';
+      g.beginPath();
+      g.roundRect(fx, fy, fwCard, fhCard, 30);
+      g.fill();
+      g.lineWidth = 5;
+      g.strokeStyle = '#4A233A';
+      g.stroke();
+      g.restore();
+
+      // 4. The FOMO's 2D Ppomo sitting on bottom-right corner of photo (overlapping footer nicely)
       const art = ART[item.id];
       if (art) {
-        const aw = 210, ah = aw * art.naturalHeight / art.naturalWidth;
-        g.drawImage(art, px + pw - aw + 18, py + ph - ah * 0.72, aw, ah);
+        const aw = 215, ah = aw * art.naturalHeight / art.naturalWidth;
+        g.drawImage(art, px + pw - aw + 20, py + ph - ah * 0.68, aw, ah);
       }
 
-      g.fillStyle = '#3C3A46';
-      g.font = '700 32px Fredoka, sans-serif';
-      g.fillText(`Ppomo · ${item.badge}`, 46, 762);
-      g.fillStyle = '#8E7A80';
-      g.font = '600 20px Fredoka, sans-serif';
+      // 5. Compact PPOMO Logo at top-left of footer (or styled text fallback)
+      if (ART._logo) {
+        const lw = 156, lh = lw * ART._logo.naturalHeight / ART._logo.naturalWidth;
+        g.drawImage(ART._logo, fx + 20, fy - 24, lw, lh);
+      }
+
+      // Badge pill next to logo
+      const badgeX = ART._logo ? fx + 188 : fx + 24;
+      const badgeY = fy + 16;
+      g.font = '700 20px Fredoka, sans-serif';
+      const badgeText = `${item.icon || '✦'} ${item.label}`;
+      const btw = g.measureText(badgeText).width;
+      g.fillStyle = item.color;
+      g.beginPath();
+      g.roundRect(badgeX, badgeY, btw + 28, 36, 18);
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = '#4A233A';
+      g.stroke();
+      g.fillStyle = item.textColor || '#4A233A';
+      g.fillText(badgeText, badgeX + 14, badgeY + 25);
+
+      // Meta line (badge name + puff % + date)
+      g.fillStyle = '#8E647D';
+      g.font = '600 18px Fredoka, sans-serif';
       const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      g.fillText(`${item.label}  •  puffed ${Math.round(state.bestPuff * 100)}%  •  ${dateStr}`, 46, 798);
-      g.fillStyle = '#6A4134';
-      g.font = '500 22px Fredoka, sans-serif';
-      const maxW = art ? 440 : 620;
-      let line = '', y = 846;
+      g.fillText(`${item.badge}  •  puffed ${Math.round(state.bestPuff * 100)}%  •  ${dateStr}`, fx + 24, fy + 84);
+
+      // Comfort message
+      g.fillStyle = '#4A233A';
+      g.font = '600 22px Fredoka, sans-serif';
+      const maxW = art ? 430 : 600;
+      let line = '', y = fy + 124;
       for (const w of item.msg.split(' ')) {
         const test = line ? `${line} ${w}` : w;
-        if (g.measureText(test).width > maxW) { g.fillText(line, 46, y); line = w; y += 30; }
+        if (g.measureText(test).width > maxW) { g.fillText(line, fx + 24, y); line = w; y += 30; }
         else line = test;
       }
-      if (line) g.fillText(line, 46, y);
+      if (line) g.fillText(line, fx + 24, y);
+
       if (document.body.classList.contains('wire')) {
         const box = (x, yy, w, h, label) => {
           g.save(); g.setLineDash([12, 8]); g.lineWidth = 4; g.strokeStyle = '#222';
@@ -2199,7 +2804,7 @@
         };
         box(px, py, pw, ph, '사진: 웹캠 + 머리 위 3D 뽀모');
         box(px + pw - 192, py + ph - 150, 210, 210, 'FOMO 일러스트');
-        box(42, 728, 636, 200, '텍스트: 이름 · FOMO · 날짜 · 문구');
+        box(fx, fy, fwCard, fhCard, '텍스트: 로고 · FOMO · 날짜 · 문구');
         box(0, 0, 720, 960, '카드 프레임 720×960 (3:4)');
       }
       return c.toDataURL('image/png');
@@ -2286,7 +2891,10 @@
       }
     }
     function cardSqueeze(now) {
-      if (now - state.cardSince < CARD_LOCK_MS) return;
+      if (now - state.cardSince < CARD_LOCK_MS) {
+        cardAgain.classList.remove('nudge'); void cardAgain.offsetWidth; cardAgain.classList.add('nudge');
+        return;
+      }
       backToIdle();
       state.mode = 'card-next';
     }
@@ -2317,7 +2925,7 @@
       state.shownPuff = 0;
       state.pressing = false;
       state.fakePress = false;
-      setSpeech('Squeeze me!');
+      setSpeech('Squeeze the real me!');
       showToast('Session Reset');
     }
 
@@ -2339,6 +2947,7 @@
         state.debugOpen = !state.debugOpen;
         debugPanel.classList.toggle('open', state.debugOpen);
         document.body.classList.toggle('operator', state.debugOpen);   // BLE / USB / sound buttons
+        setStatus(statusText);
       }
       else if (k === 'f') {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -2497,7 +3106,11 @@
       }
       if (state.mode === 'pick' && now >= state.pickNext) pickAdvance(now);
       if (state.mode === 'card') {
-        cardAgain.classList.toggle('show', now - state.cardSince > CARD_LOCK_MS);
+        const lockLeft = CARD_LOCK_MS - (now - state.cardSince);
+        cardAgain.classList.add('show');
+        cardAgain.classList.toggle('wait', lockLeft > 0);
+        const againText = lockLeft > 0 ? `Scan your card! Next round in ${Math.ceil(lockLeft / 1000)}…` : 'Squeeze Ppomo to play again';
+        if (cardAgain.textContent !== againText) cardAgain.textContent = againText;
         if (now - state.cardSince > CARD_MS) { backToIdle(); sound.leave(); }
       }
 
@@ -2546,6 +3159,22 @@
       idleDome.classList.toggle('hidden', inSession);
       idlePrompt.classList.toggle('hidden', inSession);
       puffMeter.classList.toggle('visible', inSession && !afterPuff);
+      const endingSoon = state.mode === 'session' && !state.pressing && state.bestPuff >= AUTO_PICK_MIN
+        && now - state.lastActivityMs > AUTO_PICK_WARN_MS;
+      puffMeter.classList.toggle('ending', endingSoon);
+
+      // 5. bottom panel: which step you are on, with a line that fits it
+      const stage = state.mode === 'idle' ? 0 : state.mode === 'pick' ? 2
+        : (state.mode === 'countdown' || state.mode === 'card') ? 3 : 1;
+      const line = stage === 0 ? '▶ SQUEEZE THE REAL PPOMO TO START ◀'
+        : stage === 1 ? (endingSoon ? 'Done? Squeeze more to keep puffing' : 'Squeeze to puff Ppomo up!')
+        : stage === 2 ? 'Squeeze when your FOMO lights up'
+        : state.mode === 'countdown' ? 'Pose with your Ppomo!' : 'Scan the QR to save your card';
+      if (arcadeBottom.dataset.stage !== String(stage)) {
+        arcadeBottom.dataset.stage = String(stage);
+        htpEl.textContent = stage === 0 ? '✦ HOW TO PLAY ✦' : `✦ STEP ${stage} OF 3 ✦`;
+      }
+      if (blinkEl.textContent !== line) blinkEl.textContent = line;
 
       const filledCount = Math.round(state.shownPuff * PUFF_STEPS);
       for (let i = 0; i < PUFF_STEPS; i++) {
@@ -2554,10 +3183,10 @@
 
       if (state.mode === 'idle') {
         setExpression('idle');
-        setSpeech('Squeeze me!');
+        setSpeech('Squeeze the real me!');
         idlePromptText.textContent = state.faceDetected
-          ? 'Squeeze Ppomo — whenever you feel FOMO'
-          : 'Step in & squeeze Ppomo!';
+          ? 'Squeeze the real Ppomo in front of you ↓'
+          : 'Step in & squeeze the real Ppomo ↓';
         // Blink animation in idle
         const blinkCycle = (now * 0.001) % 3.8;
         const eyeY = blinkCycle > 3.65 ? 0.12 : 1.08;
@@ -2572,6 +3201,9 @@
         if (state.shownPuff < 0.35) setSpeech('puff!');
         else if (state.shownPuff < 0.72) setSpeech('more!');
         else setSpeech('almost!');
+      } else if (endingSoon) {
+        setExpression('puffing');
+        setSpeech('Done? Squeeze more!');
       } else {
         setExpression(state.shownPuff > 0.6 ? 'puffing' : 'idle');
       }
