@@ -182,7 +182,7 @@ def build():
     # under the pry slots the ring is 0.6 mm thicker (the rim is steep there: 1.6 mm measured radially is only 0.8 mm of wall)
     pz = bx(-60, -8, -60, 0, zcP + 3.5, zcP + 10.5) + bx(8, 60, -60, 0, zcP + 3.5, zcP + 10.5)
     cap_in = (cap_in - pz) + (loft(inset(sl, lambda y: ring(y) + 0.6 * float(np.clip((Y_S + 3.4 - y) / 0.6, 0, 1)), Y_S - 0.5, Y_IN)) ^ pz)
-    cap = (outer_all ^ bx(-60, 60, Y_S, 0, -20, 60)) - cap_in
+    cap = (outer_all ^ bx(-60, 60, Y_S, Y_BACK + 2, -20, 60)) - cap_in
     tongue = loft(prows(WALL + T_GAP, Y_S - T_L, Y_S + 0.05)) - loft(prows(t_in - 0.02, Y_S - T_L - 1, Y_S + 0.2))
     cap += tongue
     # click bumps (left / right, 6 mm tall): long ramp going in, steep catch; recess in the cup wall;

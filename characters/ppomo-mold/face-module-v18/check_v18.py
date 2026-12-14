@@ -109,7 +109,7 @@ for o, sk in sock.items():
     v = vol(xiao + sk, cap) + vol(xiao + sk, cup)
     rep(f"XIAO (+ socket {o}) vs cup + cap", f"{v:.3f}", v < 0.005)
 # the empty room, closed
-inside = (s.loft(s.inset(sl, s.WALL, None, s.Y_IN)) - cap - cup) ^ bx(-60, 60, -49.0, 0, -20, 60)   # behind the front wall only
+inside = (s.loft(s.inset(sl, s.WALL, None, s.Y_IN)) - cap - cup) ^ bx(-60, 60, -49.0, s.Y_BACK + 2, -20, 60)   # behind the front wall only
 room = inside.volume() / 1000
 pk = M["space"].copy()
 pk[:, int(round((-18.8 - M["lo"][1]) / H)):, :] = False
