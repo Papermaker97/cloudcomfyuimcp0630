@@ -1076,7 +1076,7 @@
     #card-screen.open { display: flex; }
 
     #card-img {
-      max-height: 38%;   /* card + text + QR + "play again" line all fit inside the frame */
+      max-height: 56%;   /* card + QR fit inside the frame (the message is already on the card) */
       max-width: 74%;
       border-radius: 20px;
       border: 4px solid var(--plum);
@@ -1205,6 +1205,14 @@
       transition: opacity 0.4s ease;
     }
     .card-again.show { opacity: 1; animation: arcadePulse 1.35s ease-in-out infinite; }
+    /* UX v3: each message lives in one place.
+       bubble = Ppomo's own reaction, bottom line = what to do now, frame = only the live UI (pick, number, card). */
+    #idle-prompt, .card-text, .card-again, #countdown .cap, #fomo-pick .pick-sub, .pick-chip .pick-num { display: none !important; }
+    .brand-pill { visibility: hidden; }              /* the logo is right above; the pill only carries status for the operator */
+    body.operator .brand-pill { visibility: visible; }
+    #speech-bubble.quiet { opacity: 0 !important; }
+    #arcade-bottom .blink.wait { animation: none; }
+    #arcade-bottom .blink.nudge { animation: cardNudge 0.4s ease; }
   </style>
 </head>
 <body>
@@ -1260,7 +1268,7 @@
       <canvas id="three-canvas"></canvas>
 
       <!-- Speech Bubble & Celebration Banner -->
-      <div id="speech-bubble">Squeeze the real me!</div>
+      <div id="speech-bubble">Hi, I'm Ppomo!</div>
       <div id="celebrate-banner" data-wf="꽉 참 배너 (장식 PNG, 선택)">
         <div class="big-title">Ppomo is full!</div>
         <div class="sub-title">All your FOMO safely puffed away</div>
@@ -2207,7 +2215,7 @@
       state.puff = 1.0;
       state.celebrateUntilMs = performance.now() + CELEBRATE_MS;
       celebrateBanner.classList.add('show');
-      setSpeech('Ppomo is full!');
+      setSpeech('Yay!');
       sound.full();
       spawnParticles('heart', 14);
       spawnParticles('star', 14);
@@ -2892,7 +2900,7 @@
     }
     function cardSqueeze(now) {
       if (now - state.cardSince < CARD_LOCK_MS) {
-        cardAgain.classList.remove('nudge'); void cardAgain.offsetWidth; cardAgain.classList.add('nudge');
+        blinkEl.classList.remove('nudge'); void blinkEl.offsetWidth; blinkEl.classList.add('nudge');
         return;
       }
       backToIdle();
@@ -2925,7 +2933,7 @@
       state.shownPuff = 0;
       state.pressing = false;
       state.fakePress = false;
-      setSpeech('Squeeze the real me!');
+      setSpeech("Hi, I'm Ppomo!");
       showToast('Session Reset');
     }
 
@@ -3162,14 +3170,18 @@
       const endingSoon = state.mode === 'session' && !state.pressing && state.bestPuff >= AUTO_PICK_MIN
         && now - state.lastActivityMs > AUTO_PICK_WARN_MS;
       puffMeter.classList.toggle('ending', endingSoon);
+      speechBubble.classList.toggle('quiet', state.mode === 'pick' || state.mode === 'card');   // the panel / card speak here
 
       // 5. bottom panel: which step you are on, with a line that fits it
+      const cardLockLeft = state.mode === 'card' ? CARD_LOCK_MS - (now - state.cardSince) : 0;
       const stage = state.mode === 'idle' ? 0 : state.mode === 'pick' ? 2
         : (state.mode === 'countdown' || state.mode === 'card') ? 3 : 1;
       const line = stage === 0 ? '▶ SQUEEZE THE REAL PPOMO TO START ◀'
-        : stage === 1 ? (endingSoon ? 'Done? Squeeze more to keep puffing' : 'Squeeze to puff Ppomo up!')
+        : stage === 1 ? (endingSoon ? 'Squeeze more, or rest to pick your FOMO' : 'Squeeze to puff Ppomo up!')
         : stage === 2 ? 'Squeeze when your FOMO lights up'
-        : state.mode === 'countdown' ? 'Pose with your Ppomo!' : 'Scan the QR to save your card';
+        : state.mode === 'countdown' ? 'Pose with your Ppomo!'
+        : cardLockLeft > 0 ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '▶ SQUEEZE PPOMO TO PLAY AGAIN ◀';
+      blinkEl.classList.toggle('wait', state.mode === 'card' && cardLockLeft > 0);
       if (arcadeBottom.dataset.stage !== String(stage)) {
         arcadeBottom.dataset.stage = String(stage);
         htpEl.textContent = stage === 0 ? '✦ HOW TO PLAY ✦' : `✦ STEP ${stage} OF 3 ✦`;
@@ -3183,7 +3195,7 @@
 
       if (state.mode === 'idle') {
         setExpression('idle');
-        setSpeech('Squeeze the real me!');
+        setSpeech("Hi, I'm Ppomo!");
         idlePromptText.textContent = state.faceDetected
           ? 'Squeeze the real Ppomo in front of you ↓'
           : 'Step in & squeeze the real Ppomo ↓';
@@ -3203,7 +3215,7 @@
         else setSpeech('almost!');
       } else if (endingSoon) {
         setExpression('puffing');
-        setSpeech('Done? Squeeze more!');
+        setSpeech('All done?');
       } else {
         setExpression(state.shownPuff > 0.6 ? 'puffing' : 'idle');
       }
