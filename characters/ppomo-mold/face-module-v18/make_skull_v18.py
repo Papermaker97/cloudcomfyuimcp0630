@@ -36,7 +36,10 @@ _A, _B, _ZC = k.pocket_section(-32.75, 2.3)
 BULGE_SIDE, BULGE_TOP, BULGE_BOT = (float(v) for v in os.environ.get("SKULL_BULGE", "1.6,1.6,1.6").split(","))
 P = dict(A=_A + 0.25 + BULGE_SIDE, top=_ZC + _B + 0.25 + BULGE_TOP, bot=_ZC - _B - 0.25 - BULGE_BOT, e=2.3)   # peak section
 Y_S = -16.0                                     # seam: long cup | short dome cap
-Y_BACK = -9.5                                   # v10 length
+# SKULL_CAP_EXT (mm): make the dome cap deeper. The back keeps the v10 end section (about 29 x 14) and runs
+# straight back by this much; the cup and the seam do not change, so only the cap is reprinted.
+CAP_EXT = float(os.environ.get("SKULL_CAP_EXT", "0"))
+Y_BACK = -9.5 + CAP_EXT                         # v10 length (+ the cap extension)
 Y_IN = Y_BACK - WALL                            # inside of the back wall = XIAO PCB end
 
 # ---- XIAO (21 x 17.8 x 1.2, USB-C 8.94 x 3.26)
