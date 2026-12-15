@@ -868,6 +868,7 @@
       paint-order: stroke fill;
       text-shadow: 0 3px 0 var(--plum);
       line-height: 1.1;
+      text-align: center;
     }
     #fomo-pick .pick-sub {
       font-size: clamp(12.5px, 1.8vmin, 15px);
@@ -1283,7 +1284,7 @@
       <div id="speech-bubble">Hi, I'm Ppomo!</div>
       <div id="celebrate-banner" data-wf="꽉 참 배너 (장식 PNG, 선택)">
         <div class="big-title">Ppomo is full!</div>
-        <div class="sub-title">All your FOMO safely puffed away</div>
+        <div class="sub-title">Ppomo is holding your FOMO</div>
       </div>
 
       <!-- Main UI Layer -->
@@ -1325,7 +1326,7 @@
 
       <!-- Squeeze-only flow: pick a FOMO -->
       <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸 · 기본/켜짐/선택됨">
-        <div class="pick-title">What gave you FOMO today?</div>
+        <div class="pick-title" id="pick-title">What gave you FOMO today?</div>
         <div class="pick-sub">Squeeze Ppomo when yours lights up</div>
         <div id="pick-grid"></div>
       </div>
@@ -1478,9 +1479,38 @@
       modalSince: 0,         // last touch inside the FOMO card window
       squeezeLogs: [],
       fomoLogs: [],
+      visit: 0,           // visitor number (persists), +1 on each new visit
+      visitSqueezes: 0,   // squeezes in the current visit
       timeline: new Float32Array(120),
       timelineIdx: 0,
     };
+
+    // Logs stay in this browser (localStorage) so a reload or crash during the show loses nothing.
+    // S still downloads them as CSV. Capped so storage never fills up.
+    const LOG_KEY = 'ppomo-logs-v1';
+    const LOG_CAP = 15000;
+    function saveLogs() {
+      if (state.squeezeLogs.length > LOG_CAP) state.squeezeLogs.splice(0, state.squeezeLogs.length - LOG_CAP);
+      if (state.fomoLogs.length > LOG_CAP) state.fomoLogs.splice(0, state.fomoLogs.length - LOG_CAP);
+      try {
+        localStorage.setItem(LOG_KEY, JSON.stringify({ visit: state.visit, squeezes: state.squeezeLogs, fomos: state.fomoLogs }));
+      } catch (e) { /* storage full or blocked: logs stay in memory */ }
+    }
+    (function loadLogs() {
+      try {
+        const d = JSON.parse(localStorage.getItem(LOG_KEY) || 'null');
+        if (d && Array.isArray(d.squeezes) && Array.isArray(d.fomos)) {
+          state.squeezeLogs = d.squeezes;
+          state.fomoLogs = d.fomos;
+          state.visit = Number(d.visit) || 0;
+        }
+      } catch (e) { /* bad or blocked storage: start empty */ }
+    })();
+    function startVisit() {
+      state.visit++;
+      state.visitSqueezes = 0;
+      saveLogs();
+    }
 
     // UI References
     const frameEl = document.getElementById('kiosk-frame');
@@ -2259,11 +2289,14 @@
       const durMs = Math.round(performance.now() - state.pressStartMs);
       state.squeezeLogs.push({
         ts: new Date().toISOString(),
+        visit: state.visit,
+        mode: state.mode,
         durationMs: durMs,
         peakHpa: Number(state.pressPeak.toFixed(1)),
         amount: Number(state.pressAmount.toFixed(2)),
         puffAfter: Number(state.puff.toFixed(3)),
       });
+      saveLogs();
       state.pressPeak = 0;
       state.pressAmount = 0;
       sound.release();
@@ -2289,14 +2322,17 @@
         else sound.squish();
         if (state.mode === 'card-next') {   // a squeeze on the card (after the lock) starts the next visitor right away
           state.puffAtStart = 0;
+          startVisit();
           state.mode = 'session';
           sound.land();
         } else if (state.mode === 'idle') {
+          startVisit();
           state.mode = 'session';
           sound.land();
         } else if (state.mode === 'leaking') {
           state.mode = 'session';
         }
+        if (state.mode === 'session') state.visitSqueezes++;   // only squeezes that puff Ppomo count
       }
       if (state.pressing) {
         state.lastActivityMs = now;
@@ -2521,6 +2557,7 @@
 
     const pickEl = document.getElementById('fomo-pick');
     const pickGrid = document.getElementById('pick-grid');
+    const pickTitleEl = document.getElementById('pick-title');
     const cdEl = document.getElementById('countdown');
     const cdNum = document.getElementById('cd-num');
     const cdCap = document.getElementById('cd-cap');
@@ -2550,6 +2587,12 @@
     // Ppomo previews each colour; a squeeze picks the lit one. Squeezes here do not puff Ppomo.
     function enterPick() {
       state.mode = 'pick';
+      const n = state.visitSqueezes;
+      pickTitleEl.replaceChildren();
+      if (n > 0) {   // two lines: the count, then the question
+        pickTitleEl.append(n > 1 ? `You squeezed me ${n} times!` : 'You squeezed me once!', document.createElement('br'));
+        pickTitleEl.append('What gave you FOMO?');
+      } else pickTitleEl.textContent = 'What gave you FOMO today?';
       state.puff = state.bestPuff;
       state.lastStep = Math.floor(state.puff * PUFF_STEPS);
       state.pickIdx = -1;
@@ -2596,9 +2639,10 @@
       state.customTint.set(item.color);
       bodyMat.color.copy(state.customTint);
       state.fomoLogs.push({
-        ts: new Date().toISOString(), type: item.id, label: item.label, badge: item.badge,
+        ts: new Date().toISOString(), visit: state.visit, squeezes: state.visitSqueezes, type: item.id, label: item.label, badge: item.badge,
         puffLevel: Number(state.bestPuff.toFixed(2)),
       });
+      saveLogs();
       sound.full();
       spawnParticles('heart', 10);
       setSpeech('Love it!');
@@ -2800,7 +2844,8 @@
       g.fillStyle = '#8E647D';
       g.font = '600 18px Fredoka, sans-serif';
       const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      g.fillText(`${item.badge}  •  puffed ${Math.round(state.bestPuff * 100)}%  •  ${dateStr}`, fx + 24, fy + 84);
+      const nSq = state.visitSqueezes;
+      g.fillText(`${item.badge}  •  ${nSq} squeeze${nSq === 1 ? '' : 's'}  •  ${dateStr}`, fx + 24, fy + 84);
 
       // Comfort message
       g.fillStyle = '#4A233A';
@@ -2925,13 +2970,18 @@
     // 10. CSV EXPORT & OPERATOR KEYBOARD SHORTCUTS
     // =========================================================================
     function saveCSV() {
-      const rows = ['kind,timestamp,detail1,detail2,detail3'];
+      // one header, every row has the same 10 columns (empty where it does not apply)
+      const rows = ['kind,timestamp,visit,mode,durationMs,peakHpa,amount,puff,fomo,squeezes'];
+      const v = (x) => (x === undefined || x === null ? '' : x);
       state.squeezeLogs.forEach((s) => {
-        rows.push(`squeeze,${s.ts},${s.durationMs}ms,peak=${s.peakHpa}hPa,amount=${s.amount}hPa·s,puff=${s.puffAfter}`);
+        rows.push(['squeeze', s.ts, v(s.visit), v(s.mode), s.durationMs, s.peakHpa, s.amount, s.puffAfter, '', ''].join(','));
       });
       state.fomoLogs.forEach((f) => {
-        rows.push(`fomo,${f.ts},${f.type},"${f.badge}",puff=${f.puffLevel}`);
+        rows.push(['fomo', f.ts, v(f.visit), '', '', '', '', f.puffLevel, f.type, v(f.squeezes)].join(','));
       });
+      const header = rows.shift();
+      rows.sort((a, b) => (a.split(',')[1] < b.split(',')[1] ? -1 : 1));   // time order
+      rows.unshift(header);
       const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
