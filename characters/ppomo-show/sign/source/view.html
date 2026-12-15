@@ -1,0 +1,16 @@
+<!doctype html><html><body style="margin:0;background:#fff">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+const q = new URLSearchParams(location.search); const file = q.get('f'); const tilt = +(q.get('tilt') || 0);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xffffff);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x998899, 1.2)); const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(-0.5, 0.8, 1); sc.add(dl);
+new STLLoader().load(file, (g) => {
+  g.computeBoundingBox(); const b = g.boundingBox; const c = new THREE.Vector3(); b.getCenter(c); g.translate(-c.x, -c.y, -c.z);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf4eef2, roughness: 0.45 })); m.rotation.x = -tilt; sc.add(m);
+  const w = b.max.x - b.min.x, h = b.max.y - b.min.y; const s = Math.max(w / innerWidth, h / innerHeight) * 1.1;
+  const cam = new THREE.OrthographicCamera(-innerWidth * s / 2, innerWidth * s / 2, innerHeight * s / 2, -innerHeight * s / 2, -1000, 1000); cam.position.z = 500;
+  r.render(sc, cam); document.title = 'done';
+});
+</script></body></html>
