@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Ppomo</title>
+<!-- iPad info page for the ITP Winter Show booth. Written with help from Claude. -->
+<!-- Media slots: put files next to this page. A missing file just hides its slot.
+     video/howto.mp4          the 15–20 s how-to loop (4 shots: stand, squeeze, pick, card)
+     img/photo-ppomo.jpg      a real photo of Ppomo (shown in the hero if there is no video)
+     img/cast-1-clear.jpg, img/cast-2-cyan.jpg, img/cast-3-pink.jpg, img/mold.jpg, img/skull-print.jpg -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FFEBF6;
+    --card: #FFFFFF;
+    --pink: #FF9ECE;
+    --pink-deep: #FF6EB4;
+    --pink-hot: #FF5EA8;
+    --pink-pale: #FFE8F4;
+    --plum: #4A233A;
+    --cocoa: #6D3B56;
+    --muted: #8E647D;
+    --line: #F6CFE3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+    color: var(--plum);
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(255,255,255,.75) 2.2px, transparent 2.4px);
+    background-size: 26px 26px;
+    font-size: 19px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* top bar with section chips */
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(255, 235, 246, .92);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--line);
+  }
+  nav .row {
+    max-width: 860px; margin: 0 auto; padding: 10px 20px;
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  }
+  nav .row::-webkit-scrollbar { display: none; }
+  nav a {
+    flex: none; text-decoration: none; color: var(--plum);
+    font-weight: 600; font-size: 16px;
+    padding: 8px 14px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--line);
+  }
+  nav a.on { background: var(--pink-hot); border-color: var(--pink-hot); color: #fff; }
+
+  header { text-align: center; padding: 34px 0 10px; }
+  header .logo { width: min(420px, 78%); height: auto; display: block; margin: 0 auto 8px; }
+  header h1 { font-size: 30px; margin: 6px 0 0; font-weight: 600; }
+
+  .hero {
+    margin: 22px 0 6px; border-radius: 28px; overflow: hidden;
+    background: #fff; border: 3px solid var(--line);
+    box-shadow: 0 10px 30px rgba(255, 110, 180, .18);
+    aspect-ratio: 4 / 3; display: grid; place-items: center;
+  }
+  .hero video, .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero img.kv { object-fit: contain; background: #FFF6EC; }
+
+  section { scroll-margin-top: 70px; }
+  .card {
+    background: var(--card); border-radius: 28px; padding: 26px 28px;
+    margin: 22px 0; border: 3px solid var(--line);
+    box-shadow: 0 6px 18px rgba(255, 110, 180, .10);
+  }
+  h2 {
+    margin: 0 0 12px; font-size: 28px; font-weight: 700; color: var(--pink-hot);
+  }
+  h3 { margin: 18px 0 6px; font-size: 21px; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  .big { font-size: 23px; font-weight: 600; line-height: 1.4; }
+  .note { color: var(--muted); font-size: 16px; }
+  b, strong { font-weight: 600; }
+
+  ol.steps { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: s; display: grid; gap: 12px; }
+  ol.steps li {
+    counter-increment: s; position: relative; padding: 12px 16px 12px 62px;
+    background: var(--pink-pale); border-radius: 20px; min-height: 56px;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--pink-hot); color: #fff; font-weight: 700; font-size: 20px;
+    display: grid; place-items: center;
+  }
+  ol.steps li b { display: block; font-size: 20px; }
+
+  ul.rules { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+  ul.rules li { padding: 12px 16px; border-radius: 18px; background: #FFF6FB; border: 2px dashed var(--line); }
+
+  .quote {
+    margin: 12px 0; padding: 16px 20px; border-radius: 22px 22px 22px 6px;
+    background: var(--pink-pale); font-size: 21px; font-weight: 500;
+  }
+  .callout {
+    margin: 16px 0 4px; padding: 16px 20px; border-radius: 20px;
+    background: var(--plum); color: #fff; font-weight: 500;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 16px; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 14px; }
+  .flow span { padding: 7px 12px; border-radius: 14px; background: #FFF6FB; border: 2px solid var(--line); font-weight: 600; font-size: 16px; }
+  .flow i { font-style: normal; color: var(--pink-hot); font-weight: 700; }
+
+  figure { margin: 14px 0 0; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 18px; border: 2px solid var(--line); background: #fff; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+  .refs { font-size: 14px; color: var(--muted); }
+  .refs li { margin-bottom: 4px; }
+  footer { text-align: center; color: var(--muted); font-size: 16px; padding-top: 10px; }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; }
+    .card { padding: 20px 18px; }
+    h2 { font-size: 24px; }
+    .big { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<nav><div class="row" id="navrow">
+  <a href="#play">How to play</a>
+  <a href="#what">What is Ppomo</a>
+  <a href="#why">Why a toy</a>
+  <a href="#collect">Collecting FOMO</a>
+  <a href="#sense">How it senses</a>
+  <a href="#make">Making</a>
+  <a href="#next">What's next</a>
+</div></nav>
+
+<div class="wrap">
+  <header id="top">
+    <img class="logo" src="img/logo.png" alt="PPOMO" />
+    <h1>A squishy companion that collects your FOMO.</h1>
+  </header>
+
+  <div class="hero" id="hero">
+    <video id="howto" src="video/howto.mp4" autoplay muted loop playsinline preload="auto"></video>
+  </div>
+
+  <section id="play" class="card">
+    <h2>How to play</h2>
+    <ol class="steps">
+      <li><b>Stand in front of the screen.</b>Ppomo appears on your head.</li>
+      <li><b>Puff up Ppomo.</b>Squeeze the real Ppomo again and again. The one on your head grows.</li>
+      <li><b>Pick your FOMO.</b>Squeeze when yours lights up.</li>
+      <li><b>Get your photo card.</b>Scan the QR to keep it.</li>
+    </ol>
+  </section>
+
+  <section id="what" class="card">
+    <h2>What is Ppomo?</h2>
+    <p class="big">FOMO grows in your head, where nobody can see it. Ppomo gives it a body you can hold.</p>
+    <p>I started this after moving from Korea to New York, from art to tech, from my twenties to my thirties. One idea stayed with me: <strong>making a scary thing cute makes it easier to hold.</strong></p>
+    <ul class="rules">
+      <li><b>Ppomo holds your FOMO.</b> It doesn't eat it, so calm days are good days too.</li>
+      <li><b>It notices, then asks.</b> It never decides for you what you feel.</li>
+      <li><b>It never gets sad or angry.</b> Not squeezing it is fine too.</li>
+    </ul>
+  </section>
+
+  <section id="why" class="card">
+    <h2>Why a squishy toy?</h2>
+    <p class="big">FOMO is abstract and hard to measure day to day. But anxiety already shows up in our hands.</p>
+    <p>We click keycaps, squeeze stress balls, and carry squishy toys everywhere.</p>
+    <ul class="rules">
+      <li>People fidget to calm and focus themselves. <span class="note">(Karlesky &amp; Isbister, 2016)</span></li>
+      <li>Under stress, most people press harder on their keyboards. <span class="note">(Hernandez et al., CHI 2014)</span></li>
+    </ul>
+    <h3>And people keep a character close.</h3>
+    <p>Nobody carries a gadget for months, but people carry the characters they love. Cute toys aren't just for kids anymore: more than half of US toy sales now come from adult-only households <span class="note">(Circana, 2026)</span>, and Sanrio's core fans are young women in big cities.</p>
+    <div class="callout">So Ppomo is a character first, with a sensor hidden inside.</div>
+  </section>
+
+  <section id="collect" class="card">
+    <h2>How Ppomo collects FOMO</h2>
+    <ol class="steps">
+      <li><b>Your hands log it.</b>When FOMO hits, you squeeze. Ppomo records when and how hard.</li>
+      <li><b>Ppomo asks.</b>Your Ppomo agent checks in, and you answer within six kinds of FOMO. Squeezes just for fun get sorted out in the conversation.</li>
+      <li><b>Patterns appear.</b>Over time, your squeezes and your answers show which FOMO comes, and when.</li>
+    </ol>
+    <div class="quote">“You seemed really stressed on Tuesday at 2pm. What happened?”</div>
+    <div class="callout">Nobody opens an app every time FOMO hits. But your hands already reach for something soft. The squeeze starts the conversation.</div>
+    <h3>The six FOMOs</h3>
+    <div class="chips">
+      <span class="chip" style="background:#FFB3D6;color:#4A233A">🎓 Career</span>
+      <span class="chip" style="background:#9BEEDB;color:#4A233A">☕ Plans &amp; Hangouts</span>
+      <span class="chip" style="background:#465A9E;color:#fff">🤖 New AI / Tech</span>
+      <span class="chip" style="background:#7CCBFF;color:#4A233A">✈️ Trips</span>
+      <span class="chip" style="background:#FF5EA8;color:#fff">💗 Love</span>
+      <span class="chip" style="background:#8E5CFF;color:#fff">🐷 Stocks</span>
+    </div>
+    <h3>Tonight's booth is the short version.</h3>
+    <p>Squeeze to fill Ppomo, pick your FOMO, and take the moment home as a photo card.</p>
+  </section>
+
+  <section id="sense" class="card">
+    <h2>How it senses</h2>
+    <div class="flow">
+      <span>Squeeze</span><i>→</i><span>Air pressure inside</span><i>→</i><span>BMP280 sensor</span><i>→</i><span>XIAO nRF52840</span><i>→</i><span>Bluetooth, 50× a second</span><i>→</i><span>Ppomo grows</span>
+    </div>
+    <p>The whole silicone body is one air bag, so a squeeze anywhere counts. The face is a plug that seals the body and holds the electronics. Pull it out to charge it.</p>
+    <figure><img src="img/skull.jpg" alt="The skull module: face, deep cup and lid with USB-C" /><figcaption>The skull: the face, a deep cup for the sensor, board and battery, and a lid with USB-C.</figcaption></figure>
+    <figure><img src="img/wiring.jpg" alt="Wiring diagram" /><figcaption>Wiring: BMP280 and LiPo battery on a XIAO nRF52840.</figcaption></figure>
+  </section>
+
+  <section id="make" class="card">
+    <h2>Making Ppomo</h2>
+    <ul class="rules">
+      <li><b>Cast three times</b> in Ecoflex 00-30: clear, then cyan, then the final clear pink.</li>
+      <li><b>A squeaker</b> lets the body breathe and gives a real squeak in your hands.</li>
+      <li><b>The skull:</b> one 3D-printed shell for the sensor, board and battery, sealed behind the face.</li>
+    </ul>
+    <div class="grid">
+      <figure class="opt"><img src="img/cast-1-clear.jpg" alt="Cast 1, clear" /><figcaption>Cast 1: clear</figcaption></figure>
+      <figure class="opt"><img src="img/cast-2-cyan.jpg" alt="Cast 2, cyan" /><figcaption>Cast 2: cyan</figcaption></figure>
+      <figure class="opt"><img src="img/cast-3-pink.jpg" alt="Cast 3, pink" /><figcaption>Cast 3: the final pink</figcaption></figure>
+      <figure class="opt"><img src="img/mold.jpg" alt="The mold" /><figcaption>The printed mold</figcaption></figure>
+      <figure class="opt"><img src="img/skull-print.jpg" alt="The printed skull" /><figcaption>The printed skull</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="next" class="card">
+    <h2>What's next</h2>
+    <ul class="rules">
+      <li>A Ppomo that records your squeezes all day, on the go.</li>
+      <li>The Ppomo agent that checks in and asks.</li>
+      <li>Ppomo on Instagram: <b>@[handle]</b></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:20px">References</h2>
+    <ul class="refs">
+      <li>Karlesky, M. &amp; Isbister, K. (2016). Understanding Fidget Widgets: Exploring the Design Space of Embodied Self-Regulation. NordiCHI.</li>
+      <li>Hernandez, J., Paredes, P., Roseway, A. &amp; Czerwinski, M. (2014). Under Pressure: Sensing Stress of Computer Users. CHI.</li>
+      <li>Circana (2026). US toy industry, first half 2026: adult-only households.</li>
+      <li>Sanrio (2026). Integrated Report: China.</li>
+    </ul>
+  </section>
+
+  <footer>[Your name] · ITP Winter Show 2026 · [Instagram / site]</footer>
+</div>
+
+<script>
+  // Hero: the how-to video if present; otherwise a real photo; otherwise the on-screen Ppomo.
+  (function () {
+    const hero = document.getElementById('hero');
+    const v = document.getElementById('howto');
+    function fallback() {
+      if (!hero.contains(v)) return;
+      v.remove();
+      const img = new Image();
+      img.alt = 'Ppomo';
+      img.onload = () => hero.appendChild(img);
+      img.onerror = () => { const kv = new Image(); kv.className = 'kv'; kv.alt = 'Ppomo'; kv.src = 'img/ppomo-screen.jpg'; hero.style.aspectRatio = '1 / 1'; hero.style.maxWidth = '560px'; hero.style.marginInline = 'auto'; hero.appendChild(kv); };
+      img.src = 'img/photo-ppomo.jpg';
+    }
+    v.addEventListener('error', fallback);
+    const src = v.querySelector('source') || v;
+    src.addEventListener('error', fallback);
+    // some browsers don't fire error on a 404 video; check after a moment
+    setTimeout(() => { if (v.readyState === 0 && v.networkState === 3) fallback(); }, 2500);
+    fetch('video/howto.mp4', { method: 'HEAD' }).then(r => { if (!r.ok) fallback(); }).catch(() => {});
+  })();
+
+  // Photos not added yet are hidden instead of showing a broken image.
+  document.querySelectorAll('figure img').forEach(img => {
+    const hide = () => { img.closest('figure').style.display = 'none'; };
+    if (img.complete && img.naturalWidth === 0) hide();
+    img.addEventListener('error', hide);
+  });
+
+  // Highlight the section you're reading in the top bar.
+  const links = [...document.querySelectorAll('nav a')];
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      const on = links.find(a => a.classList.contains('on'));
+      if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+
+  // Left alone for 60 s, go back to the top so the next visitor starts at "How to play".
+  let idle;
+  function bump() { clearTimeout(idle); idle = setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 60000); }
+  ['touchstart', 'scroll', 'mousemove', 'keydown'].forEach(ev => addEventListener(ev, bump, { passive: true }));
+  bump();
+</script>
+</body>
+</html>
