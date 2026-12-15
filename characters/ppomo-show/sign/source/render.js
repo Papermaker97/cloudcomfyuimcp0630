@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.resolve('out');
+const root = path.resolve(process.argv[2]||'out');
 const srv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); } else { s.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); s.end(d); } }); }).listen(8791);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
@@ -9,7 +9,7 @@ const srv = http.createServer((q, s) => { const f = path.join(root, decodeURICom
   for (const [f, tilt, w, h, out] of jobs) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.goto(`http://localhost:8791/view.html?f=${f}&tilt=${tilt}`); await p.waitForFunction(() => document.title === 'done', null, { timeout: 120000 });
-    await p.screenshot({ path: 'out/' + out }); await p.close();
+    await p.screenshot({ path: path.join(root, out) }); await p.close();
   }
   await b.close(); srv.close();
 })();
