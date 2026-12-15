@@ -179,7 +179,7 @@
 
     /* ---- Portrait Display (9:16 Monitor): ARCADE CABINET LAYOUT ---- */
     #arcade-top, #arcade-bottom { display: none; }
-    @media (max-aspect-ratio: 10/16) {
+    @media (max-aspect-ratio: 3/4) {   /* any portrait screen, also with browser bars / a taskbar taking some height */
       #app-shell {
         padding: 2.2vh 3.4vw 2.4vh;
         flex-direction: column;
@@ -209,7 +209,6 @@
       /* Compact logo so camera stage gets maximum space */
       #arcade-top .marquee-logo {
         width: 34vw;
-        max-width: 320px;
         height: auto;
         display: block;
         filter: drop-shadow(0 4px 0 rgba(74, 35, 58, 0.16));
@@ -248,7 +247,7 @@
       /* Central Mirror Frame */
       #kiosk-frame {
         flex: none;
-        width: min(92vw, calc(68vh * var(--stage-ar, 1)));
+        width: min(92vw, calc(54vh * var(--stage-ar, 1)));
         min-width: 0;
         height: auto;
         aspect-ratio: var(--stage-ar, 1);
@@ -1219,6 +1218,13 @@
     #speech-bubble.side-r::after { left: -12px; top: 50%; bottom: auto; margin-top: -8px; transform: rotate(135deg); }
     #speech-bubble.side-l::after { left: auto; right: -12px; top: 50%; bottom: auto; margin-top: -8px; transform: rotate(-45deg); }
     #speech-bubble.crown::after { display: none; }
+    /* UX v5: the FOMO panel takes less of the mirror (2 rows of 3), the QR is bigger and its box fits it */
+    #pick-grid { grid-template-columns: 1fr 1fr 1fr; max-width: 620px; gap: 8px; }
+    .pick-chip { min-height: 52px; padding: 8px 9px 11px 8px; gap: 6px; }
+    #fomo-pick { padding-top: 14px; gap: 6px; }
+    .qr-col { width: auto; padding: 12px 22px 12px 40px; }
+    .qr-box img { width: 150px; height: 150px; }
+    .qr-box { font-size: 14px; }
   </style>
 </head>
 <body>
@@ -3015,7 +3021,7 @@
       fxCanvas.height = h;
       // The buttons, banners and the FOMO window were sized for a ~540 px wide frame: on a big screen
       // scale them up with the frame (CSS zoom), so kids can read and tap them.
-      uiZoom = Math.max(1, Math.min(2.4, w / 540));
+      uiZoom = Math.max(1, Math.min(5, w / 540));   // up to a 4K portrait screen at 100% scaling
       for (const el of zoomEls) el.style.zoom = String(uiZoom);
     }
     let uiZoom = 1;
