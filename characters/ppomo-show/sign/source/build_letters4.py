@@ -8,7 +8,7 @@ from skimage.color import rgb2hsv
 import trimesh, manifold3d as mf
 
 SIGN_W = float(os.environ.get('SIGN_LETTERS_MM', '450'))   # the 5 letters together, mm
-BASE, DOME = 2.0, 8.0                                      # edge height + rise along each stroke's middle (10 mm)
+BASE, DOME = 2.0, 11.0                                     # edge height + rise along each stroke's middle (13 mm)
 UP = 6
 NAMES = ['1_P_pink', '2_P_purple', '3_O_blue', '4_M_pink', '5_O_mint']
 FRONT_OF = {1: [2], 3: [2], 4: [3], 5: [4]}                # who covers whom in the logo (the back one goes under)

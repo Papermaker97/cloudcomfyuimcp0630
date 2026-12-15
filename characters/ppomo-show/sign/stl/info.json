@@ -5,13 +5,13 @@
    "size_mm": [
     105.8,
     126.1,
-    10.0
+    13.0
    ],
-   "volume_cm3": 63.8,
+   "volume_cm3": 81.6,
    "watertight": true,
    "winding_ok": true,
    "triangles": 121310,
-   "slivers_lt5deg_pct": 4.02,
+   "slivers_lt5deg_pct": 4.27,
    "holes": 1,
    "pos_mm": [
     -0.1,
@@ -22,13 +22,13 @@
    "size_mm": [
     93.5,
     131.5,
-    10.0
+    13.0
    ],
-   "volume_cm3": 56.5,
+   "volume_cm3": 72.3,
    "watertight": true,
    "winding_ok": true,
    "triangles": 112266,
-   "slivers_lt5deg_pct": 4.85,
+   "slivers_lt5deg_pct": 5.04,
    "holes": 1,
    "pos_mm": [
     81.0,
@@ -39,13 +39,13 @@
    "size_mm": [
     110.1,
     124.2,
-    10.0
+    13.0
    ],
-   "volume_cm3": 72.7,
+   "volume_cm3": 93.3,
    "watertight": true,
    "winding_ok": true,
    "triangles": 134848,
-   "slivers_lt5deg_pct": 4.03,
+   "slivers_lt5deg_pct": 4.35,
    "holes": 1,
    "pos_mm": [
     148.5,
@@ -56,13 +56,13 @@
    "size_mm": [
     119.4,
     132.8,
-    10.0
+    13.0
    ],
-   "volume_cm3": 87.9,
+   "volume_cm3": 112.5,
    "watertight": true,
    "winding_ok": true,
    "triangles": 194958,
-   "slivers_lt5deg_pct": 6.52,
+   "slivers_lt5deg_pct": 6.7,
    "holes": 0,
    "pos_mm": [
     238.9,
@@ -73,13 +73,13 @@
    "size_mm": [
     105.2,
     126.0,
-    10.0
+    13.0
    ],
-   "volume_cm3": 75.7,
+   "volume_cm3": 97.1,
    "watertight": true,
    "winding_ok": true,
    "triangles": 136298,
-   "slivers_lt5deg_pct": 4.44,
+   "slivers_lt5deg_pct": 4.76,
    "holes": 1,
    "pos_mm": [
     344.7,
