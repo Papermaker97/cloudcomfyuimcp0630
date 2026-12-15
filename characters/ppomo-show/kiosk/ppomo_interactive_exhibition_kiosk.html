@@ -1207,12 +1207,18 @@
     .card-again.show { opacity: 1; animation: arcadePulse 1.35s ease-in-out infinite; }
     /* UX v3: each message lives in one place.
        bubble = Ppomo's own reaction, bottom line = what to do now, frame = only the live UI (pick, number, card). */
-    #idle-prompt, .card-text, .card-again, #countdown .cap, #fomo-pick .pick-sub, .pick-chip .pick-num { display: none !important; }
+    /* UX v4: the player's instruction sits in the frame where they look; the bottom panel is the map + the call for newcomers */
+    .card-text, .card-again, #countdown .cap, .pick-chip .pick-num { display: none !important; }
+    #arcade-bottom .blink.off { visibility: hidden; }
+    #idle-prompt.warn { background: linear-gradient(180deg, #FFFFFF 0%, #FFE0EC 100%); animation: meterEnding 0.6s ease-in-out infinite; }
     .brand-pill { visibility: hidden; }              /* the logo is right above; the pill only carries status for the operator */
     body.operator .brand-pill { visibility: visible; }
     #speech-bubble.quiet { opacity: 0 !important; }
     #arcade-bottom .blink.wait { animation: none; }
     #arcade-bottom .blink.nudge { animation: cardNudge 0.4s ease; }
+    #speech-bubble.side-r::after { left: -12px; top: 50%; bottom: auto; margin-top: -8px; transform: rotate(135deg); }
+    #speech-bubble.side-l::after { left: auto; right: -12px; top: 50%; bottom: auto; margin-top: -8px; transform: rotate(-45deg); }
+    #speech-bubble.crown::after { display: none; }
   </style>
 </head>
 <body>
@@ -1314,7 +1320,7 @@
       <!-- Squeeze-only flow: pick a FOMO -->
       <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸 · 기본/켜짐/선택됨">
         <div class="pick-title">What gave you FOMO today?</div>
-        <div class="pick-sub">✦ Squeeze Ppomo when yours lights up ✦</div>
+        <div class="pick-sub">Squeeze Ppomo when yours lights up</div>
         <div id="pick-grid"></div>
       </div>
 
@@ -1345,9 +1351,9 @@
     <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
       <div class="htp">✦ HOW TO PLAY ✦</div>
       <div class="steps">
-        <div class="step wf-rel" data-wf="단계 1"><b>1</b>Squeeze Ppomo big</div>
-        <div class="step wf-rel" data-wf="단계 2"><b>2</b>Squeeze to pick your FOMO</div>
-        <div class="step wf-rel" data-wf="단계 3"><b>3</b>Pose &amp; scan your card</div>
+        <div class="step wf-rel" data-wf="단계 1"><b>1</b>Puff up Ppomo</div>
+        <div class="step wf-rel" data-wf="단계 2"><b>2</b>Pick your FOMO</div>
+        <div class="step wf-rel" data-wf="단계 3"><b>3</b>Get your photo card</div>
       </div>
       <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
@@ -1404,9 +1410,10 @@
     const AUTO_PICK_IDLE_MS = 5000;
     const PICK_STEP_MS = 1500;      // each FOMO chip stays lit this long; squeeze to pick the lit one
     const PICK_LOOPS = 3;
+    const PICK_READ_MS = 1500;     // the chips are shown this long before the light starts (time to read them)
     const PICK_GRACE_MS = 400;      // a squeeze this soon after the light moved picks the chip before (reaction time)
     const AUTO_PICK_WARN_MS = 2000; // resting this long after puffing enough: "Done?" warning before the pick           // nobody picks for this many rounds: back to the start
-    const CARD_LOCK_MS = 8000;      // the card stays at least this long (time to scan) before a squeeze restarts
+    const CARD_LOCK_MS = 15000;      // the card stays at least this long (time to scan) before a squeeze restarts
     const CARD_MS = 30000;          // then back to the start by itself
     const LEAK_DELAY_MS = 6500;
     const LEAVE_DELAY_MS = 14000;
@@ -2543,8 +2550,8 @@
       state.pickPrevIdx = -1;
       state.pickLitAt = 0;
       state.pickLoops = 0;
-      state.pickNext = 0;
-      state.pickArmedAt = performance.now() + 900;   // a squeeze still going on from puffing does not count
+      state.pickNext = performance.now() + PICK_READ_MS;
+      state.pickArmedAt = state.pickNext;   // nothing is lit yet, so nothing can be picked
       pickChips.forEach((c) => c.classList.remove('lit', 'chosen'));
       pickEl.classList.add('open');
       setSpeech('Which FOMO?');
@@ -2554,7 +2561,7 @@
       state.pickPrevIdx = state.pickIdx;
       state.pickLitAt = now;
       state.pickIdx = (state.pickIdx + 1) % FOMO_TYPES.length;
-      if (state.pickIdx === 0 && state.pickNext) state.pickLoops++;
+      if (state.pickIdx === 0 && state.pickPrevIdx === FOMO_TYPES.length - 1) state.pickLoops++;   // one full round done
       if (state.pickLoops >= PICK_LOOPS) { backToIdle(); sound.leave(); return; }
       pickChips.forEach((c) => c.classList.remove('lit'));
       const chip = pickChips[state.pickIdx];
@@ -2900,6 +2907,7 @@
     }
     function cardSqueeze(now) {
       if (now - state.cardSince < CARD_LOCK_MS) {
+        state.lockNudgeUntil = now + 2500;
         blinkEl.classList.remove('nudge'); void blinkEl.offsetWidth; blinkEl.classList.add('nudge');
         return;
       }
@@ -3165,7 +3173,6 @@
       // UI & Expression Sync
       const inSession = state.mode !== 'idle';
       idleDome.classList.toggle('hidden', inSession);
-      idlePrompt.classList.toggle('hidden', inSession);
       puffMeter.classList.toggle('visible', inSession && !afterPuff);
       const endingSoon = state.mode === 'session' && !state.pressing && state.bestPuff >= AUTO_PICK_MIN
         && now - state.lastActivityMs > AUTO_PICK_WARN_MS;
@@ -3176,17 +3183,25 @@
       const cardLockLeft = state.mode === 'card' ? CARD_LOCK_MS - (now - state.cardSince) : 0;
       const stage = state.mode === 'idle' ? 0 : state.mode === 'pick' ? 2
         : (state.mode === 'countdown' || state.mode === 'card') ? 3 : 1;
+      // bottom line: only for someone who is not playing yet (idle, or the card is up and can be replaced)
+      const lockNudge = state.mode === 'card' && cardLockLeft > 0 && now < (state.lockNudgeUntil || 0);
       const line = stage === 0 ? '▶ SQUEEZE THE REAL PPOMO TO START ◀'
-        : stage === 1 ? (endingSoon ? 'Squeeze more, or rest to pick your FOMO' : 'Squeeze to puff Ppomo up!')
-        : stage === 2 ? 'Squeeze when your FOMO lights up'
-        : state.mode === 'countdown' ? 'Pose with your Ppomo!'
-        : cardLockLeft > 0 ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '▶ SQUEEZE PPOMO TO PLAY AGAIN ◀';
-      blinkEl.classList.toggle('wait', state.mode === 'card' && cardLockLeft > 0);
+        : state.mode === 'card' && cardLockLeft <= 0 ? '▶ NEXT PLAYER: SQUEEZE PPOMO ◀'
+        : lockNudge ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '';
+      blinkEl.classList.toggle('off', !line);
+      blinkEl.classList.toggle('wait', lockNudge);
+      // the player's line, in the frame above the meter
+      const hint = state.mode === 'leaking' ? 'Ppomo is shrinking! Squeeze to keep going'
+        : endingSoon ? 'Squeeze more, or rest to pick your FOMO'
+        : state.mode === 'session' ? 'Keep squeezing to fill Ppomo up!' : '';
+      idlePrompt.classList.toggle('hidden', !hint);
+      idlePrompt.classList.toggle('warn', endingSoon || state.mode === 'leaking');
+      if (hint && idlePromptText.textContent !== hint) idlePromptText.textContent = hint;
       if (arcadeBottom.dataset.stage !== String(stage)) {
         arcadeBottom.dataset.stage = String(stage);
         htpEl.textContent = stage === 0 ? '✦ HOW TO PLAY ✦' : `✦ STEP ${stage} OF 3 ✦`;
       }
-      if (blinkEl.textContent !== line) blinkEl.textContent = line;
+      if (line && blinkEl.textContent !== line) blinkEl.textContent = line;
 
       const filledCount = Math.round(state.shownPuff * PUFF_STEPS);
       for (let i = 0; i < PUFF_STEPS; i++) {
@@ -3196,9 +3211,6 @@
       if (state.mode === 'idle') {
         setExpression('idle');
         setSpeech("Hi, I'm Ppomo!");
-        idlePromptText.textContent = state.faceDetected
-          ? 'Squeeze the real Ppomo in front of you ↓'
-          : 'Step in & squeeze the real Ppomo ↓';
         // Blink animation in idle
         const blinkCycle = (now * 0.001) % 3.8;
         const eyeY = blinkCycle > 3.65 ? 0.12 : 1.08;
@@ -3270,13 +3282,19 @@
         const fw = frameEl.clientWidth;
         const bh = speechBubble.getBoundingClientRect().height, bw = speechBubble.getBoundingClientRect().width;
         const above = (1 - state.ppomoBox.y1) / 2 * fh - bh - 14 * uiZoom;
-        // no room above Ppomo (it sits at the top of the frame): put the bubble under it, never over it
-        const below = above < 64 * uiZoom;
-        const top = below ? (1 - state.ppomoBox.y0) / 2 * fh + 14 * uiZoom : above;
-        speechBubble.classList.toggle('below', below);
+        // Ppomo sits on the visitor's head, so under it is their face: never put the bubble there.
+        // No room above -> beside Ppomo (right, else left); no room there either -> at the top, over Ppomo's crown.
+        const pL = (state.ppomoBox.x0 + 1) / 2 * fw, pR = (state.ppomoBox.x1 + 1) / 2 * fw;
+        const pMid = (1 - (state.ppomoBox.y0 + state.ppomoBox.y1) / 2) / 2 * fh;
+        const gap = 14 * uiZoom;
+        let side = '', top, cx;
+        if (above >= 64 * uiZoom) { top = above; cx = (pL + pR) / 2; }
+        else if (fw - pR >= bw + gap + 8) { side = 'side-r'; top = pMid - bh / 2; cx = pR + gap + bw / 2; }
+        else if (pL >= bw + gap + 8) { side = 'side-l'; top = pMid - bh / 2; cx = pL - gap - bw / 2; }
+        else { side = 'crown'; top = 64 * uiZoom; cx = (pL + pR) / 2; }
+        speechBubble.classList.remove('below');
+        ['side-r', 'side-l', 'crown'].forEach((c) => speechBubble.classList.toggle(c, c === side));
         speechBubble.style.top = `${Math.max(64 * uiZoom, Math.min(top, fh - bh - 10 * uiZoom)) / uiZoom}px`;
-        // follow Ppomo left/right, kept inside the frame
-        const cx = (state.ppomoBox.x0 + state.ppomoBox.x1 + 2) / 4 * fw;
         speechBubble.style.left = `${Math.max(bw / 2 + 8, Math.min(cx, fw - bw / 2 - 8)) / uiZoom}px`;
       }
 
