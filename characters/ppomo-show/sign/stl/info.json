@@ -5,16 +5,16 @@
    "size_mm": [
     105.8,
     126.1,
-    21.0
+    21.3
    ],
    "volume_cm3": 26.7,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 118134,
-   "slivers_lt5deg_pct": 6.03,
+   "triangles": 169284,
+   "slivers_lt5deg_pct": 0.72,
    "holes": 1,
    "wall_mm": 2.0,
-   "solid_volume_cm3": 127.4,
+   "solid_volume_cm3": 133.5,
    "pos_mm": [
     -0.1,
     -130.3
@@ -24,16 +24,16 @@
    "size_mm": [
     93.5,
     131.5,
-    21.0
+    18.8
    ],
-   "volume_cm3": 24.2,
+   "volume_cm3": 23.0,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 110192,
-   "slivers_lt5deg_pct": 6.79,
+   "triangles": 149502,
+   "slivers_lt5deg_pct": 0.33,
    "holes": 1,
    "wall_mm": 2.0,
-   "solid_volume_cm3": 105.8,
+   "solid_volume_cm3": 99.0,
    "pos_mm": [
     81.0,
     -132.9
@@ -43,16 +43,16 @@
    "size_mm": [
     110.1,
     124.2,
-    21.0
+    20.7
    ],
-   "volume_cm3": 30.1,
+   "volume_cm3": 30.3,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 127630,
-   "slivers_lt5deg_pct": 6.08,
+   "triangles": 183584,
+   "slivers_lt5deg_pct": 0.95,
    "holes": 1,
    "wall_mm": 2.0,
-   "solid_volume_cm3": 146.0,
+   "solid_volume_cm3": 148.2,
    "pos_mm": [
     148.5,
     -130.1
@@ -62,16 +62,16 @@
    "size_mm": [
     119.4,
     132.8,
-    21.0
+    22.1
    ],
-   "volume_cm3": 37.1,
+   "volume_cm3": 38.2,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 185388,
-   "slivers_lt5deg_pct": 7.17,
+   "triangles": 249104,
+   "slivers_lt5deg_pct": 1.04,
    "holes": 0,
    "wall_mm": 2.0,
-   "solid_volume_cm3": 175.6,
+   "solid_volume_cm3": 189.5,
    "pos_mm": [
     238.9,
     -132.8
@@ -81,16 +81,16 @@
    "size_mm": [
     105.2,
     126.0,
-    21.0
+    20.9
    ],
-   "volume_cm3": 30.9,
+   "volume_cm3": 31.0,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 130716,
-   "slivers_lt5deg_pct": 6.32,
+   "triangles": 190706,
+   "slivers_lt5deg_pct": 1.07,
    "holes": 1,
    "wall_mm": 2.0,
-   "solid_volume_cm3": 152.6,
+   "solid_volume_cm3": 157.2,
    "pos_mm": [
     344.7,
     -132.8
