@@ -1,0 +1,100 @@
+{
+ "mm_per_px": 0.13138686131386862,
+ "letters": {
+  "1_P_pink": {
+   "size_mm": [
+    105.8,
+    126.1,
+    21.3
+   ],
+   "volume_cm3": 48.9,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 169682,
+   "slivers_lt5deg_pct": 0.57,
+   "holes": 1,
+   "wall_mm": 1.2,
+   "solid_volume_cm3": 133.5,
+   "pos_mm": [
+    -0.1,
+    -130.3
+   ]
+  },
+  "2_P_purple": {
+   "size_mm": [
+    93.5,
+    131.5,
+    18.8
+   ],
+   "volume_cm3": 36.9,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 149354,
+   "slivers_lt5deg_pct": 0.33,
+   "holes": 1,
+   "wall_mm": 1.2,
+   "solid_volume_cm3": 99.0,
+   "pos_mm": [
+    81.0,
+    -132.9
+   ]
+  },
+  "3_O_blue": {
+   "size_mm": [
+    110.1,
+    124.2,
+    20.7
+   ],
+   "volume_cm3": 55.4,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 184218,
+   "slivers_lt5deg_pct": 0.67,
+   "holes": 1,
+   "wall_mm": 1.2,
+   "solid_volume_cm3": 148.2,
+   "pos_mm": [
+    148.5,
+    -130.1
+   ]
+  },
+  "4_M_pink": {
+   "size_mm": [
+    119.4,
+    132.8,
+    22.1
+   ],
+   "volume_cm3": 72.6,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 245704,
+   "slivers_lt5deg_pct": 0.77,
+   "holes": 0,
+   "wall_mm": 1.2,
+   "solid_volume_cm3": 189.5,
+   "pos_mm": [
+    238.9,
+    -132.8
+   ]
+  },
+  "5_O_mint": {
+   "size_mm": [
+    105.2,
+    126.0,
+    20.9
+   ],
+   "volume_cm3": 59.0,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 190534,
+   "slivers_lt5deg_pct": 0.74,
+   "holes": 1,
+   "wall_mm": 1.2,
+   "solid_volume_cm3": 157.2,
+   "pos_mm": [
+    344.7,
+    -132.8
+   ]
+  }
+ }
+}
