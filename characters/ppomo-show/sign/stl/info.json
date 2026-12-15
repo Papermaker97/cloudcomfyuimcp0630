@@ -1,84 +1,89 @@
 {
- "scale": 0.8040412658248035,
+ "mm_per_px": 0.13138686131386862,
  "letters": {
-  "1_P": {
+  "1_P_pink": {
    "size_mm": [
-    86.2,
-    115.5,
-    10.5
-   ],
-   "volume_cm3": 42.8,
-   "watertight": true,
-   "winding_ok": true,
-   "triangles": 159096,
-   "slivers_lt5deg_pct": 0.75,
-   "pos_mm": [
-    0.0,
-    -56.3
-   ]
-  },
-  "2_P": {
-   "size_mm": [
-    84.2,
-    116.6,
-    10.5
-   ],
-   "volume_cm3": 42.8,
-   "watertight": true,
-   "winding_ok": true,
-   "triangles": 158994,
-   "slivers_lt5deg_pct": 0.68,
-   "pos_mm": [
-    87.8,
-    -57.0
-   ]
-  },
-  "3_O": {
-   "size_mm": [
-    86.0,
-    95.6,
+    105.8,
+    126.1,
     10.0
    ],
-   "volume_cm3": 47.2,
+   "volume_cm3": 63.8,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 159492,
-   "slivers_lt5deg_pct": 0.62,
+   "triangles": 121310,
+   "slivers_lt5deg_pct": 4.02,
+   "holes": 1,
    "pos_mm": [
-    173.7,
-    -47.8
+    -0.1,
+    -130.3
    ]
   },
-  "4_M": {
+  "2_P_purple": {
    "size_mm": [
-    101.0,
-    106.1,
-    10.4
-   ],
-   "volume_cm3": 53.2,
-   "watertight": true,
-   "winding_ok": true,
-   "triangles": 198008,
-   "slivers_lt5deg_pct": 0.75,
-   "pos_mm": [
-    261.3,
-    -58.3
-   ]
-  },
-  "5_O": {
-   "size_mm": [
-    86.1,
-    95.6,
+    93.5,
+    131.5,
     10.0
    ],
-   "volume_cm3": 47.2,
+   "volume_cm3": 56.5,
    "watertight": true,
    "winding_ok": true,
-   "triangles": 159506,
-   "slivers_lt5deg_pct": 0.68,
+   "triangles": 112266,
+   "slivers_lt5deg_pct": 4.85,
+   "holes": 1,
    "pos_mm": [
-    363.9,
-    -47.8
+    81.0,
+    -132.9
+   ]
+  },
+  "3_O_blue": {
+   "size_mm": [
+    110.1,
+    124.2,
+    10.0
+   ],
+   "volume_cm3": 72.7,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 134848,
+   "slivers_lt5deg_pct": 4.03,
+   "holes": 1,
+   "pos_mm": [
+    148.5,
+    -130.1
+   ]
+  },
+  "4_M_pink": {
+   "size_mm": [
+    119.4,
+    132.8,
+    10.0
+   ],
+   "volume_cm3": 87.9,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 194958,
+   "slivers_lt5deg_pct": 6.52,
+   "holes": 0,
+   "pos_mm": [
+    238.9,
+    -132.8
+   ]
+  },
+  "5_O_mint": {
+   "size_mm": [
+    105.2,
+    126.0,
+    10.0
+   ],
+   "volume_cm3": 75.7,
+   "watertight": true,
+   "winding_ok": true,
+   "triangles": 136298,
+   "slivers_lt5deg_pct": 4.44,
+   "holes": 1,
+   "pos_mm": [
+    344.7,
+    -132.8
    ]
   }
  }
