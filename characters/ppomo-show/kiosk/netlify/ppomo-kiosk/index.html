@@ -233,7 +233,9 @@
           0 0.7vh 0 0.55vw rgba(74, 35, 58, 0.22),
           inset 0 0.4vh 0 rgba(255, 255, 255, 0.65);
         z-index: 3;
+        transition: opacity 0.35s ease;
       }
+      #arcade-top .tagline.swap { opacity: 0; }
       #arcade-top .tagline::before,
       #arcade-top .tagline::after {
         content: '✦';
@@ -1256,7 +1258,7 @@
       <div class="marquee wf-rel" data-wf="로고 (컴팩트 — 실물 레이저 커팅 로고가 모니터 위 배치)">
         <img class="marquee-logo" src="art/ppomo-logo.png" alt="PPOMO" />
       </div>
-      <div class="tagline">Squeeze your FOMO into a puff!</div>
+      <div class="tagline" id="tagline">Squeeze your FOMO into a puff!</div>
     </div>
 
     <div id="kiosk-frame" data-wf="B. 카메라 창 = 관람객 거울 (테두리 디자인)">
@@ -2558,6 +2560,17 @@
     const pickEl = document.getElementById('fomo-pick');
     const pickGrid = document.getElementById('pick-grid');
     const pickTitleEl = document.getElementById('pick-title');
+
+    // Top ribbon: the catchphrases take turns (7 s each, short fade)
+    const TAGLINES = ['Squeeze your FOMO into a puff!', "It's all about the pressure", 'Ppomo is real.'];
+    (function rotateTagline() {
+      const el = document.getElementById('tagline');
+      let i = 0;
+      setInterval(() => {
+        el.classList.add('swap');
+        setTimeout(() => { i = (i + 1) % TAGLINES.length; el.textContent = TAGLINES[i]; el.classList.remove('swap'); }, 350);
+      }, 7000);
+    })();
     const cdEl = document.getElementById('countdown');
     const cdNum = document.getElementById('cd-num');
     const cdCap = document.getElementById('cd-cap');
@@ -2858,6 +2871,13 @@
         else line = test;
       }
       if (line) g.fillText(line, fx + 24, y);
+
+      // Sign-off under the footer card
+      g.fillStyle = '#4A233A';
+      g.font = '700 19px Fredoka, sans-serif';
+      g.textAlign = 'center';
+      g.fillText("Ppomo is real.  ✦  It's all about the pressure  ✦  @ppomoisreal", 360, fy + fhCard + 25);
+      g.textAlign = 'left';
 
       if (document.body.classList.contains('wire')) {
         const box = (x, yy, w, h, label) => {
