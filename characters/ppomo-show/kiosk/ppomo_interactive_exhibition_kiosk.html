@@ -1385,6 +1385,7 @@
       stageAr: 1.0,        // portrait screen: shape of the camera window, width / height (A key)
       camRot: 0,           // the webcam mounted sideways: 90 or 270 (V key). 0 = normal
       headLift: 0.45,      // how far above the face box's top edge the top of the head is (x face height); arrow keys
+      jellyAlpha: 0.7,     // how solid the silicone body looks in the middle (edges stay denser); J / K keys
     };
 
     function loadTune() {
@@ -2157,7 +2158,7 @@
     });
 
     function setExpression(name) {
-      if (JELLY) return;   // the real Ppomo keeps its own 3D face (no swapped expressions)
+      if (JELLY) { JELLY.setExpr(name); return; }   // the real Ppomo: its own 3D face + 3D expression parts
       Object.entries(exprGroups).forEach(([k, g]) => { g.visible = k === name; });
     }
 
@@ -2222,7 +2223,7 @@
       if (!geo.body || !geo.faceplate || !geo.features) throw new Error('GLB parts missing');
 
       // ---- shaders (same look as the 3D web build); uTint recolours the body for the FOMO colours ----
-      const channels = { uCurve: { value: 1 }, uAir: { value: 0 }, uTint: { value: new THREE.Color('#FAD0D8') } };
+      const channels = { uCurve: { value: 1 }, uAir: { value: 0 }, uTint: { value: new THREE.Color('#FAD0D8') }, uAlpha: { value: tune.jellyAlpha } };
       const baseTint = new THREE.Color('#FAD0D8');
       const vertex = `
         varying vec3 vN, vP;
@@ -2235,6 +2236,7 @@
         varying vec3 vN, vP;
         uniform float uCurve, uAir;
         uniform vec3 uTint;
+        uniform float uAlpha;
         float scalp(vec2 p) { p /= vec2(63., 78.); return uCurve * 68. * (sqrt(max(0., 1. - dot(p, p))) - 1.); }
         float lightSpot(vec3 n, vec3 aim, float power) { return pow(max(0., dot(n, normalize(aim))), power); }
       `;
@@ -2266,7 +2268,8 @@
           milk += vec3(.158, .156, .18) * glow + vec3(.315) * sheen;
           milk += vec3(.16, .23, .345) * window + vec3(.16, .11, .13) * bounce;
           milk += vec3(.18, .14, .16) * pow(1. - facing, 5.);
-          gl_FragColor = vec4(milk, .974 + .025 * rim);
+          // see-through in the middle, denser toward the edges, like the cast silicone
+          gl_FragColor = vec4(milk, mix(uAlpha, 1., clamp(rim * 1.3, 0., 1.)));
       `);
       silicone.transparent = true;
       const cream = shader(`
@@ -2286,18 +2289,129 @@
           gl_FragColor = vec4(col, 1.);
       `);
 
+      const blushMat = new THREE.ShaderMaterial({
+        vertexShader: vertex, transparent: true, depthWrite: false,
+        fragmentShader: lighting + `void main() { gl_FragColor = vec4(.93, .42, .55, .5); \n#include <colorspace_fragment>\n}`,
+        uniforms: channels,
+      });
+      const dropMat = shader(`
+        void main() {
+          vec3 n = normalize(vN);
+          vec3 col = mix(vec3(.35, .62, .86), vec3(.78, .9, 1.), .5 + .5 * n.y) + .5 * lightSpot(n, vec3(-.4, .6, .7), 40.);
+          gl_FragColor = vec4(col, 1.);
+      `);
+
       const group = new THREE.Group();     // mm -> kiosk units (scale set below)
       const rigidFace = new THREE.Group();
       group.add(rigidFace);
+      // depth first (draws nothing), so the see-through body shows only its front surface, not its own back
+      // (same vertex shader as the body, so both land on exactly the same depth: no speckles)
+      const bodyDepthJ = new THREE.Mesh(geo.body, new THREE.ShaderMaterial({
+        vertexShader: vertex, fragmentShader: 'void main() { gl_FragColor = vec4(0.); }', colorWrite: false,
+      }));
+      bodyDepthJ.frustumCulled = false; bodyDepthJ.renderOrder = 1;
+      group.add(bodyDepthJ);
       const body = new THREE.Mesh(geo.body, silicone);
       body.frustumCulled = false; body.renderOrder = 2;
       group.add(body);
-      for (const [name, mat] of [['faceplate', cream], ['features', cocoa]]) {
-        geo[name].translate(0, -18, -51);
-        const part = new THREE.Mesh(geo[name], mat);
-        part.frustumCulled = false;
-        rigidFace.add(part);
+      geo.faceplate.translate(0, -18, -51);
+      geo.features.translate(0, -18, -51);
+      const plateMesh = new THREE.Mesh(geo.faceplate, cream);
+      plateMesh.frustumCulled = false;
+      rigidFace.add(plateMesh);
+
+      // ---- expressions: the real eyes, nose and mouth by default; 3D parts on the plate for the others ----
+      // the face plate's front surface (mm, face frame): nearest plate points, frontmost one
+      const fpos = geo.faceplate.attributes.position.array;
+      const surfZ = (x, y) => {
+        let z = -Infinity;
+        for (let i = 0; i < fpos.length; i += 3) {
+          const dx = fpos[i] - x, dy = fpos[i + 1] - y;
+          if (dx * dx + dy * dy < 2.6 && fpos[i + 2] > z) z = fpos[i + 2];
+        }
+        return z > -Infinity ? z : 5;
+      };
+      // split the features into left eye, right eye, nose and mouth (by where each triangle is)
+      const fp = geo.features.attributes.position, fi = geo.features.index.array;
+      const partIdx = { eyeL: [], eyeR: [], nose: [], mouth: [] };
+      for (let t = 0; t < fi.length; t += 3) {
+        let cx = 0, cy = 0;
+        for (let q = 0; q < 3; q++) { cx += fp.getX(fi[t + q]) / 3; cy += fp.getY(fi[t + q]) / 3; }
+        const key = cx < -8 ? 'eyeL' : cx > 8 ? 'eyeR' : cy > -1.32 ? 'nose' : 'mouth';
+        partIdx[key].push(fi[t], fi[t + 1], fi[t + 2]);
       }
+      const parts = {};
+      for (const [key, list] of Object.entries(partIdx)) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', fp);
+        g.setAttribute('normal', geo.features.attributes.normal);
+        g.setIndex(list);
+        const mesh = new THREE.Mesh(g, cocoa);
+        mesh.frustumCulled = false;
+        if (key.startsWith('eye')) {   // eyes blink and widen around their own centre
+          const box = new THREE.Box3(), pt = new V();   // only this eye's vertices (the position list is shared)
+          for (const i of list) box.expandByPoint(pt.fromBufferAttribute(fp, i));
+          const c = box.getCenter(new V());
+          const pivot = new THREE.Group();
+          pivot.position.copy(c);
+          mesh.position.copy(c).negate();
+          pivot.add(mesh);
+          rigidFace.add(pivot);
+          parts[key] = pivot;
+        } else {
+          rigidFace.add(mesh);
+          parts[key] = mesh;
+        }
+      }
+      const eyeX = 12.4, eyeY = 2.6;
+      const stroke = (pts, r = 0.62) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new V(x, y, surfZ(x, y) + 0.3)), false, 'centripetal');
+        const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 8, false), cocoa);
+        m.frustumCulled = false;
+        return m;
+      };
+      const exprPart = (...meshes) => { const g = new THREE.Group(); meshes.forEach((m) => g.add(m)); g.visible = false; rigidFace.add(g); return g; };
+      // > <  (squeezing)
+      const squint = exprPart(
+        stroke([[-eyeX - 2, eyeY + 1.7], [-eyeX + 1.6, eyeY], [-eyeX - 2, eyeY - 1.7]]),
+        stroke([[eyeX + 2, eyeY + 1.7], [eyeX - 1.6, eyeY], [eyeX + 2, eyeY - 1.7]]));
+      // ^ ^  (full, happy)
+      const happy = exprPart(
+        stroke([[-eyeX - 2.3, eyeY - 0.8], [-eyeX, eyeY + 1.3], [-eyeX + 2.3, eyeY - 0.8]]),
+        stroke([[eyeX - 2.3, eyeY - 0.8], [eyeX, eyeY + 1.3], [eyeX + 2.3, eyeY - 0.8]]));
+      // o mouth (puffing)
+      const oRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.55, 10, 24), cocoa);
+      oRing.position.set(0, -3.1, surfZ(0, -3.1) + 0.35);
+      const oMouth = exprPart(oRing);
+      // blush (squeezing, full)
+      const cheek = (x) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), blushMat);
+        m.scale.set(3.6, 2.1, 0.5); m.position.set(x, -3.5, surfZ(x, -3.5) + 0.15); m.renderOrder = 3;
+        return m;
+      };
+      const blush = exprPart(cheek(-16.5), cheek(16.5));
+      // sweat drop (puffing)
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), dropMat);
+      drop.scale.set(1.5, 2.1, 1.1); drop.position.set(18.2, 9.2, surfZ(18.2, 9.2) + 0.9);
+      const sweat = exprPart(drop);
+      const EXPR = {
+        idle:      { eyes: [1, 1],      mouth: true,  show: [] },
+        squeezing: { eyes: null,        mouth: true,  show: [squint, blush] },
+        puffing:   { eyes: [1.3, 1.3],  mouth: false, show: [oMouth, sweat] },
+        full:      { eyes: null,        mouth: true,  show: [happy, blush] },
+        leaking:   { eyes: [1.12, 0.4], mouth: true,  show: [] },
+      };
+      const extras = [squint, happy, oMouth, blush, sweat];
+      function setExpr(name) {
+        const e = EXPR[name] || EXPR.idle;
+        for (const key of ['eyeL', 'eyeR']) {
+          parts[key].visible = !!e.eyes;
+          if (e.eyes) parts[key].scale.set(e.eyes[0], e.eyes[1], 1);
+        }
+        parts.mouth.visible = e.mouth;
+        for (const g of extras) g.visible = e.show.includes(g);
+      }
+      setExpr('idle');
       geo.body.attributes.position.setUsage(THREE.DynamicDrawUsage);
 
       // ---- the soft body: 9 x 6 x 13 nodes, tethered, on a head (curve 1) or a flat floor (curve 0) ----
@@ -2439,13 +2553,14 @@
         skin(st.air);
         channels.uAir.value = st.air;
         channels.uCurve.value = J.curve;
+        channels.uAlpha.value = tune.jellyAlpha;
         // FOMO colour: the default pink is 1,1,1 (no change)
         channels.uTint.value.setRGB(state.customTint.r / baseTint.r, state.customTint.g / baseTint.g, state.customTint.b / baseTint.b);
       }
       // settle into its resting shape before the first frame
       st.round = false;
       for (let i = 0; i < 180; i++) step(1 / 120, st, accel);
-      return { group, st, update, geo, size: new THREE.Box3().setFromBufferAttribute(attr) };
+      return { group, st, update, geo, setExpr, eyes: [parts.eyeL, parts.eyeR], channels, size: new THREE.Box3().setFromBufferAttribute(attr) };
     }
 
     // the real Ppomo replaces the built-in one: same width, its crown contact point is y = 0
@@ -2457,6 +2572,7 @@
       bodyMesh.visible = false;
       bodyDepth.visible = false;
       Object.values(exprGroups).forEach((g) => { g.visible = false; });
+      blinkEyes.push(...JELLY.eyes);   // the idle blink closes the real eyes too
       CROWN_Y = 0;
     }
 
@@ -3335,6 +3451,10 @@
       if (k === 'b') connectBLE();
       else if (k === 'c') connectUSB();
       else if (k === 'z') zeroed();
+      else if (k === 'j' || k === 'k') {   // the silicone: J more see-through, K more solid
+        tune.jellyAlpha = Math.max(0.25, Math.min(1, +(tune.jellyAlpha + (k === 'j' ? -0.05 : 0.05)).toFixed(2)));
+        saveTune(); showToast(`Jelly opacity ${Math.round(tune.jellyAlpha * 100)}%`);
+      }
       else if (k === 'd') {
         state.debugOpen = !state.debugOpen;
         debugPanel.classList.toggle('open', state.debugOpen);
