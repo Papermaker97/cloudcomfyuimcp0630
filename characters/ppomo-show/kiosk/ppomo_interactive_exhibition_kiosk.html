@@ -2157,7 +2157,307 @@
     });
 
     function setExpression(name) {
+      if (JELLY) return;   // the real Ppomo keeps its own 3D face (no swapped expressions)
       Object.entries(exprGroups).forEach(([k, g]) => { g.visible = k === name; });
+    }
+
+    // =========================================================================
+    // 4b. REAL PPOMO 3D (cast body + v5.1 face plate) WITH JELLY PHYSICS
+    //     Ported from the Ppomo 3D web build (Three.js jelly, Codex handoff). Lengths in mm in the model's own
+    //     frame (y up, +z face). The kiosk still places, scales and fits ppomoRoot; the jelly lives inside it.
+    //     If ppomo-final.glb cannot be loaded, the built-in SDF Ppomo above is used instead.
+    //     Written with help from Claude.
+    // =========================================================================
+    const JELLY = await (async () => {
+      try {
+        // light mesh (15k body vertices) by default: about 5 ms a frame for the jelly instead of about 20 ms.
+        // ?model=full loads the original 80k mesh.
+        const full = new URLSearchParams(location.search).get('model') === 'full';
+        const res = await fetch(full ? 'ppomo-final.glb' : 'ppomo-final-light.glb');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return buildJelly(await res.arrayBuffer());
+      } catch (e) {
+        console.warn('Ppomo GLB not loaded, using the built-in model', e);
+        return null;
+      }
+    })();
+
+    function buildJelly(buffer) {
+      const V = THREE.Vector3;
+      const clamp = (x, l = 0, h = 1) => Math.max(l, Math.min(h, x));
+      const smooth = (x) => (x = clamp(x), x * x * (3 - 2 * x));
+      const RX = 63, RY = 68, RZ = 78;   // the head the jelly rests on (an ellipsoid, top at y = 0)
+      const floorY = (x, z, curve) => curve * RY * (Math.sqrt(Math.max(0, 1 - x * x / (RX * RX) - z * z / (RZ * RZ))) - 1);
+      function volume(pos, idx) {
+        let sum = 0;
+        for (let i = 0; i < idx.length; i += 3) {
+          const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+          sum += pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1])
+            + pos[a + 1] * (pos[b + 2] * pos[c] - pos[b] * pos[c + 2])
+            + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c]);
+        }
+        return Math.abs(sum / 6);
+      }
+
+      // GLB with body / faceplate / features (uncompressed, indexed, identity transforms), metres -> mm
+      const bytes = new Uint8Array(buffer), dv = new DataView(buffer);
+      if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('Invalid GLB');
+      const len = dv.getUint32(12, true);
+      const gltf = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + len)));
+      const unpack = (id) => {
+        const a = gltf.accessors[id], v = gltf.bufferViews[a.bufferView];
+        const T = ({ 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array })[a.componentType];
+        return new T(buffer, 28 + len + (v.byteOffset || 0) + (a.byteOffset || 0), a.count * (a.type === 'VEC3' ? 3 : 1)).slice();
+      };
+      const geo = {};
+      for (const node of gltf.nodes) {
+        const prim = gltf.meshes[node.mesh].primitives[0];
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(unpack(prim.attributes.POSITION), 3));
+        g.setIndex(new THREE.BufferAttribute(unpack(prim.indices), 1));
+        g.scale(1000, 1000, 1000);
+        g.computeVertexNormals();
+        geo[node.name] = g;
+      }
+      if (!geo.body || !geo.faceplate || !geo.features) throw new Error('GLB parts missing');
+
+      // ---- shaders (same look as the 3D web build); uTint recolours the body for the FOMO colours ----
+      const channels = { uCurve: { value: 1 }, uAir: { value: 0 }, uTint: { value: new THREE.Color('#FAD0D8') } };
+      const baseTint = new THREE.Color('#FAD0D8');
+      const vertex = `
+        varying vec3 vN, vP;
+        void main() {
+          vP = position;
+          vN = normalMatrix * normal;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        }`;
+      const lighting = `
+        varying vec3 vN, vP;
+        uniform float uCurve, uAir;
+        uniform vec3 uTint;
+        float scalp(vec2 p) { p /= vec2(63., 78.); return uCurve * 68. * (sqrt(max(0., 1. - dot(p, p))) - 1.); }
+        float lightSpot(vec3 n, vec3 aim, float power) { return pow(max(0., dot(n, normalize(aim))), power); }
+      `;
+      const shader = (fragment) => new THREE.ShaderMaterial({
+        uniforms: channels, vertexShader: vertex,
+        fragmentShader: lighting + fragment + '\n#include <colorspace_fragment>\n}',
+      });
+      const silicone = shader(`
+        void main() {
+          vec3 n = normalize(vN);
+          float facing = max(n.z, 0.);
+          float rim = pow(1. - facing, 2.);
+          float shade = clamp(.47 + .56 * dot(n, normalize(vec3(-.52, .89, .31))), 0., 1.);
+          float gap = max(0., vP.y - scalp(vP.xz));
+          float contact = exp(-gap * .19);
+          float thin = smoothstep(28., 43., vP.y) * smoothstep(15., 30., vP.z);
+          vec3 milk = mix(vec3(.64, .255, .38), vec3(.995, .682, .761), shade);
+          milk += vec3(.038, .039, .08) * max(0., -n.x);
+          milk += vec3(.035, .085, .105) * thin;
+          milk += vec3(.042, .083, .136) * rim;
+          milk -= vec3(0., .092, .054) * uAir;
+          milk = mix(milk, vec3(.71, .47, .72), clamp(-n.y * .39, 0., 1.));
+          milk *= 1. - .27 * contact;
+          milk *= uTint;   // 1,1,1 for the default pink
+          float glow = lightSpot(n, vec3(-.48, .66, .72), 13.);
+          float sheen = lightSpot(n, vec3(-.48, .66, .72), 96.);
+          float window = lightSpot(n, vec3(.78, .38, .29), 26.);
+          float bounce = lightSpot(n, vec3(.12, -.91, .34), 12.);
+          milk += vec3(.158, .156, .18) * glow + vec3(.315) * sheen;
+          milk += vec3(.16, .23, .345) * window + vec3(.16, .11, .13) * bounce;
+          milk += vec3(.18, .14, .16) * pow(1. - facing, 5.);
+          gl_FragColor = vec4(milk, .974 + .025 * rim);
+      `);
+      silicone.transparent = true;
+      const cream = shader(`
+        void main() {
+          vec3 n = normalize(vN);
+          float h = .5 + .5 * dot(n, normalize(vec3(-.45, .86, .45)));
+          vec3 col = mix(vec3(.72, .51, .40), vec3(1., .953, .837), h);
+          col += .20 * lightSpot(n, vec3(-.34, .53, .76), 50.);
+          col += .08 * pow(1. - max(n.z, 0.), 3.);
+          gl_FragColor = vec4(col, 1.);
+      `);
+      const cocoa = shader(`
+        void main() {
+          vec3 n = normalize(vN);
+          vec3 col = vec3(.051, .035, .068) + .017 * n.y;
+          col += .27 * lightSpot(n, vec3(-.39, .46, .8), 38.);
+          gl_FragColor = vec4(col, 1.);
+      `);
+
+      const group = new THREE.Group();     // mm -> kiosk units (scale set below)
+      const rigidFace = new THREE.Group();
+      group.add(rigidFace);
+      const body = new THREE.Mesh(geo.body, silicone);
+      body.frustumCulled = false; body.renderOrder = 2;
+      group.add(body);
+      for (const [name, mat] of [['faceplate', cream], ['features', cocoa]]) {
+        geo[name].translate(0, -18, -51);
+        const part = new THREE.Mesh(geo[name], mat);
+        part.frustumCulled = false;
+        rigidFace.add(part);
+      }
+      geo.body.attributes.position.setUsage(THREE.DynamicDrawUsage);
+
+      // ---- the soft body: 9 x 6 x 13 nodes, tethered, on a head (curve 1) or a flat floor (curve 0) ----
+      const attr = geo.body.attributes.position, rest = attr.array.slice(), index = geo.body.index.array;
+      const volume0 = volume(rest, index);
+      const nodes = [], pairs = [];
+      const bottom = new Float32Array(117).fill(60);
+      for (let i = 0; i < rest.length; i += 3) {
+        const j = 4 + Math.round(rest[i] / 10) + 9 * (6 + Math.round(rest[i + 2] / 10));
+        bottom[j] = Math.min(bottom[j], rest[i + 1]);
+      }
+      for (let j = 0; j < 6; j++) for (let k = 0; k < 13; k++) for (let i = 0; i < 9; i++) {
+        const x = (i - 4) * 10, y = j * 10, z = (k - 6) * 10, m = nodes.length;
+        const n = { x, y, z, b: bottom[k * 9 + i], p: new V(), v: new V(), a: new V(), target: new V(), relative: new V() };
+        nodes.push(n);
+        if (i) pairs.push([n, nodes[m - 1], 1]);
+        if (k) pairs.push([n, nodes[m - 9], 1]);
+        if (j) pairs.push([n, nodes[m - 117], 3.8]);
+      }
+      const indices = new Uint16Array(attr.count * 8), weights = new Float32Array(attr.count * 8), bind = new Float32Array(attr.count);
+      for (let i = 0; i < attr.count; i++) {
+        let x = rest[i * 3] / 10 + 4, y = clamp(rest[i * 3 + 1] / 10, 0, 4.9999), z = rest[i * 3 + 2] / 10 + 6;
+        const j = Math.floor(x) + 9 * Math.floor(z) + 117 * Math.floor(y);
+        x %= 1; y %= 1; z %= 1;
+        for (let k = 0; k < 8; k++) {
+          indices[i * 8 + k] = j + (k & 1) + ((k & 2) ? 9 : 0) + ((k & 4) ? 117 : 0);
+          weights[i * 8 + k] = (k & 1 ? x : 1 - x) * (k & 2 ? z : 1 - z) * (k & 4 ? y : 1 - y);
+        }
+        const dx = Math.max(0, Math.abs(rest[3 * i]) - 21), dy = Math.max(0, Math.abs(rest[3 * i + 1] - 18) - 12);
+        bind[i] = smooth((rest[3 * i + 2] - 30 - .52 * Math.hypot(dx, dy)) / 15);
+      }
+      const center = new V(0, 18, 51);
+      const J = { feedback: 0, ratio: 1, curve: 1, squash: 0, sqVel: 0, time: 0 };
+      const tmp = new V();
+
+      function step(dt, st, accel) {
+        const { firm, air, force, round } = st;
+        J.time += dt;
+        J.curve += (Number(round) - J.curve) * (1 - Math.exp(-dt * 8));
+        J.sqVel += dt * (560 * (force - J.squash) - 18 * J.sqVel);
+        J.squash += J.sqVel * dt;
+        const stiff = 180 + firm * 325 + air * 175;
+        const c = J.curve, g = 2400, bulk = 1 + .155 * air;
+        const compression = clamp(J.squash * (.245 - .07 * air), -.105, .30);
+        const radial = bulk / Math.sqrt(1 - compression) * (1 + J.feedback);
+        for (const n of nodes) {
+          const { x, y, z, p, v, target, relative, a } = n;
+          const ear = smooth((y - 32) / 12) * smooth((z - 10) / 18);
+          const puff = 1 + air * (.068 * smooth((z - 15) / 20) + .045 * smooth((-z - 8) / 22));
+          const top = y / 50;
+          target.set(x * (radial * puff - 1), y * (bulk * (1 - compression) - 1), z * (radial - 1));
+          const twist = (st.twist || 0) * (.32 + .68 * top);
+          target.x += twist * z;
+          target.z -= twist * x;
+          relative.subVectors(p, target);
+          const k = stiff * (1 - .20 * ear);
+          const span = (x * x / 1800 + z * z / 2700);
+          const load = g * (1 + c * (1.16 * span - .42));
+          const gain = .38 + .76 * top + ear * .65;
+          a.set(accel.x * gain, -load + accel.y * gain, accel.z * gain);
+          a.addScaledVector(relative, -k);
+          a.addScaledVector(v, -(12 + 5 * firm - 3 * ear));
+          a.y += 12 * Math.sin(3.2 * J.time + z * .04) * top;
+        }
+        for (const [a, b, w] of pairs) {
+          tmp.subVectors(b.relative, a.relative).multiplyScalar((620 + firm * 340) * w);
+          a.a.add(tmp); b.a.sub(tmp);
+        }
+        for (const n of nodes) {
+          const { p, v, x, y, z, b } = n;
+          v.addScaledVector(n.a, dt);
+          p.addScaledVector(v, dt);
+          if (y === 0) {
+            const f = floorY(x + p.x, z + p.z, c) - Math.min(12, b);
+            if (p.y < f) { p.y = f; v.y = Math.max(0, v.y); v.x *= .81; v.z *= .81; }
+          }
+        }
+      }
+
+      const rigid = new V();
+      function skin(air) {
+        const out = attr.array;
+        const sample = (x, j, z) => nodes[x + 117 * j + 9 * z].p;
+        const front = sample(4, 2, 11), back = sample(4, 2, 9);
+        const pitch = clamp((back.y - front.y) / 23, -.28, .37);
+        const roll = clamp((sample(6, 2, 11).y - sample(2, 2, 11).y) / 42, -.24, .24);
+        rigidFace.rotation.set(pitch, clamp((front.x - back.x) / 20, -.17, .17), roll, 'ZXY');
+        const anchor = rigidFace.position.copy(center).add(front);
+        anchor.y += .5;
+        anchor.y = Math.max(anchor.y, floorY(anchor.x, anchor.z - 3, J.curve) + 14.5);
+        for (let i = 0, j = 0; i < rest.length; i += 3, j++) {
+          let x = rest[i], y = rest[i + 1], z = rest[i + 2];
+          for (let h = j * 8; h < j * 8 + 8; h++) {
+            const p = nodes[indices[h]].p, w = weights[h];
+            x += p.x * w; y += p.y * w; z += p.z * w;
+          }
+          const w = bind[j];
+          if (w > 0) {
+            rigid.fromArray(rest, i).sub(center).applyQuaternion(rigidFace.quaternion).add(anchor);
+            x += (rigid.x - x) * w; y += (rigid.y - y) * w; z += (rigid.z - z) * w;
+          }
+          const h = floorY(x, z, J.curve) - y;
+          y += Math.max(0, h) + Math.max(0, 1.4 - Math.abs(h)) ** 2 / 5.6;
+          out[i] = x; out[i + 1] = y; out[i + 2] = z;
+        }
+        attr.needsUpdate = true;
+        geo.body.computeVertexNormals();
+        J.ratio = volume(out, index) / volume0;
+        const desired = (1 + .155 * air) ** 3;
+        J.feedback = clamp(J.feedback + .095 * (desired - J.ratio) / desired, -.09, .15);
+      }
+
+      // ---- driving it from the kiosk: puff, squeeze, head motion, tilt, turning ----
+      const st = { firm: .23, air: 0, force: 0, round: false, twist: 0 };
+      const accel = new V();
+      const head = { px: 0, py: 0, vx: 0, vy: 0, jx: 0, jy: 0, init: false, prevYaw: 0, spin: 0, spinV: 0 };
+      let lag = 0;
+      function update(dt, k) {
+        dt = clamp(dt, .001, .067);
+        // head movement, in the model's mm: the root's world position / (unit scale x root scale)
+        const mm = 1 / (group.scale.x * k);
+        const px = ppomoRoot.position.x * mm, py = ppomoRoot.position.y * mm;
+        if (!head.init) { head.px = px; head.py = py; head.prevYaw = ppomoRoot.rotation.y; head.init = true; }
+        const vx = (px - head.px) / dt, vy = (py - head.py) / dt;
+        head.jx = clamp(.8 * head.jx + .2 * (vx - head.vx) / dt, -3600, 3600);
+        head.jy = clamp(.8 * head.jy + .2 * (vy - head.vy) / dt, -3200, 3200);
+        head.vx = vx; head.vy = vy; head.px = px; head.py = py;
+        const yaw = ppomoRoot.rotation.y, roll = ppomoRoot.rotation.z;
+        const turn = clamp((yaw - head.prevYaw) / dt, -7, 7);
+        head.prevYaw = yaw;
+        head.spinV += dt * (clamp(-5.5 * turn, -35, 35) - 150 * head.spin - 12 * head.spinV);
+        head.spin = clamp(head.spin + dt * head.spinV, -.19, .19);
+        st.twist = head.spin;
+        // tilt and head jerks push the body sideways (the body lags, then comes back)
+        const side = clamp(-3400 * Math.sin(roll) - head.jx, -6000, 6000);
+        accel.set(Math.cos(yaw) * side, clamp(3400 * (1 - Math.cos(roll)) - head.jy, -3400, 3400), Math.sin(yaw) * side);
+        lag += dt;
+        while (lag >= 1 / 120) { step(1 / 120, st, accel); lag -= 1 / 120; }
+        skin(st.air);
+        channels.uAir.value = st.air;
+        channels.uCurve.value = J.curve;
+        // FOMO colour: the default pink is 1,1,1 (no change)
+        channels.uTint.value.setRGB(state.customTint.r / baseTint.r, state.customTint.g / baseTint.g, state.customTint.b / baseTint.b);
+      }
+      // settle into its resting shape before the first frame
+      st.round = false;
+      for (let i = 0; i < 180; i++) step(1 / 120, st, accel);
+      return { group, st, update, geo, size: new THREE.Box3().setFromBufferAttribute(attr) };
+    }
+
+    // the real Ppomo replaces the built-in one: same width, its crown contact point is y = 0
+    let CROWN_Y = BODY_BOTTOM + HEAD_ARCH;
+    if (JELLY) {
+      const oldW = bodyGeo.boundingBox.max.x - bodyGeo.boundingBox.min.x;
+      JELLY.group.scale.setScalar(oldW / (JELLY.size.max.x - JELLY.size.min.x));
+      ppomoRoot.add(JELLY.group);
+      bodyMesh.visible = false;
+      bodyDepth.visible = false;
+      Object.values(exprGroups).forEach((g) => { g.visible = false; });
+      CROWN_Y = 0;
     }
 
     // =========================================================================
@@ -3108,6 +3408,13 @@
     // Points on the body (every 12th vertex), moved out by the most the shader can add: the puff pushes out
     // along the normal by up to 0.24, the squish widens x/z by up to ~1.27x and the bump stretches y by ~1.14x.
     const FIT_BOX = (() => {
+      if (JELLY) {   // the real Ppomo: its rest shape, with room for the most it inflates and squashes sideways
+        const pos = JELLY.geo.body.attributes.position, s = JELLY.group.scale.x, pts = [];
+        for (let i = 0; i < pos.count; i += 12) {
+          pts.push(new THREE.Vector3(pos.getX(i) * 1.25 * s, Math.max(0, pos.getY(i) * 1.16) * s, pos.getZ(i) * 1.25 * s));
+        }
+        return pts;
+      }
       const pos = bodyGeo.attributes.position, nrm = bodyGeo.attributes.normal, pts = [];
       for (let i = 0; i < pos.count; i += 12) {
         pts.push(new THREE.Vector3(
@@ -3320,7 +3627,7 @@
       const headX = (state.smoothFaceX - 0.5) * visW;
       const headTopY = camera.position.y + (0.5 - (state.smoothFaceY - tune.headLift * state.smoothFaceH)) * visH;
       const onHeadScale = (0.52 + state.smoothFaceW * 0.9) * START;
-      const headY = headTopY - (BODY_BOTTOM + HEAD_ARCH - 0.04) * onHeadScale;
+      const headY = headTopY - (CROWN_Y - 0.04) * onHeadScale;
       const idleBob = Math.sin(now * 0.0028) * 0.10;
       // idle: Ppomo sits in the middle of the round dome (dome = min(74% of the frame, 340px) wide, centred;
       // Ppomo is about 2.0 wide and 1.1 tall in its own units)
@@ -3349,6 +3656,12 @@
       deformUniforms.uPuff.value = state.shownPuff;
       deformUniforms.uBump.value = state.bump;
       deformUniforms.uTime.value = now * 0.001;
+      if (JELLY) {
+        JELLY.st.air = state.shownPuff;
+        JELLY.st.force = (state.pressing ? 0.3 + 0.7 * Math.min(1, state.delta / 15) : 0) - state.bump * 0.5;
+        JELLY.st.round = state.dropProgress > 0.5;   // on the head: rests on a round head; idle: on a flat floor
+        JELLY.update(dt, ppomoRoot.scale.x);
+      }
       renderer.render(scene, camera);
 
       // Speech bubble just above Ppomo (below the top bar)
@@ -3435,11 +3748,14 @@
       if (e.key.toLowerCase() === 'w' && !e.repeat) document.body.classList.toggle('wire');
     });
     window.__ppomo = { state, FOMO_TYPES };
-    window.onload = () => {
+    // start once the page is loaded (the model load above can finish after the load event)
+    const start = () => {
       resize();
       initWebcamAndFace();
       requestAnimationFrame(animate);
     };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
   </script>
 </body>
 </html>
