@@ -222,7 +222,6 @@
         font-weight: 700;
         color: #FFFFFF;
         letter-spacing: 0.02em;
-        -webkit-text-stroke: 0.9px var(--plum);
         paint-order: stroke fill;
         text-shadow: 0 2px 0 var(--plum);
         background: linear-gradient(90deg, #FF9ECE 0%, #CFAFFF 50%, #8BD2FF 100%);
@@ -610,7 +609,6 @@
       font-size: clamp(26px, 4.2vmin, 38px);
       font-weight: 700;
       color: #FFFFFF;
-      -webkit-text-stroke: 2px var(--plum);
       paint-order: stroke fill;
       text-shadow: 0 3px 0 var(--plum);
       line-height: 1.08;
@@ -866,7 +864,6 @@
       font-size: clamp(21px, 3.2vmin, 28px);
       font-weight: 700;
       color: #FFFFFF;
-      -webkit-text-stroke: 2px var(--plum);
       paint-order: stroke fill;
       text-shadow: 0 3px 0 var(--plum);
       line-height: 1.1;
@@ -1032,7 +1029,6 @@
       background: linear-gradient(180deg, #FF9ECE 0%, #CFAFFF 52%, #7CCBFF 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      -webkit-text-stroke: 6px var(--plum);
       filter: drop-shadow(0 0 0 #FFFFFF) drop-shadow(0 8px 0 var(--plum)) drop-shadow(0 14px 24px rgba(74, 35, 58, 0.25));
     }
     #countdown .num.pop { animation: cdPop 0.9s ease-out; }
@@ -1228,6 +1224,253 @@
     .qr-col { width: auto; padding: 12px 22px 12px 40px; }
     .qr-box img { width: 150px; height: 150px; }
     .qr-box { font-size: 14px; }
+
+    /* =====================================================================
+       BRAND POLISH: tonal lines + white rim + soft coloured shadows, bigger logo/titles, small pills,
+       decorations that overlap the frame corners and crowd the edges (the centre stays clean).
+       Written with help from Claude.
+       ===================================================================== */
+    :root {
+      --ol: #A63C7C;                       /* text outline (berry, softer than plum) */
+      --ln-pink: #E873B1; --ln-lilac: #A184EC; --ln-blue: #55AAE6; --ln-mint: #45BC98;
+      --u: min(1vw, 0.75vh);               /* decoration unit: 1vw on the portrait monitor */
+    }
+    /* outlines drawn with stacked shadows (outer edge only, no lines inside the letters) */
+    #celebrate-banner .big-title {
+      font-size: clamp(32px, 5.4vmin, 48px);
+      text-shadow: 3.00px 0 0 var(--ol), 2.77px 1.15px 0 var(--ol), 2.12px 2.12px 0 var(--ol), 1.15px 2.77px 0 var(--ol), 0 3.00px 0 var(--ol), -1.15px 2.77px 0 var(--ol), -2.12px 2.12px 0 var(--ol), -2.77px 1.15px 0 var(--ol), -3.00px 0 0 var(--ol), -2.77px -1.15px 0 var(--ol), -2.12px -2.12px 0 var(--ol), -1.15px -2.77px 0 var(--ol), 0 -3.00px 0 var(--ol), 1.15px -2.77px 0 var(--ol), 2.12px -2.12px 0 var(--ol), 2.77px -1.15px 0 var(--ol), 0 5px 0 var(--ol), 0 9px 14px rgba(166, 60, 124, 0.35);
+    }
+    #fomo-pick .pick-title {
+      font-size: clamp(26px, 4.3vmin, 38px);
+      line-height: 1.12;
+      text-shadow: 3.00px 0 0 var(--ol), 2.77px 1.15px 0 var(--ol), 2.12px 2.12px 0 var(--ol), 1.15px 2.77px 0 var(--ol), 0 3.00px 0 var(--ol), -1.15px 2.77px 0 var(--ol), -2.12px 2.12px 0 var(--ol), -2.77px 1.15px 0 var(--ol), -3.00px 0 0 var(--ol), -2.77px -1.15px 0 var(--ol), -2.12px -2.12px 0 var(--ol), -1.15px -2.77px 0 var(--ol), 0 -3.00px 0 var(--ol), 1.15px -2.77px 0 var(--ol), 2.12px -2.12px 0 var(--ol), 2.77px -1.15px 0 var(--ol), 0 4px 0 var(--ol), 0 8px 12px rgba(166, 60, 124, 0.3);
+    }
+    #countdown .num {
+      font-size: clamp(140px, 24vmin, 200px);
+      filter: drop-shadow(3px 0px 0 var(--ol)) drop-shadow(-3px 0px 0 var(--ol)) drop-shadow(0px 3px 0 var(--ol)) drop-shadow(0px -3px 0 var(--ol)) drop-shadow(3px 0px 0 #FFFFFF) drop-shadow(-3px 0px 0 #FFFFFF) drop-shadow(0px 3px 0 #FFFFFF) drop-shadow(0px -3px 0 #FFFFFF) drop-shadow(0 12px 20px rgba(214, 90, 160, 0.4));
+    }
+
+    #kiosk-frame {
+      border-color: var(--ln-pink);
+      box-shadow:
+        0 0 0 6px #FFFFFF,
+        0 0 0 12px #FFC2E1,
+        0 0 0 14px var(--ln-pink),
+        0 22px 48px rgba(214, 90, 160, 0.32),
+        inset 0 6px 0 rgba(255, 255, 255, 0.85);
+    }
+    .frame-rivets { display: none; }   /* replaced by the corner stickers that overlap the frame */
+
+    #speech-bubble {
+      border-color: var(--ln-pink);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 10px 22px rgba(232, 92, 160, 0.32),
+        inset 0 4px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -4px 0 rgba(232, 115, 177, 0.16);
+    }
+    #speech-bubble::after { border-color: var(--ln-pink); }
+
+    #celebrate-banner {
+      border-color: var(--ln-lilac);
+      box-shadow:
+        0 0 0 5px #FFFFFF,
+        0 16px 32px rgba(150, 100, 220, 0.36),
+        inset 0 6px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -6px 0 rgba(120, 80, 200, 0.16);
+    }
+    #celebrate-banner .sub-title { border-color: var(--ln-lilac); font-size: 12px; box-shadow: 0 3px 8px rgba(150, 100, 220, 0.22); }
+
+    #idle-prompt {
+      border-color: var(--ln-pink);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 10px 22px rgba(232, 92, 160, 0.28),
+        inset 0 3px 0 #FFFFFF,
+        inset 0 -4px 0 rgba(232, 115, 177, 0.16);
+    }
+    #puff-meter {
+      border-color: var(--ln-pink);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 12px 24px rgba(232, 92, 160, 0.3),
+        inset 0 4px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -4px 0 rgba(232, 115, 177, 0.18);
+    }
+    .puff-dot { border-color: rgba(166, 60, 124, 0.22); }
+    .puff-dot.filled { border-color: rgba(166, 60, 124, 0.55); }
+
+    #fomo-pick .pick-sub {
+      font-size: clamp(10px, 1.35vmin, 12px);
+      padding: 2px 12px;
+      border: 2px solid var(--ln-lilac);
+      box-shadow: 0 0 0 2.5px #FFFFFF, 0 4px 10px rgba(150, 100, 220, 0.25);
+    }
+    #pick-grid {
+      border-color: var(--ln-lilac);
+      box-shadow: 0 0 0 4px #FFFFFF, 0 14px 28px rgba(150, 100, 220, 0.28), inset 0 4px 0 #FFFFFF;
+    }
+    .pick-chip {
+      --tone: color-mix(in srgb, var(--c) 58%, #6B2C55);
+      border-color: var(--tone);
+      box-shadow:
+        0 0 0 2.5px #FFFFFF,
+        0 8px 16px color-mix(in srgb, var(--c) 55%, transparent),
+        inset 0 5px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -5px 0 color-mix(in srgb, var(--tone) 30%, transparent);
+    }
+    .pick-chip.lit {
+      border-color: #FFFFFF;
+      box-shadow:
+        0 0 0 3px var(--tone),
+        0 0 0 7px #FFFFFF,
+        0 0 26px 6px color-mix(in srgb, var(--c) 75%, transparent),
+        0 12px 22px rgba(120, 60, 140, 0.22),
+        inset 0 6px 0 rgba(255, 255, 255, 0.78);
+    }
+    .pick-chip .bar { border-color: var(--tone); }
+
+    /* photo card: white print edge + soft shadow; the real Ppomo (in the visitor's colour) peeks over it */
+    .card-wrap {
+      position: relative;
+      flex: none;
+      height: 56%;
+      aspect-ratio: 3 / 4;
+      max-width: 74%;
+      transform: rotate(-1.6deg);
+      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #card-img {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      max-height: none;
+      max-width: none;
+      transform: none;
+      animation: none;
+      border: 6px solid #FFFFFF;
+      box-shadow:
+        0 0 0 3px var(--ln-pink),
+        0 0 0 7px #FFFFFF,
+        0 18px 36px rgba(214, 90, 160, 0.34);
+    }
+    #card-peek {
+      position: absolute;
+      right: 0;
+      top: 14%;
+      width: 46%;
+      transform: translateX(64%) rotate(14deg);
+      filter: drop-shadow(0 0 3px #FFFFFF) drop-shadow(0 6px 10px rgba(214, 90, 160, 0.35));
+      z-index: -1;
+      display: none;
+    }
+    #card-peek.show { display: block; animation: peekOut 0.9s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both, peekBob 2.6s 1.3s ease-in-out infinite; }
+    @keyframes peekOut { from { transform: translateX(0) rotate(0deg); } to { transform: translateX(64%) rotate(14deg); } }
+    @keyframes peekBob { 0%, 100% { transform: translateX(64%) rotate(14deg); } 50% { transform: translateX(68%) rotate(9deg); } }
+    .qr-col {
+      border-color: var(--ln-lilac);
+      box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 12px 26px rgba(150, 100, 220, 0.28),
+        inset 0 5px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -5px 0 rgba(150, 100, 220, 0.14);
+    }
+    .qr-col::before {
+      background:
+        radial-gradient(circle at 6px 8px, #FF77BC 4.5px, #FFFFFF 5px, transparent 6.5px),
+        radial-gradient(circle at 6px 27px, #C7A6FF 4.5px, #FFFFFF 5px, transparent 6.5px),
+        radial-gradient(circle at 6px 46px, #7CCBFF 4.5px, #FFFFFF 5px, transparent 6.5px);
+    }
+    .qr-box img { border-color: var(--ln-lilac); box-shadow: 0 4px 10px rgba(150, 100, 220, 0.25); }
+
+    /* pulse with a soft glow instead of the hard plum shadow */
+    @keyframes arcadePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 10px rgba(255, 110, 180, 0.45)); }
+    }
+
+    /* ---- stickers (built by the small script after the deco layer) ---- */
+    .deco-item { width: calc(var(--s) * var(--u)); filter: drop-shadow(0 6px 10px rgba(214, 90, 160, 0.22)); }
+    .deco-item svg, .fd-item svg { display: block; width: 100%; height: auto; overflow: visible; }
+    @keyframes decoFloat {
+      0%, 100% { transform: translateY(0) rotate(calc(var(--r, 0deg) - 3deg)); }
+      50% { transform: translateY(-7px) rotate(calc(var(--r, 0deg) + 3deg)); }
+    }
+    #frame-deco { position: fixed; z-index: 35; pointer-events: none; }
+    .fd-item {
+      position: absolute;
+      filter: drop-shadow(0 8px 12px rgba(214, 90, 160, 0.3));
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: rotate(var(--r, 0deg));
+    }
+    .fd-item > div { animation: decoFloat 5s ease-in-out infinite; }
+    /* the FOMO grid needs the bottom corners: those stickers step outward while it is open */
+    #frame-deco.pick .fd-item.bl { transform: translate(-30%, 25%) rotate(var(--r, 0deg)); }
+    #frame-deco.pick .fd-item.br { transform: translate(30%, 25%) rotate(var(--r, 0deg)); }
+
+    @media (max-aspect-ratio: 3/4) {
+      #arcade-top .marquee-logo {
+        width: 62vw;
+        filter: drop-shadow(0 0.5vh 1.2vh rgba(214, 90, 160, 0.35));
+      }
+      #arcade-top .tagline {
+        margin-top: -1.4vh;
+        font-size: 3.1vw;
+        border: 0.45vw solid var(--ln-lilac);
+        text-shadow: 2.00px 0 0 var(--ol), 1.73px 1.00px 0 var(--ol), 1.00px 1.73px 0 var(--ol), 0 2.00px 0 var(--ol), -1.00px 1.73px 0 var(--ol), -1.73px 1.00px 0 var(--ol), -2.00px 0 0 var(--ol), -1.73px -1.00px 0 var(--ol), -1.00px -1.73px 0 var(--ol), 0 -2.00px 0 var(--ol), 1.00px -1.73px 0 var(--ol), 1.73px -1.00px 0 var(--ol), 0 3px 6px rgba(166, 60, 124, 0.3);
+        box-shadow:
+          0 0 0 0.6vw #FFFFFF,
+          0 1vh 2.2vh rgba(150, 100, 220, 0.34),
+          inset 0 0.5vh 0 rgba(255, 255, 255, 0.55),
+          inset 0 -0.5vh 0 rgba(110, 70, 190, 0.16);
+      }
+      #kiosk-frame {
+        border: 0.8vw solid var(--ln-pink);
+        box-shadow:
+          0 0 0 0.9vw #FFFFFF,
+          0 0 0 2vw #FFC2E1,
+          0 0 0 2.35vw var(--ln-pink),
+          0 2.4vh 5vh rgba(214, 90, 160, 0.32),
+          0 1vh 2vh rgba(150, 100, 220, 0.18);
+      }
+      #arcade-bottom {
+        border: 0.6vw solid var(--ln-lilac);
+        box-shadow:
+          0 0 0 0.7vw #FFFFFF,
+          0 2vh 4vh rgba(150, 100, 220, 0.28),
+          inset 0 0.5vh 0 #FFFFFF,
+          inset 0 -0.6vh 0 rgba(161, 132, 236, 0.14);
+      }
+      #arcade-bottom .htp {
+        font-size: 1.55vw;
+        padding: 0.25vh 2.4vw;
+        letter-spacing: 0.3vw;
+        border: 0.3vw solid #FFFFFF;
+        box-shadow: 0 0.6vh 1.4vh rgba(182, 140, 255, 0.4);
+      }
+      #arcade-bottom .step {
+        --tone: var(--ln-pink);
+        border: 0.45vw solid var(--tone);
+        box-shadow:
+          0 0 0 0.45vw #FFFFFF,
+          0 1.2vh 2.4vh color-mix(in srgb, var(--tone) 35%, transparent),
+          inset 0 0.5vh 0 rgba(255, 255, 255, 0.85),
+          inset 0 -0.6vh 0 color-mix(in srgb, var(--tone) 22%, transparent);
+      }
+      #arcade-bottom .step:nth-child(2) { --tone: var(--ln-lilac); }
+      #arcade-bottom .step:nth-child(3) { --tone: var(--ln-blue); }
+      #arcade-bottom .step b {
+        border: 0.4vw solid var(--tone);
+        box-shadow: 0 0.5vh 1vh color-mix(in srgb, var(--tone) 40%, transparent);
+      }
+      #arcade-bottom .blink {
+        font-size: 3.2vw;
+        border: 0.45vw solid var(--ln-pink);
+        box-shadow: 0 0 0 0.5vw #FFFFFF, 0 1vh 2vh rgba(232, 92, 160, 0.3);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1238,22 +1481,69 @@
   <div class="deco-layer" aria-hidden="true">
     <div class="deco-lace-top"></div>
     <div class="deco-lace-bottom"></div>
-    <!-- Floating pastel clouds, sparkles & hearts -->
-    <svg class="deco-item d1" style="top:4%; left:2.5%; width:54px;" viewBox="0 0 64 44">
-      <path d="M16 36h34a11 11 0 0 0 2-21.8A15 15 0 0 0 23 11a12 12 0 0 0-7 25Z" fill="#FFFFFF" stroke="#4A233A" stroke-width="3.5" stroke-linejoin="round"/>
-    </svg>
-    <svg class="deco-item d2" style="top:6%; right:3%; width:42px;" viewBox="0 0 48 48">
-      <path d="M24 3l5.5 14.5L44 24l-14.5 6.5L24 45l-5.5-14.5L4 24l14.5-6.5Z" fill="#98F0D8" stroke="#4A233A" stroke-width="3" stroke-linejoin="round"/>
-    </svg>
-    <svg class="deco-item d3" style="bottom:8%; left:2%; width:38px;" viewBox="0 0 48 48">
-      <path d="M24 42S6 30.5 6 17.5A10 10 0 0 1 24 11.5 10 10 0 0 1 42 17.5C42 30.5 24 42 24 42Z" fill="#FF9ECE" stroke="#4A233A" stroke-width="3.2" stroke-linejoin="round"/>
-    </svg>
-    <svg class="deco-item d4" style="bottom:10%; right:2.5%; width:46px;" viewBox="0 0 48 48">
-      <path d="M24 4l5.8 12.2 13.4 1.8-9.8 9.4 2.4 13.4L24 34.4 12.2 40.8l2.4-13.4-9.8-9.4 13.4-1.8Z" fill="#C7A6FF" stroke="#4A233A" stroke-width="3" stroke-linejoin="round"/>
-    </svg>
+    <!-- stickers: added by the script below -->
   </div>
+  <script>
+    // Kawaii sticker set: pastel fill, a darker line in the same colour, a white rim. Written with help from Claude.
+    (() => {
+      const COL = { pink: ['#FFB8DC', '#E56FAE'], lilac: ['#DCC8FF', '#9C7BE8'], blue: ['#BCE6FF', '#4FA6E0'],
+        mint: ['#BDF3E2', '#3FB792'], white: ['#FFFFFF', '#EE9CC8'], hot: ['#FF92C9', '#D9559C'] };
+      const SHAPE = {
+        cloud: { d: 'M15 50h35a12 12 0 0 0 2.5-23.7A17 17 0 0 0 20 22a14 14 0 0 0-5 28Z', shine: [25, 34, 6, 3.4] },
+        sparkle: { d: 'M32 4C34.5 21 43 29.5 60 32C43 34.5 34.5 43 32 60C29.5 43 21 34.5 4 32C21 29.5 29.5 21 32 4Z' },
+        star: { d: 'M24 4l5.8 12.2 13.4 1.8-9.8 9.4 2.4 13.4L24 34.4 12.2 40.8l2.4-13.4-9.8-9.4 13.4-1.8Z', k: 4 / 3, shine: [26, 25, 4, 2.6] },
+        heart: { d: 'M24 42S6 30.5 6 17.5A10 10 0 0 1 24 11.5 10 10 0 0 1 42 17.5C42 30.5 24 42 24 42Z', k: 4 / 3, shine: [20, 23, 5, 3] },
+        dot: { d: 'M32 10a22 22 0 1 1 0 44a22 22 0 1 1 0-44Z', shine: [25, 23, 7, 4.5] },
+      };
+      const svg = (shape, col) => {
+        const S = SHAPE[shape], [fill, line] = COL[col], k = S.k || 1, sh = S.shine;
+        return `<svg viewBox="-6 -6 76 76"><g transform="scale(${k})" stroke-linejoin="round">` +
+          `<path d="${S.d}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="${(10 / k).toFixed(2)}"/>` +
+          `<path d="${S.d}" fill="${fill}" stroke="${line}" stroke-width="${(3 / k).toFixed(2)}"/></g>` +
+          (sh ? `<ellipse cx="${sh[0]}" cy="${sh[1]}" rx="${sh[2]}" ry="${sh[3]}" fill="#FFFFFF" opacity="0.85" transform="rotate(-20 ${sh[0]} ${sh[1]})"/>` : '') +
+          '</svg>';
+      };
+      // [shape, colour, size (units), rotation, position]
+      const BG = [
+        ['cloud', 'white', 21, -6, 'left:-3%;top:3.5%'], ['sparkle', 'pink', 6, 0, 'left:15%;top:2.2%'],
+        ['dot', 'lilac', 2.4, 0, 'left:12.5%;top:11.5%'], ['dot', 'pink', 1.5, 0, 'left:21%;top:8.5%'],
+        ['star', 'blue', 11, 12, 'right:3%;top:3%'], ['heart', 'pink', 5.5, -10, 'right:17%;top:10.5%'],
+        ['sparkle', 'mint', 5, 0, 'right:1%;top:12.5%'], ['sparkle', 'lilac', 3, 0, 'right:23%;top:1.6%'],
+        ['heart', 'lilac', 11, -14, 'left:-4%;top:36%'], ['cloud', 'white', 18, 4, 'right:-6%;top:44%'],
+        ['sparkle', 'pink', 4.5, 0, 'left:0.6%;top:57%'], ['dot', 'mint', 3, 0, 'right:0.8%;top:30%'],
+        ['star', 'pink', 12, -8, 'left:-3%;bottom:3%'], ['cloud', 'white', 22, -3, 'right:-5%;bottom:1%'],
+        ['sparkle', 'blue', 4, 0, 'left:10%;bottom:1.4%'], ['heart', 'mint', 3.5, 12, 'right:21%;bottom:0.8%'],
+        ['dot', 'lilac', 2, 0, 'left:21%;bottom:0.6%'], ['sparkle', 'hot', 2.6, 0, 'right:30%;bottom:2.2%'],
+      ];
+      const layer = document.querySelector('.deco-layer');
+      BG.forEach(([sh, col, size, rot, pos], i) => {
+        const el = document.createElement('div');
+        el.className = 'deco-item';
+        el.style.cssText = `${pos};--s:${size};--r:${rot}deg;animation-delay:${(-i * 0.73) % 5}s;animation-duration:${4.4 + (i % 4) * 0.4}s`;
+        el.innerHTML = svg(sh, col);
+        layer.appendChild(el);
+      });
+      // stickers that sit on the camera frame's corners (sizes and places in % of the frame width/height)
+      const FD = [
+        ['cloud', 'white', 25, -6, 'left:-9%;top:-5%', 'tl'], ['sparkle', 'pink', 7, 0, 'left:14%;top:-3%', 'tl'],
+        ['star', 'lilac', 15, 14, 'right:-5%;top:-4.5%', 'tr'], ['dot', 'pink', 3.5, 0, 'right:11%;top:-2%', 'tr'],
+        ['heart', 'pink', 14, -12, 'left:-6%;bottom:-5%', 'bl'], ['sparkle', 'blue', 6, 0, 'left:9%;bottom:-3%', 'bl'],
+        ['cloud', 'white', 22, 4, 'right:-11%;bottom:-6%', 'br'], ['sparkle', 'mint', 5, 0, 'right:13%;bottom:-3%', 'br'],
+      ];
+      const buildFD = () => { const fd = document.getElementById('frame-deco');
+      FD.forEach(([sh, col, size, rot, pos, corner], i) => {
+        const el = document.createElement('div');
+        el.className = 'fd-item ' + corner;
+        el.style.cssText = `${pos};width:${size}%;--r:${rot}deg`;
+        el.innerHTML = `<div style="animation-delay:${-i * 0.9}s">${svg(sh, col)}</div>`;
+        fd.appendChild(el);
+      }); };
+      if (document.getElementById('frame-deco')) buildFD(); else document.addEventListener('DOMContentLoaded', buildFD, { once: true });
+    })();
+  </script>
 
   <div id="app-shell">
+    <div id="frame-deco" aria-hidden="true"></div>
     <div id="arcade-top" class="wf-rel" data-wf="A. 상단: 로고 + 슬로건 (배경·테두리 디자인)">
       <div class="marquee wf-rel" data-wf="로고 (컴팩트 — 실물 레이저 커팅 로고가 모니터 위 배치)">
         <img class="marquee-logo" src="art/ppomo-logo.png" alt="PPOMO" />
@@ -1339,7 +1629,7 @@
 
       <!-- The photo card and its QR -->
       <div id="card-screen" data-wf="카드 화면 배경">
-        <img id="card-img" alt="Your Ppomo photo card" />
+        <div class="card-wrap"><img id="card-peek" alt="" /><img id="card-img" alt="Your Ppomo photo card" /></div>
         <div class="card-bottom">
           <div class="card-text wf-rel" data-wf="FOMO 이름 + 위로 문구">
             <div class="card-badge" id="card-badge"></div>
@@ -2157,7 +2447,9 @@
       ppomoRoot.add(g);
     });
 
+    let curExpr = 'idle';
     function setExpression(name) {
+      curExpr = name;
       if (JELLY) { JELLY.setExpr(name); return; }   // the real Ppomo: its own 3D face + 3D expression parts
       Object.entries(exprGroups).forEach(([k, g]) => { g.visible = k === name; });
     }
@@ -3352,6 +3644,10 @@
       state.cardSince = performance.now();
       const dataUrl = renderPhotoCard(item, shot);
       cardImg.src = dataUrl;
+      const peek = snapPpomoPeek();
+      const peekEl = document.getElementById('card-peek');
+      peekEl.classList.remove('show');
+      if (peek) { peekEl.src = peek; void peekEl.offsetWidth; peekEl.classList.add('show'); }
       cardBadge.textContent = `${item.badge} · ${item.label}`;
       cardBadge.style.background = item.color;
       cardMsg.textContent = item.msg;
@@ -3494,6 +3790,67 @@
     window.addEventListener('keyup', (e) => {
       if (e.code === 'Space') endFake();
     });
+
+    // ---- the real Ppomo, front view, in the visitor's FOMO colour: peeks over the photo card ----
+    // One extra render with a fixed camera; the next frame draws the mirror again. Written with help from Claude.
+    function snapPpomoPeek() {
+      if (!JELLY) return null;
+      const saved = { p: ppomoRoot.position.clone(), q: ppomoRoot.quaternion.clone(), s: ppomoRoot.scale.clone(), v: ppomoRoot.visible };
+      const hidden = [];
+      const hide = (o) => { if (o.visible) { hidden.push(o); o.visible = false; } };
+      scene.children.forEach((o) => { if (o !== ppomoRoot && !o.isLight) hide(o); });
+      ppomoRoot.children.forEach((o) => { if (o !== JELLY.group) hide(o); });
+      try {
+        ppomoRoot.position.set(0, 0, 0); ppomoRoot.quaternion.identity(); ppomoRoot.scale.setScalar(1); ppomoRoot.visible = true;
+        JELLY.setExpr('full');
+        ppomoRoot.updateMatrixWorld(true);
+        const box = JELLY.size.clone().applyMatrix4(JELLY.group.matrixWorld);
+        const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+        const cam = new THREE.PerspectiveCamera(24, camera.aspect, 0.001, 100);
+        const half = Math.max(sz.y, sz.x / camera.aspect) * 0.62;
+        const dist = half / Math.tan(THREE.MathUtils.degToRad(12)) + sz.z / 2;
+        cam.position.set(c.x, c.y + sz.y * 0.22, c.z + dist);
+        cam.lookAt(c);
+        cam.updateMatrixWorld(true);
+        renderer.render(scene, cam);
+        // crop to Ppomo
+        const W = threeCanvas.width, H = threeCanvas.height;
+        let x0 = 1, y0 = 1, x1 = -1, y1 = -1;
+        for (let i = 0; i < 8; i++) {
+          const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(cam);
+          x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+        }
+        const px = (x) => (x + 1) / 2 * W, py = (y) => (1 - y) / 2 * H;
+        const pad = 0.08 * (x1 - x0) * W / 2;
+        const sx = Math.max(0, px(x0) - pad), sy = Math.max(0, py(y1) - pad);
+        const sw = Math.min(W, px(x1) + pad) - sx, sh = Math.min(H, py(y0) + pad) - sy;
+        if (!(sw > 4 && sh > 4)) return null;
+        const k = Math.min(1, 420 / sw);
+        const out = document.createElement('canvas');
+        out.width = Math.round(sw * k); out.height = Math.round(sh * k);
+        out.getContext('2d').drawImage(threeCanvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+        return out.toDataURL('image/png');
+      } catch (e) {
+        console.warn('Ppomo peek snapshot failed', e);
+        return null;
+      } finally {
+        ppomoRoot.position.copy(saved.p); ppomoRoot.quaternion.copy(saved.q); ppomoRoot.scale.copy(saved.s); ppomoRoot.visible = saved.v;
+        hidden.forEach((o) => { o.visible = true; });
+        JELLY.setExpr(curExpr);
+      }
+    }
+
+    // ---- corner stickers follow the camera frame ----
+    const frameDecoEl = document.getElementById('frame-deco');
+    function placeFrameDeco() {
+      const r = frameEl.getBoundingClientRect();
+      Object.assign(frameDecoEl.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    }
+    new ResizeObserver(placeFrameDeco).observe(frameEl);
+    window.addEventListener('resize', placeFrameDeco);
+    placeFrameDeco();
+    new MutationObserver(() => frameDecoEl.classList.toggle('pick', document.getElementById('fomo-pick').classList.contains('open')))
+      .observe(document.getElementById('fomo-pick'), { attributes: true, attributeFilter: ['class'] });
 
     // =========================================================================
     // 11. RESIZE & MAIN 60FPS ANIMATION LOOP
