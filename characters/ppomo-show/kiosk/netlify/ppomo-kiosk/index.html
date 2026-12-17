@@ -1407,6 +1407,9 @@
     }
     .fd-item > div { animation: decoFloat 5s ease-in-out infinite; }
     /* the FOMO grid needs the bottom corners: those stickers step outward while it is open */
+    /* the visitor's own Ppomo drawings on the FOMO tiles (emoji only if a drawing is missing) */
+    .pick-chip .pick-ico img { display: block; width: 52px; height: 48px; object-fit: contain; margin: -4px -2px -6px -4px; }
+    .pick-chip { min-height: 60px; }
     #frame-deco.pick .fd-item.bl { transform: translate(-30%, 25%) rotate(var(--r, 0deg)); }
     #frame-deco.pick .fd-item.br { transform: translate(30%, 25%) rotate(var(--r, 0deg)); }
 
@@ -3298,7 +3301,7 @@
       if (item.textColor === '#FFFFFF') {
         el.style.setProperty('--tshadow', '0 2px 0 rgba(74, 35, 58, 0.55)');
       }
-      el.innerHTML = `<span class="pick-num">${idx + 1}</span><span class="pick-ico">${item.icon || '✦'}</span><span class="pick-lbl">${item.label}</span><span class="bar"></span>`;
+      el.innerHTML = `<span class="pick-num">${idx + 1}</span><span class="pick-ico"><img src="art/ppomo-${item.id}.png" alt="" onerror="this.replaceWith('${item.icon || '✦'}')"></span><span class="pick-lbl">${item.label}</span><span class="bar"></span>`;
       pickGrid.appendChild(el);
       return el;
     });
@@ -3535,7 +3538,8 @@
       // 4. The FOMO's 2D Ppomo sitting on bottom-right corner of photo (overlapping footer nicely)
       const art = ART[item.id];
       if (art) {
-        const aw = 215, ah = aw * art.naturalHeight / art.naturalWidth;
+        const k = Math.min(230 / art.naturalWidth, 240 / art.naturalHeight);   // fit wide and tall drawings alike
+        const aw = art.naturalWidth * k, ah = art.naturalHeight * k;
         g.drawImage(art, px + pw - aw + 20, py + ph - ah * 0.68, aw, ah);
       }
 
