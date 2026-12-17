@@ -3,314 +3,493 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
 <title>Ppomo</title>
-<!-- iPad info page for the ITP Winter Show booth. Written with help from Claude. -->
-<!-- Media slots: put files next to this page. A missing file just hides its slot.
-     video/howto.mp4          the 15–20 s how-to loop (4 shots: stand, squeeze, pick, card)
-     img/photo-ppomo.jpg      a real photo of Ppomo (shown in the hero if there is no video)
-     img/cast-1-clear.jpg, img/cast-2-cyan.jpg, img/cast-3-pink.jpg, img/mold.jpg, img/skull-print.jpg -->
+<meta name="description" content="Ppomo: a squishy silicone companion that holds your FOMO. What it is and how it was made. ITP Winter Show 2026." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Ppomo iPad page: what Ppomo is and how it was made (from the PComp final documentation).
+     Written with help from Claude. -->
 <style>
   :root {
-    --bg: #FFEBF6;
-    --card: #FFFFFF;
-    --pink: #FF9ECE;
-    --pink-deep: #FF6EB4;
-    --pink-hot: #FF5EA8;
-    --pink-pale: #FFE8F4;
-    --plum: #4A233A;
-    --cocoa: #6D3B56;
-    --muted: #8E647D;
-    --line: #F6CFE3;
+    --ink: #5A2E4C;
+    --muted: #94698A;
+    --ol: #A63C7C;
+    --pink: #FF9ECE; --pink-l: #FFE1EE; --ln-pink: #E873B1;
+    --lilac: #D8C6FF; --ln-lilac: #A184EC;
+    --blue: #BFE3FF; --ln-blue: #55AAE6;
+    --mint: #BDF3E2; --ln-mint: #45BC98;
+    --cream: #FFF7EC;
+    --gut: clamp(16px, 4vw, 36px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 86px; }
   body {
     margin: 0;
     font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-    color: var(--plum);
-    background-color: var(--bg);
-    background-image: radial-gradient(rgba(255,255,255,.75) 2.2px, transparent 2.4px);
-    background-size: 26px 26px;
-    font-size: 19px;
-    line-height: 1.5;
+    color: var(--ink);
+    background: #FFE3EE;
+    line-height: 1.45;
     -webkit-text-size-adjust: 100%;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+  /* the artist's background, fixed behind everything (iPad Safari ignores background-attachment: fixed) */
+  .bg { position: fixed; inset: 0; z-index: -1; background: #FFE3EE url("art/ppomo-bg.webp") center / cover no-repeat; }
+  .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 240, 247, 0.15), rgba(255, 240, 247, 0.35)); }
 
-  /* top bar with section chips */
+  /* ---- top bar ---- */
   nav {
-    position: sticky; top: 0; z-index: 5;
-    background: rgba(255, 235, 246, .92);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px var(--gut);
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(255, 246, 251, 0.82);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 3px solid #FFFFFF;
+    box-shadow: 0 6px 18px rgba(214, 90, 160, 0.18);
   }
-  nav .row {
-    max-width: 860px; margin: 0 auto; padding: 10px 20px;
-    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
-  }
-  nav .row::-webkit-scrollbar { display: none; }
+  nav .mini { height: 34px; flex: none; }
+  nav .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+  nav .chips::-webkit-scrollbar { display: none; }
   nav a {
-    flex: none; text-decoration: none; color: var(--plum);
-    font-weight: 600; font-size: 16px;
-    padding: 8px 14px; border-radius: 999px;
-    background: #fff; border: 2px solid var(--line);
+    flex: none; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px;
+    padding: 7px 14px; border-radius: 999px; background: #FFFFFF;
+    border: 2px solid var(--lilac);
+    box-shadow: 0 3px 8px rgba(150, 100, 220, 0.15);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
-  nav a.on { background: var(--pink-hot); border-color: var(--pink-hot); color: #fff; }
+  nav a.on { background: linear-gradient(180deg, #FFB6D8, #FF8CC4); border-color: #FFFFFF; color: #FFFFFF; box-shadow: 0 0 0 2px var(--ln-pink), 0 4px 10px rgba(232, 92, 160, 0.35); }
 
-  header { text-align: center; padding: 34px 0 10px; }
-  header .logo { width: min(420px, 78%); height: auto; display: block; margin: 0 auto 8px; }
-  header h1 { font-size: 30px; margin: 6px 0 0; font-weight: 600; }
-  header .catch { margin: 10px 0 0; font-size: 20px; font-weight: 700; color: var(--pink-hot, #FF5EA8); letter-spacing: .02em; }
+  main { max-width: 780px; margin: 0 auto; padding: 0 var(--gut) 40px; }
 
-  .hero {
-    margin: 22px 0 6px; border-radius: 28px; overflow: hidden;
-    background: #fff; border: 3px solid var(--line);
-    box-shadow: 0 10px 30px rgba(255, 110, 180, .18);
-    aspect-ratio: 4 / 3; display: grid; place-items: center;
+  /* ---- type ---- */
+  .bubble {
+    color: #FFFFFF; font-weight: 700; letter-spacing: 0.005em; line-height: 1.08; margin: 0;
+    text-shadow:
+      3px 0 0 var(--ol), 2.77px 1.15px 0 var(--ol), 2.12px 2.12px 0 var(--ol), 1.15px 2.77px 0 var(--ol),
+      0 3px 0 var(--ol), -1.15px 2.77px 0 var(--ol), -2.12px 2.12px 0 var(--ol), -2.77px 1.15px 0 var(--ol),
+      -3px 0 0 var(--ol), -2.77px -1.15px 0 var(--ol), -2.12px -2.12px 0 var(--ol), -1.15px -2.77px 0 var(--ol),
+      0 -3px 0 var(--ol), 1.15px -2.77px 0 var(--ol), 2.12px -2.12px 0 var(--ol), 2.77px -1.15px 0 var(--ol),
+      0 6px 0 var(--ol), 0 10px 16px rgba(166, 60, 124, 0.3);
   }
-  .hero video, .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hero img.kv { object-fit: contain; background: #FFF6EC; }
-
-  section { scroll-margin-top: 70px; }
-  .card {
-    background: var(--card); border-radius: 28px; padding: 26px 28px;
-    margin: 22px 0; border: 3px solid var(--line);
-    box-shadow: 0 6px 18px rgba(255, 110, 180, .10);
+  h2.bubble { font-size: clamp(32px, 6vw, 46px); }
+  h3 { font-size: 22px; margin: 0 0 6px; line-height: 1.2; }
+  p { margin: 0 0 12px; font-size: 18px; }
+  .kicker {
+    display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: #FFFFFF;
+    padding: 4px 14px; border-radius: 999px; margin-bottom: 12px;
+    background: linear-gradient(90deg, #FF8CC4, #B68CFF);
+    border: 2px solid #FFFFFF; box-shadow: 0 4px 10px rgba(182, 140, 255, 0.35);
   }
-  h2 {
-    margin: 0 0 12px; font-size: 28px; font-weight: 700; color: var(--pink-hot);
-  }
-  h3 { margin: 18px 0 6px; font-size: 21px; font-weight: 600; }
-  p { margin: 0 0 12px; }
-  .big { font-size: 23px; font-weight: 600; line-height: 1.4; }
-  .note { color: var(--muted); font-size: 16px; }
+  .lead { font-size: 21px; font-weight: 500; }
+  .muted { color: var(--muted); }
   b, strong { font-weight: 600; }
 
-  ol.steps { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: s; display: grid; gap: 12px; }
-  ol.steps li {
-    counter-increment: s; position: relative; padding: 12px 16px 12px 62px;
-    background: var(--pink-pale); border-radius: 20px; min-height: 56px;
+  /* ---- glossy panels ---- */
+  section { margin-top: 56px; position: relative; }
+  .head { text-align: center; margin-bottom: 20px; }
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 248, 252, 0.94));
+    border: 3px solid var(--tone, var(--ln-pink));
+    border-radius: 32px;
+    padding: 26px clamp(20px, 4vw, 34px);
+    box-shadow:
+      0 0 0 6px #FFFFFF,
+      0 16px 34px color-mix(in srgb, var(--tone, var(--ln-pink)) 30%, transparent),
+      inset 0 5px 0 #FFFFFF,
+      inset 0 -6px 0 color-mix(in srgb, var(--tone, var(--ln-pink)) 12%, transparent);
   }
-  ol.steps li::before {
-    content: counter(s); position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    width: 38px; height: 38px; border-radius: 50%;
-    background: var(--pink-hot); color: #fff; font-weight: 700; font-size: 20px;
-    display: grid; place-items: center;
+  .panel + .panel { margin-top: 26px; }
+  .t-lilac { --tone: var(--ln-lilac); }
+  .t-blue { --tone: var(--ln-blue); }
+  .t-mint { --tone: var(--ln-mint); }
+
+  /* ---- photos: little prints ---- */
+  figure { margin: 0; }
+  .print {
+    background: #FFFFFF; padding: 10px 10px 0; border-radius: 10px;
+    box-shadow: 0 0 0 2px rgba(232, 115, 177, 0.25), 0 12px 24px rgba(160, 70, 130, 0.22);
+    transform: rotate(var(--r, 0deg));
   }
-  ol.steps li b { display: block; font-size: 20px; }
+  .print img { display: block; width: 100%; height: auto; border-radius: 4px; background: #F6EEF3; }
+  .print figcaption { font-size: 14.5px; font-weight: 500; color: var(--muted); padding: 9px 4px 12px; line-height: 1.3; }
+  .plain img { display: block; width: 100%; height: auto; border-radius: 18px; }
+  .plain figcaption { font-size: 14.5px; color: var(--muted); padding: 8px 4px 0; text-align: center; }
+  .row { display: grid; gap: 18px; margin-top: 18px; }
+  .row.two { grid-template-columns: 1fr 1fr; }
+  .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 560px) { .row.two, .row.three { grid-template-columns: 1fr; } }
 
-  ul.rules { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
-  ul.rules li { padding: 12px 16px; border-radius: 18px; background: #FFF6FB; border: 2px dashed var(--line); }
+  /* ---- hero ---- */
+  .hero { text-align: center; padding-top: 34px; }
+  .hero .logo { width: min(78%, 520px); height: auto; filter: drop-shadow(0 8px 14px rgba(214, 90, 160, 0.35)); }
+  .ribbon {
+    display: inline-block; margin-top: -6px; padding: 9px 26px; border-radius: 999px;
+    font-weight: 700; font-size: clamp(17px, 3vw, 22px); color: #FFFFFF;
+    background: linear-gradient(90deg, #FF9ECE, #CFAFFF 50%, #8BD2FF);
+    border: 3px solid var(--ln-lilac);
+    box-shadow: 0 0 0 5px #FFFFFF, 0 10px 22px rgba(150, 100, 220, 0.32), inset 0 4px 0 rgba(255, 255, 255, 0.5);
+    text-shadow: 2px 0 0 var(--ol), -2px 0 0 var(--ol), 0 2px 0 var(--ol), 0 -2px 0 var(--ol), 1.4px 1.4px 0 var(--ol), -1.4px 1.4px 0 var(--ol), 1.4px -1.4px 0 var(--ol), -1.4px -1.4px 0 var(--ol);
+  }
+  .hero h1 { font-size: clamp(36px, 7vw, 58px); margin: 28px auto 0; max-width: 680px; }
+  .hero-photo { position: relative; width: min(88%, 600px); margin: 34px auto 0; }
+  .hero-photo .print { --r: -2deg; }
+  .peek { position: absolute; width: 30%; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(160, 70, 130, 0.25)); }
+  .peek.r { right: -12%; bottom: -8%; transform: rotate(8deg); }
+  .peek.l { left: -12%; top: -10%; width: 24%; transform: rotate(-10deg); }
+  .catch { margin-top: 30px; font-size: 18px; font-weight: 600; color: var(--ink); }
+  .catch span { color: var(--ln-pink); }
 
+  /* ---- steps ---- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 6px; }
+  @media (max-width: 680px) { .steps { grid-template-columns: 1fr 1fr; } }
+  .step {
+    --tone: var(--ln-pink); text-align: center; padding: 18px 12px 16px; border-radius: 24px;
+    background: linear-gradient(180deg, #FFFFFF, color-mix(in srgb, var(--tone) 16%, #FFFFFF));
+    border: 3px solid var(--tone);
+    box-shadow: 0 0 0 4px #FFFFFF, 0 10px 20px color-mix(in srgb, var(--tone) 28%, transparent), inset 0 -5px 0 color-mix(in srgb, var(--tone) 16%, transparent);
+  }
+  .step:nth-child(2) { --tone: var(--ln-lilac); } .step:nth-child(3) { --tone: var(--ln-blue); } .step:nth-child(4) { --tone: var(--ln-mint); }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%;
+    font-weight: 700; font-size: 22px; color: #FFFFFF; margin-bottom: 8px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 70%, #FFFFFF), var(--tone));
+    border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px var(--tone), 0 4px 8px color-mix(in srgb, var(--tone) 40%, transparent);
+  }
+  .step b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .step span { font-size: 15px; color: var(--muted); line-height: 1.3; display: block; }
+
+  .fomos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .fomo {
+    text-align: center; padding: 14px 8px 12px; border-radius: 22px; background: var(--c);
+    border: 3px solid color-mix(in srgb, var(--c) 58%, #6B2C55);
+    box-shadow: 0 0 0 4px #FFFFFF, 0 10px 18px color-mix(in srgb, var(--c) 45%, transparent), inset 0 6px 0 rgba(255, 255, 255, 0.45);
+    color: var(--tc, var(--ink)); font-weight: 600; font-size: 16px;
+  }
+  .fomo img { display: block; width: 100%; height: 120px; object-fit: contain; margin-bottom: 6px; }
+
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #F6E6F0; margin-top: 18px;
+    box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px var(--ln-lilac), 0 14px 28px rgba(150, 100, 220, 0.28); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* ---- rules / pillars ---- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    --tone: var(--ln-pink); padding: 16px 16px 14px; border-radius: 22px; background: #FFFFFF;
+    border: 3px solid var(--tone); box-shadow: 0 0 0 4px #FFFFFF, 0 10px 18px color-mix(in srgb, var(--tone) 24%, transparent);
+  }
+  .card:nth-child(2) { --tone: var(--ln-lilac); } .card:nth-child(3) { --tone: var(--ln-blue); }
+  .card b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .card span { font-size: 16px; color: var(--muted); line-height: 1.35; display: block; }
+
+  .flow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 6px 0 18px; }
+  .flow span {
+    font-weight: 600; font-size: 16px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF;
+    border: 2.5px solid var(--ln-lilac); box-shadow: 0 0 0 3px #FFFFFF, 0 5px 12px rgba(150, 100, 220, 0.2);
+  }
+  .flow span:last-child { background: linear-gradient(180deg, #FFB6D8, #FF8CC4); color: #FFFFFF; border-color: var(--ln-pink); }
+  .flow i { font-style: normal; color: var(--ln-pink); font-weight: 700; }
   .quote {
-    margin: 12px 0; padding: 16px 20px; border-radius: 22px 22px 22px 6px;
-    background: var(--pink-pale); font-size: 21px; font-weight: 500;
-  }
-  .callout {
-    margin: 16px 0 4px; padding: 16px 20px; border-radius: 20px;
-    background: var(--plum); color: #fff; font-weight: 500;
+    margin: 16px 0 4px; padding: 14px 18px; border-radius: 20px; background: var(--cream);
+    border: 2.5px dashed #EFC3A8; font-size: 18px; font-weight: 500;
   }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .chip { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 16px; }
-
-  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 14px; }
-  .flow span { padding: 7px 12px; border-radius: 14px; background: #FFF6FB; border: 2px solid var(--line); font-weight: 600; font-size: 16px; }
-  .flow i { font-style: normal; color: var(--pink-hot); font-weight: 700; }
-
-  figure { margin: 14px 0 0; }
-  figure img { width: 100%; height: auto; display: block; border-radius: 18px; border: 2px solid var(--line); background: #fff; }
-  figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-
-  .refs { font-size: 14px; color: var(--muted); }
-  .refs li { margin-bottom: 4px; }
-  footer { text-align: center; color: var(--muted); font-size: 16px; padding-top: 10px; }
-
-  @media (max-width: 600px) {
-    body { font-size: 17px; }
-    .card { padding: 20px 18px; }
-    h2 { font-size: 24px; }
-    .big { font-size: 20px; }
+  /* ---- timeline ---- */
+  .timeline { position: relative; margin-top: 8px; padding-left: 58px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 8px; border-radius: 8px;
+    background: linear-gradient(180deg, #FF9ECE, #CFAFFF, #8BD2FF, #9CF0D8);
+    box-shadow: 0 0 0 3px #FFFFFF;
   }
+  .stage { position: relative; }
+  .stage + .stage { margin-top: 30px; }
+  .stage .num { position: absolute; left: -58px; top: 18px; width: 50px; height: 50px; font-size: 22px; }
+  .stage:nth-child(4n+1) { --tone: var(--ln-pink); }
+  .stage:nth-child(4n+2) { --tone: var(--ln-lilac); }
+  .stage:nth-child(4n+3) { --tone: var(--ln-blue); }
+  .stage:nth-child(4n+4) { --tone: var(--ln-mint); }
+  .when { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--tone); margin-bottom: 2px; text-transform: uppercase; }
+  .tried { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .tried li { padding: 10px 14px; border-radius: 16px; background: var(--cream); font-size: 16.5px; }
+  .tried li b { color: var(--ol); }
+  .change { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .change li { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; font-size: 16px; }
+  .change li span:first-child { padding: 8px 12px; border-radius: 14px; background: #FFF0F7; font-style: italic; }
+  .change li span:last-child { padding: 8px 12px; border-radius: 14px; background: #EEF7FF; }
+  .change li i { font-style: normal; color: var(--ln-pink); font-weight: 700; }
+  @media (max-width: 560px) { .change li { grid-template-columns: 1fr; } .change li i { display: none; } }
+
+  .learn { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .learn li { padding: 12px 16px 12px 50px; border-radius: 18px; background: #FFFFFF; position: relative; font-size: 17px;
+    border: 2.5px solid var(--lilac); }
+  .learn li::before { content: '✦'; position: absolute; left: 16px; top: 10px; font-size: 22px; color: var(--ln-pink); }
+
+  .next { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; }
+  @media (max-width: 560px) { .next { grid-template-columns: 1fr; justify-items: center; } }
+  .qr { text-align: center; font-weight: 600; font-size: 15px; }
+  .qr img { display: block; width: 150px; height: 150px; image-rendering: pixelated; border-radius: 16px; background: #FFFFFF; padding: 8px; margin: 0 auto 6px;
+    box-shadow: 0 0 0 3px var(--ln-lilac), 0 0 0 7px #FFFFFF, 0 10px 20px rgba(150, 100, 220, 0.3); }
+
+  .refs { font-size: 14.5px; color: var(--muted); padding-left: 18px; margin: 0; }
+  .refs li { margin-bottom: 6px; }
+  footer { text-align: center; padding: 30px var(--gut) 50px; font-size: 16px; font-weight: 500; }
+  footer b { color: var(--ol); }
 </style>
 </head>
 <body>
-<nav><div class="row" id="navrow">
-  <a href="#play">How to play</a>
-  <a href="#what">What is Ppomo</a>
-  <a href="#why">Why a toy</a>
-  <a href="#collect">Collecting FOMO</a>
-  <a href="#sense">How it senses</a>
-  <a href="#make">Making</a>
-  <a href="#next">What's next</a>
-</div></nav>
+<div class="bg" aria-hidden="true"></div>
 
-<div class="wrap">
-  <header id="top">
-    <img class="logo" src="img/logo.png" alt="PPOMO" />
-    <h1>A squishy companion that collects your FOMO.</h1>
-    <p class="catch">It's all about the pressure. ✦ Ppomo is real.</p>
+<nav aria-label="Sections">
+  <img class="mini" src="art/ppomo-logo.png" alt="Ppomo" />
+  <div class="chips">
+    <a href="#play">How to play</a>
+    <a href="#what">What is Ppomo</a>
+    <a href="#works">How it works</a>
+    <a href="#made">How it was made</a>
+    <a href="#learned">What I learned</a>
+    <a href="#next">What's next</a>
+  </div>
+</nav>
+
+<main>
+  <!-- ======== HERO ======== -->
+  <header class="hero" id="top">
+    <img class="logo" src="art/ppomo-logo.png" alt="PPOMO" />
+    <div><span class="ribbon">✦ Squeeze your FOMO into a puff! ✦</span></div>
+    <h1 class="bubble">A squishy companion that holds your FOMO.</h1>
+    <div class="hero-photo">
+      <figure class="print"><img src="img/new/final.jpg" alt="The finished Ppomo: a clear pink silicone body with a cream face" />
+        <figcaption>The finished Ppomo: a clear pink silicone body with a cream face.</figcaption></figure>
+      <img class="peek r" src="art/ppomo-love.png" alt="" />
+      <img class="peek l" src="art/ppomo-social.png" alt="" />
+    </div>
+    <p class="catch">It's all about the pressure. <span>✦</span> Ppomo is real.</p>
   </header>
 
-  <div class="hero" id="hero">
-    <video id="howto" src="video/howto.mp4" autoplay muted loop playsinline preload="auto"></video>
-  </div>
-
-  <section id="play" class="card">
-    <h2>How to play</h2>
-    <ol class="steps">
-      <li><b>Stand in front of the screen.</b>Ppomo appears on your head.</li>
-      <li><b>Puff up Ppomo.</b>Squeeze the real Ppomo again and again. The one on your head grows.</li>
-      <li><b>Pick your FOMO.</b>Squeeze when yours lights up.</li>
-      <li><b>Get your photo card.</b>Scan the QR to keep it.</li>
-    </ol>
-  </section>
-
-  <section id="what" class="card">
-    <h2>What is Ppomo?</h2>
-    <p class="big">FOMO grows in your head, where nobody can see it. Ppomo gives it a body you can hold.</p>
-    <p>I started this after moving from Korea to New York, from art to tech, from my twenties to my thirties. One idea stayed with me: <strong>making a scary thing cute makes it easier to hold.</strong></p>
-    <ul class="rules">
-      <li><b>Ppomo holds your FOMO.</b> It doesn't eat it, so calm days are good days too.</li>
-      <li><b>It notices, then asks.</b> It never decides for you what you feel.</li>
-      <li><b>It never gets sad or angry.</b> Not squeezing it is fine too.</li>
-    </ul>
-  </section>
-
-  <section id="why" class="card">
-    <h2>Why a squishy toy?</h2>
-    <p class="big">FOMO is abstract and hard to measure day to day. But anxiety already shows up in our hands.</p>
-    <p>We click keycaps, squeeze stress balls, and carry squishy toys everywhere.</p>
-    <ul class="rules">
-      <li>People fidget to calm and focus themselves. <span class="note">(Karlesky &amp; Isbister, 2016)</span></li>
-      <li>Under stress, most people press harder on their keyboards. <span class="note">(Hernandez et al., CHI 2014)</span></li>
-    </ul>
-    <h3>And people keep a character close.</h3>
-    <p>Nobody carries a gadget for months, but people carry the characters they love. Cute toys aren't just for kids anymore: more than half of US toy sales now come from adult-only households <span class="note">(Circana, 2026)</span>, and Sanrio's core fans are young women in big cities.</p>
-    <div class="callout">So Ppomo is a character first, with a sensor hidden inside.</div>
-  </section>
-
-  <section id="collect" class="card">
-    <h2>How Ppomo collects FOMO</h2>
-    <ol class="steps">
-      <li><b>Your hands log it.</b>When FOMO hits, you squeeze. Ppomo records when and how hard.</li>
-      <li><b>Ppomo asks.</b>Your Ppomo agent checks in, and you answer within six kinds of FOMO. Squeezes just for fun get sorted out in the conversation.</li>
-      <li><b>Patterns appear.</b>Over time, your squeezes and your answers show which FOMO comes, and when.</li>
-    </ol>
-    <div class="quote">“You seemed really stressed on Tuesday at 2pm. What happened?”</div>
-    <div class="callout">Nobody opens an app every time FOMO hits. But your hands already reach for something soft. The squeeze starts the conversation.</div>
-    <h3>The six FOMOs</h3>
-    <div class="chips">
-      <span class="chip" style="background:#FFB3D6;color:#4A233A">🎓 Career</span>
-      <span class="chip" style="background:#9BEEDB;color:#4A233A">☕ Plans &amp; Hangouts</span>
-      <span class="chip" style="background:#465A9E;color:#fff">🤖 New AI / Tech</span>
-      <span class="chip" style="background:#7CCBFF;color:#4A233A">✈️ Trips</span>
-      <span class="chip" style="background:#FF5EA8;color:#fff">💗 Love</span>
-      <span class="chip" style="background:#8E5CFF;color:#fff">🐷 Stocks</span>
+  <!-- ======== HOW TO PLAY ======== -->
+  <section id="play">
+    <div class="head"><span class="kicker">01 · AT THE BOOTH</span><h2 class="bubble">How to play</h2></div>
+    <div class="panel">
+      <div class="steps">
+        <div class="step"><div class="num">1</div><b>Stand in front</b><span>A jelly Ppomo appears on your head.</span></div>
+        <div class="step"><div class="num">2</div><b>Squeeze</b><span>Squeeze the real Ppomo. The one on your head puffs up.</span></div>
+        <div class="step"><div class="num">3</div><b>Pick your FOMO</b><span>Squeeze when yours lights up.</span></div>
+        <div class="step"><div class="num">4</div><b>Get your card</b><span>Scan the QR to keep your photo card.</span></div>
+      </div>
+      <div class="video"><iframe src="https://drive.google.com/file/d/1YRCZPdzdDVdhC4H-Q7mSV_yj8G88TytG/preview" title="Ppomo demo video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
     </div>
-    <h3>Tonight's booth is the short version.</h3>
-    <p>Squeeze to fill Ppomo, pick your FOMO, and take the moment home as a photo card.</p>
-  </section>
-
-  <section id="sense" class="card">
-    <h2>How it senses</h2>
-    <div class="flow">
-      <span>Squeeze</span><i>→</i><span>Air pressure inside</span><i>→</i><span>BMP280 sensor</span><i>→</i><span>XIAO nRF52840</span><i>→</i><span>Bluetooth, 50× a second</span><i>→</i><span>Ppomo grows</span>
-    </div>
-    <p>The whole silicone body is one air bag, so a squeeze anywhere counts. The face is a plug that seals the body and holds the electronics. Pull it out to charge it.</p>
-    <figure><img src="img/skull.jpg" alt="The skull module: face, deep cup and lid with USB-C" /><figcaption>The skull: the face, a deep cup for the sensor, board and battery, and a lid with USB-C.</figcaption></figure>
-    <figure><img src="img/wiring.jpg" alt="Wiring diagram" /><figcaption>Wiring: BMP280 and LiPo battery on a XIAO nRF52840.</figcaption></figure>
-  </section>
-
-  <section id="make" class="card">
-    <h2>Making Ppomo</h2>
-    <ul class="rules">
-      <li><b>Cast three times</b> in Ecoflex 00-30: clear, then cyan, then the final clear pink.</li>
-      <li><b>A squeaker</b> lets the body breathe and gives a real squeak in your hands.</li>
-      <li><b>The skull:</b> one 3D-printed shell for the sensor, board and battery, sealed behind the face.</li>
-    </ul>
-    <div class="grid">
-      <figure class="opt"><img src="img/cast-1-clear.jpg" alt="Cast 1, clear" /><figcaption>Cast 1: clear</figcaption></figure>
-      <figure class="opt"><img src="img/cast-2-cyan.jpg" alt="Cast 2, cyan" /><figcaption>Cast 2: cyan</figcaption></figure>
-      <figure class="opt"><img src="img/cast-3-pink.jpg" alt="Cast 3, pink" /><figcaption>Cast 3: the final pink</figcaption></figure>
-      <figure class="opt"><img src="img/mold.jpg" alt="The mold" /><figcaption>The printed mold</figcaption></figure>
-      <figure class="opt"><img src="img/skull-print.jpg" alt="The printed skull" /><figcaption>The printed skull</figcaption></figure>
+    <div class="panel t-lilac">
+      <h3>Six kinds of FOMO</h3>
+      <p class="muted" style="margin:0">Each one has its own Ppomo.</p>
+      <div class="fomos">
+        <div class="fomo" style="--c:#FFB3D6"><img src="art/ppomo-career.png" alt="" />Career / Portfolio</div>
+        <div class="fomo" style="--c:#9BEEDB"><img src="art/ppomo-social.png" alt="" />Plans &amp; Hangouts</div>
+        <div class="fomo" style="--c:#465A9E;--tc:#FFFFFF"><img src="art/ppomo-ai.png" alt="" />New AI / Tech</div>
+        <div class="fomo" style="--c:#7CCBFF"><img src="art/ppomo-travel.png" alt="" />Trips &amp; Vacations</div>
+        <div class="fomo" style="--c:#FF5EA8;--tc:#FFFFFF"><img src="art/ppomo-love.png" alt="" />Love / Dating</div>
+        <div class="fomo" style="--c:#8E5CFF;--tc:#FFFFFF"><img src="art/ppomo-stocks.png" alt="" />Stocks / Investing</div>
+      </div>
     </div>
   </section>
 
-  <section id="next" class="card">
-    <h2>What's next</h2>
-    <ul class="rules">
-      <li>A Ppomo that records your squeezes all day, on the go.</li>
-      <li>The Ppomo agent that checks in and asks.</li>
-      <li>Ppomo on Instagram: <b>@ppomoisreal</b></li>
-    </ul>
+  <!-- ======== WHAT IS PPOMO ======== -->
+  <section id="what">
+    <div class="head"><span class="kicker">02 · THE IDEA</span><h2 class="bubble">What is Ppomo?</h2></div>
+    <div class="panel">
+      <p class="lead">Ppomo makes FOMO touchable. Squeezing it hands your FOMO over to Ppomo, and Ppomo holds it for you.</p>
+      <p>I kept feeling FOMO: moving from Korea to New York, from art to tech, from my twenties to my thirties. One idea stayed with me: <b>making a scary thing cute makes it easier to hold.</b></p>
+      <div class="row two" style="align-items:center">
+        <figure class="print" style="--r:1.5deg"><img src="img/new/model-sheet.jpg" alt="Ppomo character sheet: front, side and back" />
+          <figcaption>The character: front, side and back.</figcaption></figure>
+        <div>
+          <h3>Three rules</h3>
+          <div class="cards" style="grid-template-columns:1fr;margin-top:10px">
+            <div class="card"><b>It holds your FOMO.</b><span>It doesn't eat it, so calm days are good days too.</span></div>
+            <div class="card"><b>It doesn't diagnose.</b><span>It records a squeeze, its time and its pressure. Never what you feel.</span></div>
+            <div class="card"><b>It never gets sad or angry.</b><span>Not squeezing it is fine too.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel t-blue">
+      <h3>Three things in one object</h3>
+      <div class="cards">
+        <div class="card"><b>A new way to measure a feeling</b><span>Not a rating scale. Your hands: how hard and how long you squeeze.</span></div>
+        <div class="card"><b>A soft-bodied AI agent</b><span>A silicone body, a hard skull inside, and a brain that talks to the screen.</span></div>
+        <div class="card"><b>A character that can grow</b><span>The same skull fits new bodies and faces, like a designer-toy series.</span></div>
+      </div>
+      <p class="quote">Why a squishy toy? People already squeeze something soft when they're anxious, and people keep the characters they love close. So Ppomo is a character first, with a sensor hidden inside.</p>
+    </div>
   </section>
 
-  <section class="card">
-    <h2 style="font-size:20px">References</h2>
-    <ul class="refs">
-      <li>Karlesky, M. &amp; Isbister, K. (2016). Understanding Fidget Widgets: Exploring the Design Space of Embodied Self-Regulation. NordiCHI.</li>
-      <li>Hernandez, J., Paredes, P., Roseway, A. &amp; Czerwinski, M. (2014). Under Pressure: Sensing Stress of Computer Users. CHI.</li>
-      <li>Circana (2026). US toy industry, first half 2026: adult-only households.</li>
-      <li>Sanrio (2026). Integrated Report: China.</li>
-    </ul>
+  <!-- ======== HOW IT WORKS ======== -->
+  <section id="works">
+    <div class="head"><span class="kicker">03 · INSIDE</span><h2 class="bubble">How it works</h2></div>
+    <div class="panel t-lilac">
+      <div class="flow"><span>Squeeze</span><i>→</i><span>Air pressure inside</span><i>→</i><span>BMP280 sensor</span><i>→</i><span>XIAO nRF52840</span><i>→</i><span>Bluetooth, 50× a second</span><i>→</i><span>Ppomo puffs up</span></div>
+      <p>The body is a hollow silicone cast, so <b>the whole body is one air bag</b>. A squeeze anywhere raises the pressure inside. A sensor in the face reads it, and a tiny Bluetooth board sends it to the screen.</p>
+      <p>The face is three things at once: the face, the plug that seals the body, and the case for the electronics. Pull it out to charge it, like earbuds.</p>
+      <figure class="plain" style="margin-top:14px"><img src="img/new/system.jpg" alt="System diagram" /><figcaption>System diagram.</figcaption></figure>
+    </div>
   </section>
 
-  <footer><b>Ppomo is real.</b> · ITP Winter Show 2026 · @ppomoisreal<br>[Your name]</footer>
-</div>
+  <!-- ======== HOW IT WAS MADE ======== -->
+  <section id="made">
+    <div class="head"><span class="kicker">04 · THE PROCESS</span><h2 class="bubble">How it was made</h2></div>
+    <div class="timeline">
 
+      <div class="stage"><div class="num">1</div>
+        <div class="panel"><span class="when">Sensing</span><h3>Why air pressure?</h3>
+          <ul class="tried">
+            <li><b>FSR, then flex sensor.</b> Worked on the bench, but a soft body doesn't pass force to one small spot.</li>
+            <li><b>A button skeleton.</b> Clickers inside a printed skeleton. I had picked the mechanism first and wrapped the form around it.</li>
+            <li><b>Air pressure.</b> Squishy toys are cast hollow. If Ppomo is hollow, the body itself is the sensor's air bag.</li>
+          </ul>
+        </div></div>
+
+      <div class="stage"><div class="num">2</div>
+        <div class="panel"><span class="when">Nov 24 · Playtest</span><h3>A plush stand-in</h3>
+          <p>I tested with a store-bought plush, a rubber bulb and a pressure sensor.</p>
+          <div class="row two">
+            <figure class="print" style="--r:-1.5deg"><img src="img/new/playtest-plush.jpg" alt="The plush stand-in" /><figcaption>The plush stand-in.</figcaption></figure>
+            <figure class="print" style="--r:1.5deg"><img src="img/new/playtest-bulb.jpg" alt="The rubber bulb and tube" /><figcaption>The rubber bulb and the tube.</figcaption></figure>
+          </div>
+          <ul class="change">
+            <li><span>"I wish it had sound."</span><i>→</i><span>A sound on every squeeze, then a real squeaker.</span></li>
+            <li><span>"Ppomo should grow with it."</span><i>→</i><span>The Ppomo on your head puffs up.</span></li>
+            <li><span>"What is the UI at the bottom?"</span><i>→</i><span>Debug numbers hidden.</span></li>
+          </ul>
+          <p style="margin-top:14px">It still felt like a plush, not Ppomo. So I started casting the real body.</p>
+        </div></div>
+
+      <div class="stage"><div class="num">3</div>
+        <div class="panel"><span class="when">The mold</span><h3>A printed two-part mold with a core</h3>
+          <p>The core makes the air space inside. The face opening became the place for the face.</p>
+          <div class="row two">
+            <figure class="print" style="--r:1deg"><img src="img/new/mold-steps.jpg" alt="Mold assembly steps" /><figcaption>Core in, close, turn over, bridge on top.</figcaption></figure>
+            <figure class="print" style="--r:-1.5deg"><img src="img/new/mold-lid.jpg" alt="The bottom lid" /><figcaption>A bottom lid I tried for Cast 2.</figcaption></figure>
+          </div>
+        </div></div>
+
+      <div class="stage"><div class="num">4</div>
+        <div class="panel"><span class="when">Nov 27 – Dec 5 · Casting</span><h3>Three casts: clear, cyan, clear pink</h3>
+          <p><b>Cast 1, clear.</b> Hollow and clear, but with a hole in the belly.<br>
+             <b>Cast 2, cyan, with a lid.</b> The belly got worse, and the sealed body came back to shape slowly. It needs to breathe a little.<br>
+             <b>Cast 3, clear pink.</b> A squeaker lets out air only when you squeeze, and makes a real sound. My audience said the clear one was the pretty one, so: clear pink.</p>
+          <div class="row three">
+            <figure class="print" style="--r:-2deg"><img src="img/new/cast1.jpg" alt="Cast 1" /><figcaption>Cast 1, out of the mold.</figcaption></figure>
+            <figure class="print" style="--r:1.5deg"><img src="img/new/cast2.jpg" alt="Cast 2" /><figcaption>Cast 2, cyan.</figcaption></figure>
+            <figure class="print" style="--r:-1deg"><img src="img/new/three-casts.jpg" alt="All three casts" /><figcaption>All three. Pink in front.</figcaption></figure>
+          </div>
+          <div class="row two">
+            <figure class="print" style="--r:1deg"><img src="img/new/squeaker-toy.jpg" alt="The toy the squeaker came from" /><figcaption>The toy the squeaker came from.</figcaption></figure>
+            <div class="quote" style="align-self:center">Ecoflex 00-30 silicone. A tiny drop of Mixol tint, tested in a small cup first, gave the glowing pink.</div>
+          </div>
+        </div></div>
+
+      <div class="stage"><div class="num">5</div>
+        <div class="panel"><span class="when">Going wireless</span><h3>No wires out of the face</h3>
+          <p>A Seeed XIAO nRF52840 (Bluetooth and battery charging, 21 × 18 mm), a 150 mAh LiPo and a BMP280 pressure sensor, all inside the face module.</p>
+          <div class="row two">
+            <figure class="print" style="--r:-1deg"><img src="img/new/soldering.jpg" alt="Soldering at the ITP shop" /><figcaption>Soldering at the ITP shop.</figcaption></figure>
+            <figure class="print" style="--r:1.5deg"><img src="img/new/wiring.jpg" alt="Wiring diagram" /><figcaption>BMP280 and LiPo on the XIAO.</figcaption></figure>
+          </div>
+        </div></div>
+
+      <div class="stage"><div class="num">6</div>
+        <div class="panel"><span class="when">The face</span><h3>From a face plug to a skull</h3>
+          <p>The face is the one place nobody squeezes, so it became the opening. I kept the original dot eyes and "w" mouth. A ring, a shell and a cap were three parts doing one job, so they became <b>one skull</b>: the face seals the body, a deep cup holds the electronics, and a lid on the back has the USB-C port.</p>
+          <div class="row two">
+            <figure class="print" style="--r:1deg"><img src="img/new/face-front.jpg" alt="Face module in the body" /><figcaption>The face plate covers the silicone edge.</figcaption></figure>
+            <figure class="print" style="--r:-1.5deg"><img src="img/new/face-inside.jpg" alt="Inside the face module" /><figcaption>Inside: battery, board, sensor.</figcaption></figure>
+          </div>
+          <div class="row two">
+            <figure class="print" style="--r:-1deg"><img src="img/new/skull.jpg" alt="The skull module" /><figcaption>The skull: face, deep cup, lid.</figcaption></figure>
+            <figure class="print" style="--r:1.5deg"><img src="img/new/printing.jpg" alt="3D printing the parts" /><figcaption>Printing the parts.</figcaption></figure>
+          </div>
+          <p style="margin-top:14px" class="muted">One brain, many bodies: the same skull can go into new bodies and faces.</p>
+        </div></div>
+
+      <div class="stage"><div class="num">7</div>
+        <div class="panel"><span class="when">The screen</span><h3>A jelly Ppomo on your head</h3>
+          <p>The webcam finds your face and a 3D jelly Ppomo sits on your head. It starts small and puffs up with every squeeze. The monitor stands upright like an arcade machine, and at the end you get a photo card with a QR code.</p>
+          <p class="muted" style="margin:0">Squeezes count as pressure × time, so a long gentle hug counts as much as a quick hard squeeze.</p>
+        </div></div>
+
+    </div>
+  </section>
+
+  <!-- ======== WHAT I LEARNED ======== -->
+  <section id="learned">
+    <div class="head"><span class="kicker">05 · LESSONS</span><h2 class="bubble">What I learned</h2></div>
+    <div class="panel t-mint">
+      <ul class="learn">
+        <li><b>Check it in your hands.</b> The lid and the domed cap looked right on screen and failed in my hands.</li>
+        <li><b>Ask the people it is for.</b> I liked the cyan. My audience wanted clear pink.</li>
+        <li><b>Test a risky material small first.</b> One cup of tint told me it would cure before the final cast.</li>
+        <li><b>One form should do several jobs.</b> The body is the air bag. The face is the plug, the seal and the case.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======== WHAT'S NEXT ======== -->
+  <section id="next">
+    <div class="head"><span class="kicker">06 · NEXT</span><h2 class="bubble">What's next</h2></div>
+    <div class="panel t-blue">
+      <div class="next">
+        <ul class="learn">
+          <li><b>All day, on the go.</b> A Ppomo that records your squeezes wherever you are.</li>
+          <li><b>The Ppomo agent.</b> It notices a pattern, then asks: "You seemed stressed on Tuesday at 2pm. What happened?"</li>
+          <li><b>A character series.</b> One skull, many bodies, each holding a different feeling.</li>
+        </ul>
+        <div class="qr"><img id="ig-qr" alt="QR code to Ppomo on Instagram" />Follow @ppomoisreal</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel t-lilac">
+      <h3>References</h3>
+      <ul class="refs">
+        <li>Karlesky, M. &amp; Isbister, K. (2016). Understanding Fidget Widgets: Exploring the Design Space of Embodied Self-Regulation. NordiCHI.</li>
+        <li>Hernandez, J., Paredes, P., Roseway, A. &amp; Czerwinski, M. (2014). Under Pressure: Sensing Stress of Computer Users. CHI.</li>
+        <li>Circana (2026). US toy industry, first half 2026: adult-only households. · Sanrio (2026). Integrated Report.</li>
+        <li>Martin Vigorimeter (grip strength as air pressure in a bulb); TakkTile, Harvard (barometer chips under rubber).</li>
+        <li>Smooth-On Ecoflex 00-30 technical sheet; Adafruit BMP280 guide; Seeed XIAO nRF52840 wiki; MDN Web Bluetooth; MediaPipe; three.js.</li>
+        <li>Tom Igoe's lessons and office hours. Claude (Anthropic): help with the firmware, the screen, the CAD scripts and this page.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer><b>Ppomo is real.</b> · ITP Winter Show 2026 · @ppomoisreal<br>[Your name]</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
-  // Hero: the how-to video if present; otherwise a real photo; otherwise the on-screen Ppomo.
-  (function () {
-    const hero = document.getElementById('hero');
-    const v = document.getElementById('howto');
-    function fallback() {
-      if (!hero.contains(v)) return;
-      v.remove();
-      const img = new Image();
-      img.alt = 'Ppomo';
-      img.onload = () => hero.appendChild(img);
-      img.onerror = () => { const kv = new Image(); kv.className = 'kv'; kv.alt = 'Ppomo'; kv.src = 'img/ppomo-screen.jpg'; hero.style.aspectRatio = '1 / 1'; hero.style.maxWidth = '560px'; hero.style.marginInline = 'auto'; hero.appendChild(kv); };
-      img.src = 'img/photo-ppomo.jpg';
-    }
-    v.addEventListener('error', fallback);
-    const src = v.querySelector('source') || v;
-    src.addEventListener('error', fallback);
-    // some browsers don't fire error on a 404 video; check after a moment
-    setTimeout(() => { if (v.readyState === 0 && v.networkState === 3) fallback(); }, 2500);
-    fetch('video/howto.mp4', { method: 'HEAD' }).then(r => { if (!r.ok) fallback(); }).catch(() => {});
-  })();
+  // Instagram QR
+  try {
+    const q = qrcode(0, 'M'); q.addData('https://instagram.com/ppomoisreal'); q.make();
+    document.getElementById('ig-qr').src = q.createDataURL(6, 2);
+  } catch (e) { document.querySelector('.qr').style.display = 'none'; }
 
-  // Photos not added yet are hidden instead of showing a broken image.
-  document.querySelectorAll('figure img').forEach(img => {
-    const hide = () => { img.closest('figure').style.display = 'none'; };
-    if (img.complete && img.naturalWidth === 0) hide();
-    img.addEventListener('error', hide);
+  // a photo that can't load is hidden instead of showing a broken image
+  document.querySelectorAll('figure img').forEach((img) => {
+    const hide = () => { if (img.dataset.tried) img.closest('figure').style.display = 'none'; };
+    img.addEventListener('error', () => { img.dataset.tried = 1; hide(); });
   });
 
-  // Highlight the section you're reading in the top bar.
+  // highlight the section you're reading in the top bar
   const links = [...document.querySelectorAll('nav a')];
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => {
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => {
       if (!e.isIntersecting) return;
-      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-      const on = links.find(a => a.classList.contains('on'));
-      if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      const on = links.find((a) => a.classList.contains('on'));
+      if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
-  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
-
-  // Left alone for 60 s, go back to the top so the next visitor starts at "How to play".
-  let idle;
-  function bump() { clearTimeout(idle); idle = setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 60000); }
-  ['touchstart', 'scroll', 'mousemove', 'keydown'].forEach(ev => addEventListener(ev, bump, { passive: true }));
-  bump();
+  document.querySelectorAll('section[id]').forEach((s) => io.observe(s));
 </script>
 </body>
 </html>
