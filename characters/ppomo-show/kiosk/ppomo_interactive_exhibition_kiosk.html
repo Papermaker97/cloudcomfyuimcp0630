@@ -1476,6 +1476,14 @@
         box-shadow: 0 0 0 0.5vw #FFFFFF, 0 1vh 2vh rgba(232, 92, 160, 0.3);
       }
     }
+
+    /* the artist's background (portrait monitor): it brings its own lace, gingham, clouds and confetti,
+       so the generated background stickers, lace strips and blobs step aside there */
+    @media (max-aspect-ratio: 3/4) {
+      html, body { background: #FFE3EE url("art/ppomo-bg.webp") center / 100% 100% no-repeat; }
+      .bg-blob, .deco-lace-top, .deco-lace-bottom, .deco-layer .deco-item { display: none; }
+      #arcade-bottom { background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 244, 250, 0.78) 100%); backdrop-filter: blur(2px); }
+    }
   </style>
 </head>
 <body>
