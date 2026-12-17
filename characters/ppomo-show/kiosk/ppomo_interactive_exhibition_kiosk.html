@@ -1477,16 +1477,91 @@
       }
     }
 
-    /* the artist's background (portrait monitor): it brings its own lace, gingham, clouds and confetti,
-       so the generated background stickers, lace strips and blobs step aside there */
+    /* the artist's background, redrawn in code (art/ppomo-bg.js, SVG) so it stays sharp on the big monitor.
+       It brings its own lace, gingham, clouds and confetti, so the generated stickers, lace strips and blobs step aside */
+    #ppomo-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
+    #ppomo-bg svg { display: block; }
     @media (max-aspect-ratio: 3/4) {
-      html, body { background: #FFE3EE url("art/ppomo-bg.webp") center / 100% 100% no-repeat; }
+      html, body { background: #FFE3EE; }
+      #ppomo-bg { display: block; }
       .bg-blob, .deco-lace-top, .deco-lace-bottom, .deco-layer .deco-item { display: none; }
-      #arcade-bottom { background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 244, 250, 0.78) 100%); backdrop-filter: blur(2px); }
+
+      /* HOW TO PLAY panel: bigger type, number on top, every label on two even lines */
+      #arcade-bottom {
+        gap: 1.4vh;
+        padding: 1.6vh 3.2vw 1.8vh;
+        justify-content: space-evenly;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 244, 250, 0.86) 100%);
+        backdrop-filter: blur(3px);
+      }
+      #arcade-bottom .htp {
+        font-size: 2.6vw;
+        font-weight: 700;
+        padding: 0.5vh 3.6vw 0.6vh;
+        letter-spacing: 0.4vw;
+        color: #FFFFFF;
+        text-shadow: 2.4px 0 0 var(--ol), 2.08px 1.2px 0 var(--ol), 1.2px 2.08px 0 var(--ol), 0 2.4px 0 var(--ol), -1.2px 2.08px 0 var(--ol), -2.08px 1.2px 0 var(--ol), -2.4px 0 0 var(--ol), -2.08px -1.2px 0 var(--ol), -1.2px -2.08px 0 var(--ol), 0 -2.4px 0 var(--ol), 1.2px -2.08px 0 var(--ol), 2.08px -1.2px 0 var(--ol);
+        background: linear-gradient(90deg, #FF8CC6, #B996FF);
+        border: 0.4vw solid #FFFFFF;
+        box-shadow: 0 0 0 0.4vw var(--ln-lilac), 0 0.8vh 1.6vh rgba(150, 100, 220, 0.3);
+      }
+      #arcade-bottom .steps { gap: 2.4vw; padding: 0 0.6vw; }
+      #arcade-bottom .step {
+        max-width: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7vh;
+        padding: 1.1vh 1vw 1.3vh;
+        border-radius: 3.4vw;
+        font-size: 3.3vw;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: 0.02em;
+        color: var(--ol);
+      }
+      #arcade-bottom .step .lbl { display: block; white-space: nowrap; }
+      #arcade-bottom .step b {
+        width: 6.2vw;
+        height: 6.2vw;
+        margin: 0;
+        font-size: 3.7vw;
+        line-height: 1;
+        color: #FFFFFF;
+        text-shadow: 0 0.3vw 0 color-mix(in srgb, var(--tone) 70%, #6B2C55);
+        background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone) 55%, #FFFFFF) 0%, var(--tone) 70%);
+        border: 0.55vw solid #FFFFFF;
+        box-shadow: 0 0 0 0.35vw var(--tone), 0 0.7vh 1.4vh color-mix(in srgb, var(--tone) 45%, transparent);
+      }
+      #arcade-bottom .step:nth-child(1) b, #arcade-bottom .step:nth-child(2) b, #arcade-bottom .step:nth-child(3) b { color: #FFFFFF; }
+      #arcade-bottom .blink {
+        font-size: 3.4vw;
+        white-space: nowrap;
+        padding: 0.8vh 4.5vw 0.9vh;
+        letter-spacing: 0.06em;
+        color: #FFFFFF;
+        text-shadow: 2.4px 0 0 var(--ol), 2.08px 1.2px 0 var(--ol), 1.2px 2.08px 0 var(--ol), 0 2.4px 0 var(--ol), -1.2px 2.08px 0 var(--ol), -2.08px 1.2px 0 var(--ol), -2.4px 0 0 var(--ol), -2.08px -1.2px 0 var(--ol), -1.2px -2.08px 0 var(--ol), 0 -2.4px 0 var(--ol), 1.2px -2.08px 0 var(--ol), 2.08px -1.2px 0 var(--ol);
+        background: linear-gradient(90deg, #FF7FBF 0%, #FF9FD0 50%, #B58CFF 100%);
+        border: 0.5vw solid #FFFFFF;
+        box-shadow: 0 0 0 0.45vw var(--ln-pink), 0 1.2vh 2.4vh rgba(232, 92, 160, 0.35), inset 0 0.6vh 0 rgba(255, 255, 255, 0.35);
+      }
     }
+
+    /* three QRs: the photo card big on top, Instagram + survey smaller side by side underneath
+       (the box stays short so the real Ppomo still peeks over it) */
+    #card-screen .qr-col { box-sizing: border-box; width: 100%; flex-wrap: wrap; align-items: flex-start; row-gap: 8px; column-gap: 8px; padding: 12px 10px 12px 30px; }
+    #card-screen .qr-col::before { left: 9px; }
+    #card-screen #qr-photo, #card-screen .qr-wait { flex-basis: 100%; }
+    #card-screen #qr-photo img { width: 150px; height: 150px; }
+    #card-screen #qr-insta, #card-screen #qr-survey { flex: 1 1 0; min-width: 0; font-size: 10.5px; line-height: 1.15; text-align: center; gap: 4px; }
+    #card-screen #qr-insta img, #card-screen #qr-survey img { width: 72px; height: 72px; padding: 4px; border-width: 2.5px; border-radius: 10px; }
+    #card-screen .qr-wait:empty { display: none; }
   </style>
 </head>
 <body>
+  <div id="ppomo-bg" aria-hidden="true"></div>
+  <script src="art/ppomo-bg.js"></script>
   <div class="bg-blob b1"></div>
   <div class="bg-blob b2"></div>
 
@@ -1652,6 +1727,7 @@
             <div class="qr-wait" id="qr-wait"></div>
             <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
+            <div class="qr-box" id="qr-survey"><img alt="QR: FOMO survey" /><span id="qr-survey-label">FOMO survey</span></div>
           </div>
         </div>
         <div class="card-again" id="card-again">Squeeze Ppomo to play again</div>
@@ -1663,9 +1739,9 @@
     <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
       <div class="htp">✦ HOW TO PLAY ✦</div>
       <div class="steps">
-        <div class="step wf-rel" data-wf="단계 1"><b>1</b>Puff up Ppomo</div>
-        <div class="step wf-rel" data-wf="단계 2"><b>2</b>Pick your FOMO</div>
-        <div class="step wf-rel" data-wf="단계 3"><b>3</b>Get your photo card</div>
+        <div class="step wf-rel" data-wf="단계 1"><b>1</b><span class="lbl">Puff up<br>Ppomo</span></div>
+        <div class="step wf-rel" data-wf="단계 2"><b>2</b><span class="lbl">Pick your<br>FOMO</span></div>
+        <div class="step wf-rel" data-wf="단계 3"><b>3</b><span class="lbl">Get your<br>photo card</span></div>
       </div>
       <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
@@ -3674,6 +3750,8 @@
       instagramLabel: 'Follow Ppomo',
       cloudinaryCloud: '',
       cloudinaryPreset: '',
+      survey: '',
+      surveyLabel: 'FOMO survey',
     };
     try {
       Object.assign(SHARE, JSON.parse(localStorage.getItem(SHARE_KEY) || '{}'));
@@ -3681,10 +3759,12 @@
       if (q.get('cloud')) SHARE.cloudinaryCloud = q.get('cloud');
       if (q.get('preset')) SHARE.cloudinaryPreset = q.get('preset');
       if (q.get('ig')) SHARE.instagram = q.get('ig');
-      if (q.get('cloud') || q.get('preset') || q.get('ig')) localStorage.setItem(SHARE_KEY, JSON.stringify(SHARE));
+      if (q.get('survey')) SHARE.survey = q.get('survey');
+      if (q.get('cloud') || q.get('preset') || q.get('ig') || q.get('survey')) localStorage.setItem(SHARE_KEY, JSON.stringify(SHARE));
     } catch {}
     const qrPhoto = document.getElementById('qr-photo');
     const qrInsta = document.getElementById('qr-insta');
+    const qrSurvey = document.getElementById('qr-survey');
     function qrDataUrl(text) {
       const q = window.qrcode(0, 'M');
       q.addData(text);
@@ -3718,6 +3798,11 @@
         document.getElementById('qr-insta-label').textContent = SHARE.instagramLabel;
         qrInsta.classList.add('show');
       } else qrInsta.classList.remove('show');
+      if (SHARE.survey && window.qrcode) {
+        qrSurvey.querySelector('img').src = qrDataUrl(SHARE.survey);
+        document.getElementById('qr-survey-label').textContent = SHARE.surveyLabel;
+        qrSurvey.classList.add('show');
+      } else qrSurvey.classList.remove('show');
       cardEl.classList.add('open');
       setSpeech('Cheese!');
 
