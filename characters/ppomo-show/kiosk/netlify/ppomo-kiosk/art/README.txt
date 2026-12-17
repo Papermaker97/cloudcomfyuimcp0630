@@ -5,7 +5,7 @@ Each one is the icon on its FOMO tile and sits on the bottom-right corner of the
 
 ppomo-logo.png is already included for the compact top marquee and photocard footer.
 
-ppomo-bg.js draws the portrait background in code (SVG), after the artist's ppomo-bg.webp, so it stays sharp on a big monitor.
+bg-kit/ is the portrait background: the artist's SVG + CSS kit (sizes changed to screen shares, so 4K looks the same as 1080x1920).
 ppomo-bg.webp is the artist's original, kept for reference (no longer loaded).
 
 QR codes on the card screen: photo card (Cloudinary), Instagram (?ig=...), survey (?survey=...).

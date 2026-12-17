@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130" viewBox="0 0 220 130">
+  <defs>
+    <linearGradient id="puffFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="82%" stop-color="#FFF7FB"/>
+      <stop offset="100%" stop-color="#F7E4F0"/>
+    </linearGradient>
+    <filter id="puffShadow" x="-15%" y="-15%" width="135%" height="145%">
+      <feDropShadow dx="4" dy="8" stdDeviation="4" flood-color="#EA9AC6" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#puffShadow)">
+    <path d="M52,102
+             C26,102 12,86 14,68
+             C16,52 30,42 46,44
+             C52,22 76,10 100,14
+             C118,17 131,28 136,42
+             C146,36 160,36 170,44
+             C188,46 202,60 200,78
+             C198,94 182,102 162,102 Z"
+          fill="url(#puffFill)" stroke="#FFFFFF" stroke-width="3"/>
+    <!-- Tiny glossy specular crescent -->
+    <path d="M62,38 C72,24 92,19 108,24" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+  </g>
+</svg>

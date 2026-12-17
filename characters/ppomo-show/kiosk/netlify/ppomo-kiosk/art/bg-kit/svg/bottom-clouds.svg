@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="blueCloudGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B9DAFF"/>
+      <stop offset="28%" stop-color="#9AC1FB"/>
+      <stop offset="100%" stop-color="#8EB5F5"/>
+    </linearGradient>
+    <linearGradient id="pinkCloudGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFC7E4"/>
+      <stop offset="32%" stop-color="#FFA8D5"/>
+      <stop offset="100%" stop-color="#FFB9DE"/>
+    </linearGradient>
+    <filter id="cloudShadow" x="-5%" y="-10%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="-4" stdDeviation="6" flood-color="#8B7DC9" flood-opacity="0.22"/>
+    </filter>
+    <filter id="glossBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <!-- Back Layer: Glossy Sculpted Sky-Blue Cloud Bank -->
+  <g filter="url(#cloudShadow)">
+    <path d="M-20,560 L-20,90
+             C45,35 135,45 182,82
+             C240,18 352,22 405,94
+             C448,68 504,76 534,112
+             C566,86 620,88 648,118
+             C682,78 742,76 776,102
+             C836,22 952,26 1002,90
+             C1036,68 1075,70 1100,92
+             L1100,560 Z"
+          fill="url(#blueCloudGrad)" stroke="#7CA8EB" stroke-width="5"/>
+    <!-- Glossy Top Rim Highlight on Blue Clouds -->
+    <path d="M0,96
+             C52,48 134,54 182,92
+             C242,30 348,34 404,104
+             C448,80 500,88 534,122
+             C566,98 618,98 648,128
+             C684,90 740,88 776,112
+             C836,36 948,38 1000,100
+             C1032,80 1068,80 1084,96"
+          fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" opacity="0.58" filter="url(#glossBlur)"/>
+  </g>
+
+  <!-- Front Layer: Glossy Sculpted Bubblegum-Pink Cloud Bank -->
+  <g filter="url(#cloudShadow)">
+    <path d="M-20,560 L-20,255
+             C65,220 185,250 232,338
+             C268,318 320,334 342,374
+             C398,308 506,306 560,378
+             C596,356 644,368 668,402
+             C716,330 818,320 870,350
+             C924,260 1028,242 1100,285
+             L1100,560 Z"
+          fill="url(#pinkCloudGrad)" stroke="#EA8DBE" stroke-width="5"/>
+    <!-- Glossy Top Rim Highlight on Pink Clouds -->
+    <path d="M-4,266
+             C68,234 180,262 230,348
+             C268,330 316,344 342,384
+             C398,320 504,318 558,388
+             C596,368 640,378 668,412
+             C716,344 816,334 870,362
+             C924,274 1022,256 1088,294"
+          fill="none" stroke="#FFF6FB" stroke-width="12" stroke-linecap="round" opacity="0.72" filter="url(#glossBlur)"/>
+  </g>
+
+  <!-- Pale Pink Footer Strip behind bottom lace -->
+  <rect x="0" y="486" width="1080" height="74" fill="#FFE2F1"/>
+</svg>

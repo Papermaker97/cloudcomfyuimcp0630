@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <!-- Ppomo iPad page: what Ppomo is and how it was made (from the PComp final documentation).
      Written with help from Claude. -->
+<link rel="stylesheet" href="art/bg-kit/ppomo-bg.css" />
 <style>
   :root {
     --ink: #5A2E4C;
@@ -34,7 +35,6 @@
   }
   /* the artist's background, fixed behind everything (iPad Safari ignores background-attachment: fixed) */
   .bg { position: fixed; inset: 0; z-index: -1; background: #FFE3EE; }
-  .bg svg { display: block; }
   .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 240, 247, 0.15), rgba(255, 240, 247, 0.35)); }
 
   /* ---- top bar ---- */
@@ -239,8 +239,22 @@
 </style>
 </head>
 <body>
-<div class="bg" id="ppomo-bg" aria-hidden="true"></div>
-<script src="art/ppomo-bg.js"></script>
+<div class="bg" aria-hidden="true">
+  <div class="ppomo-bg">
+    <div class="ppomo-bg__side ppomo-bg__side--left"></div>
+    <div class="ppomo-bg__side ppomo-bg__side--right"></div>
+    <div class="ppomo-bg__ribbon ppomo-bg__ribbon--left"></div>
+    <div class="ppomo-bg__ribbon ppomo-bg__ribbon--right"></div>
+    <div class="ppomo-bg__lace-top"></div>
+    <div class="ppomo-bg__canopy"></div>
+    <div class="ppomo-bg__clouds"></div>
+    <div class="ppomo-bg__lace-bottom"></div>
+    <div class="ppomo-bg__puff ppomo-bg__puff--1"></div>
+    <div class="ppomo-bg__puff ppomo-bg__puff--2"></div>
+    <div class="ppomo-bg__puff ppomo-bg__puff--3"></div>
+    <div class="ppomo-bg__puff ppomo-bg__puff--4"></div>
+  </div>
+</div>
 
 <nav aria-label="Sections">
   <img class="mini" src="art/ppomo-logo.png" alt="Ppomo" />

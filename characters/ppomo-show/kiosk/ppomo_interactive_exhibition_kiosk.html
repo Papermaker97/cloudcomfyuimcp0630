@@ -18,6 +18,7 @@
     }
   </script>
 
+  <link rel="stylesheet" href="art/bg-kit/ppomo-bg.css" />
   <style>
     :root {
       --bg-white: #FFF9FC;
@@ -1477,10 +1478,9 @@
       }
     }
 
-    /* the artist's background, redrawn in code (art/ppomo-bg.js, SVG) so it stays sharp on the big monitor.
+    /* the artist's background kit (art/bg-kit: SVG + CSS patterns), sharp on any monitor.
        It brings its own lace, gingham, clouds and confetti, so the generated stickers, lace strips and blobs step aside */
     #ppomo-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
-    #ppomo-bg svg { display: block; }
     @media (max-aspect-ratio: 3/4) {
       html, body { background: #FFE3EE; }
       #ppomo-bg { display: block; }
@@ -1560,8 +1560,23 @@
   </style>
 </head>
 <body>
-  <div id="ppomo-bg" aria-hidden="true"></div>
-  <script src="art/ppomo-bg.js"></script>
+  <!-- background: the artist's SVG + CSS kit (art/bg-kit) -->
+  <div id="ppomo-bg" aria-hidden="true">
+    <div class="ppomo-bg">
+      <div class="ppomo-bg__side ppomo-bg__side--left"></div>
+      <div class="ppomo-bg__side ppomo-bg__side--right"></div>
+      <div class="ppomo-bg__ribbon ppomo-bg__ribbon--left"></div>
+      <div class="ppomo-bg__ribbon ppomo-bg__ribbon--right"></div>
+      <div class="ppomo-bg__lace-top"></div>
+      <div class="ppomo-bg__canopy"></div>
+      <div class="ppomo-bg__clouds"></div>
+      <div class="ppomo-bg__lace-bottom"></div>
+      <div class="ppomo-bg__puff ppomo-bg__puff--1"></div>
+      <div class="ppomo-bg__puff ppomo-bg__puff--2"></div>
+      <div class="ppomo-bg__puff ppomo-bg__puff--3"></div>
+      <div class="ppomo-bg__puff ppomo-bg__puff--4"></div>
+    </div>
+  </div>
   <div class="bg-blob b1"></div>
   <div class="bg-blob b2"></div>
 

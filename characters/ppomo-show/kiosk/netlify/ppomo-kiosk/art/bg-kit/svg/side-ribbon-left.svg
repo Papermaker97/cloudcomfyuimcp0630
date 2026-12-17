@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="240" viewBox="0 0 96 240">
+  <defs>
+    <pattern id="sidePinkDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#FFC3DF"/>
+      <circle cx="6" cy="6" r="3.4" fill="#FFFFFF" opacity="0.78"/>
+      <circle cx="18" cy="18" r="3.4" fill="#FFFFFF" opacity="0.78"/>
+    </pattern>
+    <linearGradient id="ribbonSky" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9BE2FF"/>
+      <stop offset="50%" stop-color="#D6F4FF"/>
+      <stop offset="100%" stop-color="#8FD8FF"/>
+    </linearGradient>
+    <filter id="ribShadow" x="-20%" y="-5%" width="140%" height="110%">
+      <feDropShadow dx="2" dy="0" stdDeviation="2.5" flood-color="#C989B6" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g filter="url(#ribShadow)">
+    <!-- Inner Pink Polka-Dot Ruffle Strip -->
+    <path d="M36,0
+             C56,20 56,40 36,60
+             C56,80 56,100 36,120
+             C56,140 56,160 36,180
+             C56,200 56,220 36,240
+             L82,240
+             C94,220 94,200 82,180
+             C94,160 94,140 82,120
+             C94,100 94,80 82,60
+             C94,40 94,20 82,0 Z"
+          fill="url(#sidePinkDots)" stroke="#F7A7CE" stroke-width="2.5"/>
+
+    <!-- Glossy Wavy Sky-Blue Ribbon Trim on outer edge -->
+    <path d="M22,0
+             C40,20 40,40 22,60
+             C40,80 40,100 22,120
+             C40,140 40,160 22,180
+             C40,200 40,220 22,240
+             L42,240
+             C60,220 60,200 42,180
+             C60,160 60,140 42,120
+             C60,100 60,80 42,60
+             C60,40 60,20 42,0 Z"
+          fill="url(#ribbonSky)" stroke="#7FC9F7" stroke-width="2.5"/>
+
+    <!-- Crisp Glossy White Highlight along wave crest -->
+    <path d="M30,0
+             C48,20 48,40 30,60
+             C48,80 48,100 30,120
+             C48,140 48,160 30,180
+             C48,200 48,220 30,240"
+          fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.82"/>
+  </g>
+</svg>

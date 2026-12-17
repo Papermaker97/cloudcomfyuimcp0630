@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="44" viewBox="0 0 80 44">
+  <defs>
+    <filter id="laceShadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#B99AD9" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g filter="url(#laceShadow)">
+    <!-- Scalloped white lace body -->
+    <path d="M0,0 H80 V18 C80,31 68,40 40,40 C12,40 0,31 0,18 Z" fill="#FFFFFF"/>
+    <!-- Inner eyelet cutouts (soft lavender-pink tint showing through) -->
+    <ellipse cx="40" cy="14" rx="2.6" ry="5.5" fill="#E6C6EA"/>
+    <ellipse cx="28" cy="17" rx="2.3" ry="5" transform="rotate(-24 28 17)" fill="#E6C6EA"/>
+    <ellipse cx="52" cy="17" rx="2.3" ry="5" transform="rotate(24 52 17)" fill="#E6C6EA"/>
+    <circle cx="40" cy="28" r="2.6" fill="#E6C6EA"/>
+    <circle cx="24" cy="28" r="2.2" fill="#E6C6EA"/>
+    <circle cx="56" cy="28" r="2.2" fill="#E6C6EA"/>
+    <circle cx="11" cy="22" r="2" fill="#E6C6EA"/>
+    <circle cx="69" cy="22" r="2" fill="#E6C6EA"/>
+    <!-- Delicate bottom scalloped bead line -->
+    <path d="M0,18 C0,31 12,40 40,40 C68,40 80,31 80,18" fill="none" stroke="#F4DCF8" stroke-width="1.4"/>
+  </g>
+</svg>

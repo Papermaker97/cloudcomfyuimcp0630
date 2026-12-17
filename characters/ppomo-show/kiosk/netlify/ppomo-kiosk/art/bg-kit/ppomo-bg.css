@@ -1,0 +1,154 @@
+/* ==========================================================================
+   PPOMO Pastel Arcade Background Kit — CSS Patterns + Modular SVG Layers
+   Resolution-independent (4K Kiosk / Portrait / Desktop Responsive)
+   Ppomo edit: every size is a share of the screen (vw/vh), so a 4K monitor shows the same picture as 1080x1920.
+   ========================================================================== */
+
+:root {
+  --ppomo-center-pink: #FFEAF3;
+  --ppomo-gingham-base: #EEF2FF;
+  --ppomo-gingham-a: rgba(154, 172, 248, 0.42);
+  --ppomo-gingham-b: rgba(176, 192, 255, 0.42);
+  --ppomo-dot-pink: #FFC5E1;
+  --ppomo-side-width: 7.5vw;
+  --ppomo-check: 1.48vw;   /* gingham square: 16px on a 1080-wide screen, scales with the screen */
+}
+
+/* 1. Reusable Pure CSS Pattern Utilities (use anywhere in other web projects) */
+.pattern-gingham-periwinkle {
+  background-color: var(--ppomo-gingham-base);
+  background-image:
+    repeating-linear-gradient(90deg, var(--ppomo-gingham-a) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(0deg,  var(--ppomo-gingham-b) 0 18px, transparent 18px 36px);
+}
+
+.pattern-polka-pink {
+  background-color: var(--ppomo-dot-pink);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.72) 22%, transparent 24%),
+    radial-gradient(rgba(255, 255, 255, 0.72) 22%, transparent 24%);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
+}
+
+.pattern-baby-pink-stage {
+  background: radial-gradient(circle at 50% 42%, #FFF3F8 0%, #FFEAF3 68%, #FFE2EF 100%);
+}
+
+/* 2. Full-Bleed Layered Arcade Background Container */
+.ppomo-bg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Pure CSS soft baby-pink center stage */
+  background: radial-gradient(circle at 50% 42%, #FFF3F8 0%, #FFEAF3 68%, #FFE2EF 100%);
+}
+
+/* Left & Right Periwinkle Gingham Strips (Pure CSS — never pixelates!) */
+.ppomo-bg__side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--ppomo-side-width);
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--ppomo-gingham-base);
+  background-image:
+    repeating-linear-gradient(90deg, var(--ppomo-gingham-a) 0 var(--ppomo-check), transparent var(--ppomo-check) calc(var(--ppomo-check) * 2)),
+    repeating-linear-gradient(0deg,  var(--ppomo-gingham-b) 0 var(--ppomo-check), transparent var(--ppomo-check) calc(var(--ppomo-check) * 2));
+}
+.ppomo-bg__side--left  { left: 0; }
+.ppomo-bg__side--right { right: 0; }
+
+/* Left & Right Wavy Sky-Blue + Pink Polka Ribbon (Seamless Vertical SVG Tile) */
+.ppomo-bg__ribbon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8.8vw;
+  z-index: 2;
+  pointer-events: none;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+}
+.ppomo-bg__ribbon--left {
+  left: calc(var(--ppomo-side-width) * 0.42);
+  background-image: url("svg/side-ribbon-left.svg");
+}
+.ppomo-bg__ribbon--right {
+  right: calc(var(--ppomo-side-width) * 0.42);
+  background-image: url("svg/side-ribbon-right.svg");
+}
+
+/* Top Scalloped Polka-Dot Canopy + Corner Clouds (SVG) */
+.ppomo-bg__canopy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 15.6vh;
+  z-index: 4;
+  pointer-events: none;
+  background: url("svg/top-canopy.svg") no-repeat top center / 100% 100%;
+}
+
+/* Top Seamless White Eyelet Lace Trim (SVG Tile) */
+.ppomo-bg__lace-top {
+  position: absolute;
+  top: 4.8vh;
+  left: 14%;
+  right: 14%;
+  height: 2.3vh;
+  z-index: 3;
+  pointer-events: none;
+  background: url("svg/lace-top.svg") repeat-x top center / auto 100%;
+}
+
+/* Bottom Glossy Layered Blue & Pink Cloud Bank (SVG) */
+.ppomo-bg__clouds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 27vh;
+  z-index: 4;
+  pointer-events: none;
+  background: url("svg/bottom-clouds.svg") no-repeat bottom center / 100% 100%;
+}
+
+/* Bottom Seamless White Eyelet Lace Trim (SVG Tile) */
+.ppomo-bg__lace-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.2vh;
+  height: 2.3vh;
+  z-index: 5;
+  pointer-events: none;
+  background: url("svg/lace-bottom.svg") repeat-x bottom center / auto 100%;
+}
+
+/* Reusable Floating White Puffy Accent Clouds (SVG) */
+.ppomo-bg__puff {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  background: url("svg/cloud-puff.svg") no-repeat center / contain;
+}
+.ppomo-bg__puff--1 { width: 16vw; aspect-ratio: 220/130; left: 2%;  bottom: 27%; }
+.ppomo-bg__puff--2 { width: 18vw; aspect-ratio: 220/130; right: 2%; bottom: 18%; }
+.ppomo-bg__puff--3 { width: 11vw; aspect-ratio: 220/130; left: 0%;  bottom: 9%;  }
+.ppomo-bg__puff--4 { width: 19vw; aspect-ratio: 220/130; right: -4%; bottom: 0%; }
+
+/* Content Slot (put your kiosk mirror, cards, or web UI inside here) */
+.ppomo-bg__content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="44" viewBox="0 0 80 44">
+  <defs>
+    <filter id="laceShadowB" x="-10%" y="-30%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="-1.5" stdDeviation="1.4" flood-color="#D98AB8" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <g filter="url(#laceShadowB)">
+    <!-- Upward scalloped white eyelet lace -->
+    <path d="M0,44 H80 V26 C80,13 68,4 40,4 C12,4 0,13 0,26 Z" fill="#FFFFFF"/>
+    <!-- Fan eyelet cutouts -->
+    <ellipse cx="40" cy="28" rx="2.6" ry="5.8" fill="#F6B8D8"/>
+    <ellipse cx="28" cy="25" rx="2.3" ry="5.2" transform="rotate(24 28 25)" fill="#F6B8D8"/>
+    <ellipse cx="52" cy="25" rx="2.3" ry="5.2" transform="rotate(-24 52 25)" fill="#F6B8D8"/>
+    <circle cx="40" cy="14" r="2.4" fill="#F6B8D8"/>
+    <circle cx="24" cy="15" r="2.1" fill="#F6B8D8"/>
+    <circle cx="56" cy="15" r="2.1" fill="#F6B8D8"/>
+    <circle cx="11" cy="21" r="2" fill="#F6B8D8"/>
+    <circle cx="69" cy="21" r="2" fill="#F6B8D8"/>
+    <!-- Bottom scalloped violet-pink trim -->
+    <path d="M0,40 Q20,33 40,40 T80,40" fill="none" stroke="#D8C2F5" stroke-width="2.4"/>
+  </g>
+</svg>

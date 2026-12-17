@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 340" preserveAspectRatio="none">
+  <defs>
+    <pattern id="pinkDots" width="52" height="52" patternUnits="userSpaceOnUse">
+      <rect width="52" height="52" fill="#FFC5E1"/>
+      <circle cx="13" cy="13" r="8.5" fill="#FFFFFF" opacity="0.72"/>
+      <circle cx="39" cy="39" r="8.5" fill="#FFFFFF" opacity="0.72"/>
+    </pattern>
+    <linearGradient id="skyCloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7F4FF"/>
+      <stop offset="100%" stop-color="#A6E0FF"/>
+    </linearGradient>
+    <linearGradient id="lavCloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EADFFF"/>
+      <stop offset="100%" stop-color="#CEB9FF"/>
+    </linearGradient>
+    <filter id="softDrop" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#C895D4" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Corner Layered Sky-Blue Clouds (back layer) -->
+  <g filter="url(#softDrop)">
+    <path d="M-20,120 C20,250 130,260 210,205 C260,225 345,205 385,140 L385,70 L-20,70 Z" fill="url(#skyCloud)" stroke="#8AD0FA" stroke-width="4"/>
+    <path d="M1100,120 C1060,250 950,260 870,205 C820,225 735,205 695,140 L695,70 L1100,70 Z" fill="url(#skyCloud)" stroke="#8AD0FA" stroke-width="4"/>
+  </g>
+
+  <!-- Corner Layered Lavender Clouds (mid layer) -->
+  <g filter="url(#softDrop)">
+    <path d="M-10,100 C35,220 155,220 225,168 C275,180 330,152 355,105 L355,60 L-10,60 Z" fill="url(#lavCloud)" stroke="#BFA5F7" stroke-width="4"/>
+    <path d="M1090,100 C1045,220 925,220 855,168 C805,180 750,152 725,105 L725,60 L1090,60 Z" fill="url(#lavCloud)" stroke="#BFA5F7" stroke-width="4"/>
+  </g>
+
+  <!-- Top Pink Polka-Dot Scalloped Canopy (front layer) -->
+  <g filter="url(#softDrop)">
+    <path d="M0,0 H1080 V290 C1015,295 950,248 945,172 C895,175 868,136 862,102 H218 C212,136 185,175 135,172 C130,248 65,295 0,290 Z" fill="url(#pinkDots)" stroke="#F6A5CC" stroke-width="4"/>
+    <!-- Subtle glossy inner edge highlight -->
+    <path d="M8,282 C68,286 124,242 130,166 C178,168 205,132 212,96 H868 C875,132 902,168 950,166 C956,242 1012,286 1072,282" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+</svg>
