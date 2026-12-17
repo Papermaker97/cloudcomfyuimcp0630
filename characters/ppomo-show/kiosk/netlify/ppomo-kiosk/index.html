@@ -1228,96 +1228,6 @@
     .qr-col { width: auto; padding: 12px 22px 12px 40px; }
     .qr-box img { width: 150px; height: 150px; }
     .qr-box { font-size: 14px; }
-
-    /* =========================================================================
-       CALM STYLE (Dec 17): same layout, logo and FOMO colours; no gingham, sparkles, gloss,
-       gradient ribbons, outlined text or offset shadows. Flat colour, one border weight, plain type.
-       Written with help from Claude.
-       ========================================================================= */
-    :root { --paper: #FFF3F8; --line: 3px solid var(--plum); }
-    html, body { background: var(--paper) !important; background-image: none !important; }
-    .bg-blob, .deco-layer, .frame-rivets { display: none !important; }
-    #kiosk-frame::before { display: none !important; }
-    #kiosk-frame {
-      background: #F6E4EE !important;
-      border: var(--line) !important;
-      border-radius: 28px !important;
-      box-shadow: none !important;
-    }
-    @media (max-aspect-ratio: 3/4) {
-      #kiosk-frame { border-width: 0.45vw !important; border-radius: 3vw !important; }
-      #arcade-top .tagline {
-        padding: 0; margin-top: 0.6vh; background: none; border: none; box-shadow: none;
-        color: var(--plum); -webkit-text-stroke: 0; text-shadow: none;
-        font-size: 3.2vw; font-weight: 600; letter-spacing: 0.01em;
-      }
-      #arcade-top .tagline::before, #arcade-top .tagline::after { display: none; }
-      #arcade-bottom {
-        background: none !important; border: none !important; box-shadow: none !important;
-        border-top: 0.3vw solid var(--plum) !important; border-radius: 0 !important;
-        justify-content: center; padding-top: 1vh; gap: 2.6vh;
-      }
-      #arcade-bottom .htp {
-        background: none; border: none; box-shadow: none; padding: 0;
-        color: var(--muted); font-size: 2.4vw; font-weight: 600; letter-spacing: 0.3vw;
-      }
-      #arcade-bottom .steps { gap: 0; }
-      #arcade-bottom .step,
-      #arcade-bottom .step:nth-child(1), #arcade-bottom .step:nth-child(2), #arcade-bottom .step:nth-child(3) {
-        background: none; border: none; box-shadow: none; border-radius: 0;
-        font-size: 3.6vw; font-weight: 600; padding: 0 1vw; max-width: 31vw;
-      }
-      #arcade-bottom .step + .step { border-left: 0.25vw solid rgba(74, 35, 58, 0.25); }
-      #arcade-bottom .step b,
-      #arcade-bottom .step:nth-child(2) b, #arcade-bottom .step:nth-child(3) b {
-        display: block; width: auto; height: auto; margin: 0 0 0.4vh; background: none; border: none; box-shadow: none;
-        font-size: 9vw; font-weight: 700; color: var(--pink-hot); line-height: 1;
-      }
-      #arcade-bottom .blink {
-        background: var(--plum); color: #FFFFFF; border: none; box-shadow: none;
-        border-radius: 999px; padding: 1.2vh 6vw; font-size: 3.4vw; font-weight: 600; letter-spacing: 0.02em;
-        animation: calmPulse 1.6s ease-in-out infinite;
-      }
-    }
-    @keyframes calmPulse { 50% { opacity: 0.55; } }
-    #arcade-bottom[data-stage] .step { transform: none !important; filter: none !important; }
-
-    /* speech bubble, prompt, meter: white, one plum line, no drop shadows */
-    #speech-bubble { box-shadow: none !important; border-width: 3px !important; }
-    #speech-bubble::after { filter: none !important; }
-    #idle-prompt { box-shadow: none !important; background: #FFFFFF !important; border: var(--line) !important; }
-    .hand-icon { display: none !important; }
-    #puff-meter { box-shadow: none !important; background: #FFFFFF !important; border: var(--line) !important; }
-    .puff-dot { background: #F3E3EC !important; border: 2px solid rgba(74, 35, 58, 0.35) !important; box-shadow: none !important; }
-    .puff-dot.filled { background: var(--pink-hot) !important; border-color: var(--plum) !important; }
-    #idle-dome {
-      background: rgba(255, 255, 255, 0.55) !important;
-      border: 2px solid rgba(74, 35, 58, 0.25) !important;
-      box-shadow: none !important;
-    }
-
-    /* the FOMO pick: plain title, flat chips in the FOMO colours, no emoji */
-    #fomo-pick { background: rgba(255, 243, 248, 0.96) !important; }
-    #fomo-pick .pick-title { color: var(--plum) !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; font-weight: 700; }
-    #fomo-pick .pick-sub { background: none !important; border: none !important; box-shadow: none !important; color: var(--muted) !important; padding: 0 !important; }
-    #pick-grid { background: none !important; border: none !important; box-shadow: none !important; }
-    .pick-chip { background: var(--c) !important; box-shadow: none !important; border: 2.5px solid var(--plum) !important; }
-    .pick-chip::before, .pick-chip .pick-ico { display: none !important; }
-    .pick-chip .pick-num { box-shadow: none !important; }
-    .pick-chip .bar { background: var(--plum) !important; border: none !important; }
-    .pick-chip.lit { box-shadow: 0 0 0 4px var(--plum) !important; }
-
-    /* full banner, countdown, card screen */
-    #celebrate-banner { background: #FFFFFF !important; border: var(--line) !important; box-shadow: none !important; }
-    #celebrate-banner .big-title { color: var(--plum) !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
-    #celebrate-banner .sub-title { background: none !important; border: none !important; box-shadow: none !important; color: var(--muted) !important; }
-    #countdown .num { -webkit-text-stroke: 0 !important; text-shadow: 0 4px 24px rgba(74, 35, 58, 0.45) !important; color: #FFFFFF !important; }
-    #countdown .cap { -webkit-text-stroke: 0 !important; text-shadow: none !important; background: var(--plum) !important; color: #FFFFFF !important; border: none !important; box-shadow: none !important; }
-    #card-screen { background: var(--paper) !important; background-image: none !important; }
-    #card-img { box-shadow: none !important; border: var(--line) !important; }
-    .qr-col { background: #FFFFFF !important; border: var(--line) !important; box-shadow: none !important; }
-    .qr-col::before { display: none !important; }
-    .card-again { background: var(--plum) !important; color: #FFFFFF !important; border: none !important; box-shadow: none !important; }
   </style>
 </head>
 <body>
@@ -1448,13 +1358,13 @@
     </div>
 
     <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
-      <div class="htp">HOW TO PLAY</div>
+      <div class="htp">✦ HOW TO PLAY ✦</div>
       <div class="steps">
         <div class="step wf-rel" data-wf="단계 1"><b>1</b>Puff up Ppomo</div>
         <div class="step wf-rel" data-wf="단계 2"><b>2</b>Pick your FOMO</div>
         <div class="step wf-rel" data-wf="단계 3"><b>3</b>Get your photo card</div>
       </div>
-      <div class="blink">Squeeze the real Ppomo to start</div>
+      <div class="blink">▶ SQUEEZE TO START ◀</div>
     </div>
   </div>
 
@@ -3223,14 +3133,47 @@
       c.width = 720; c.height = 960;
       const g = c.getContext('2d');
 
-      // 1. Flat background: the FOMO colour, mixed with a lot of white
-      const tintBg = new THREE.Color(item.color).lerp(new THREE.Color('#FFFFFF'), 0.78);
-      g.fillStyle = '#' + tintBg.getHexString();
+      // 1. Pastel Pink & Sky-Blue Gingham Background (strictly NO yellow/orange)
+      const bgGrad = g.createLinearGradient(0, 0, 0, c.height);
+      bgGrad.addColorStop(0, '#E8F6FF');
+      bgGrad.addColorStop(0.5, '#FFEBF6');
+      bgGrad.addColorStop(1, '#EFE5FF');
+      g.fillStyle = bgGrad;
       g.fillRect(0, 0, c.width, c.height);
+
+      // Gingham stripes
+      g.fillStyle = 'rgba(255, 168, 214, 0.22)';
+      for (let x = 0; x < c.width; x += 48) g.fillRect(x, 0, 24, c.height);
+      g.fillStyle = 'rgba(156, 216, 255, 0.18)';
+      for (let y = 0; y < c.height; y += 48) g.fillRect(0, y, c.width, 24);
+
+      // Top scalloped lace edge
+      g.fillStyle = '#FFFFFF';
+      g.strokeStyle = '#C7A6FF';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(0, 0);
+      for (let x = 0; x <= c.width; x += 45) {
+        g.arc(x + 22.5, 12, 22.5, Math.PI, 0, true);
+      }
+      g.lineTo(c.width, 0);
+      g.closePath();
+      g.fill();
+      g.stroke();
 
       // 2. Photo Window + Glossy 3D Arcade Bezel
       const px = 44, py = 46, pw = 632, ph = 640;
 
+      // Outer white die-cut rim + plum shadow
+      g.save();
+      g.fillStyle = '#FFFFFF';
+      g.beginPath();
+      g.roundRect(px - 14, py - 14, pw + 28, ph + 28, 42);
+      g.fill();
+      g.lineWidth = 6;
+      g.strokeStyle = '#4A233A';
+      g.stroke();
+      g.restore();
 
       const shot = shotInfo.canvas, fw = shot.width, fh = shot.height, bx = shotInfo.box;
       g.save();
@@ -3245,11 +3188,45 @@
       g.drawImage(shot, sx, sy, pw / kk, ph / kk, px, py, pw, ph);
       g.restore();
 
-      g.strokeStyle = '#4A233A';
-      g.lineWidth = 4;
+      // Gradient arcade bezel stroke
+      const bezelGrad = g.createLinearGradient(px, py, px + pw, py + ph);
+      bezelGrad.addColorStop(0, '#FF9ECE');
+      bezelGrad.addColorStop(0.5, '#C7A6FF');
+      bezelGrad.addColorStop(1, '#7CCBFF');
+      g.strokeStyle = bezelGrad;
+      g.lineWidth = 10;
       g.beginPath();
       g.roundRect(px, py, pw, ph, 30);
       g.stroke();
+
+      g.strokeStyle = '#4A233A';
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.roundRect(px, py, pw, ph, 30);
+      g.stroke();
+
+      // Helper for tiny 4-point sparkles & 5-point stars on corners
+      const drawStar = (cx, cy, r, fill) => {
+        g.save();
+        g.translate(cx, cy);
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.48;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) g.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        g.lineWidth = 3;
+        g.strokeStyle = '#4A233A';
+        g.stroke();
+        g.restore();
+      };
+      drawStar(px + 10, py + 10, 17, '#FF9ECE');
+      drawStar(px + pw - 10, py + 10, 17, '#8CD6FF');
+      drawStar(px + 10, py + ph - 10, 17, '#C7A6FF');
 
       // 3. Lower White Scalloped Footer Card
       const fx = 36, fy = 710, fwCard = 648, fhCard = 216;
@@ -3258,7 +3235,7 @@
       g.beginPath();
       g.roundRect(fx, fy, fwCard, fhCard, 30);
       g.fill();
-      g.lineWidth = 3;
+      g.lineWidth = 5;
       g.strokeStyle = '#4A233A';
       g.stroke();
       g.restore();
@@ -3280,7 +3257,7 @@
       const badgeX = ART._logo ? fx + 188 : fx + 24;
       const badgeY = fy + 16;
       g.font = '700 20px Fredoka, sans-serif';
-      const badgeText = item.label;
+      const badgeText = `${item.icon || '✦'} ${item.label}`;
       const btw = g.measureText(badgeText).width;
       g.fillStyle = item.color;
       g.beginPath();
@@ -3315,7 +3292,7 @@
       g.fillStyle = '#4A233A';
       g.font = '700 19px Fredoka, sans-serif';
       g.textAlign = 'center';
-      g.fillText("Ppomo is real.   ·   It's all about the pressure   ·   @ppomoisreal", 360, fy + fhCard + 25);
+      g.fillText("Ppomo is real.  ✦  It's all about the pressure  ✦  @ppomoisreal", 360, fy + fhCard + 25);
       g.textAlign = 'left';
 
       if (document.body.classList.contains('wire')) {
@@ -3711,8 +3688,8 @@
         : (state.mode === 'countdown' || state.mode === 'card') ? 3 : 1;
       // bottom line: only for someone who is not playing yet (idle, or the card is up and can be replaced)
       const lockNudge = state.mode === 'card' && cardLockLeft > 0 && now < (state.lockNudgeUntil || 0);
-      const line = stage === 0 ? 'Squeeze the real Ppomo to start'
-        : state.mode === 'card' && cardLockLeft <= 0 ? 'Next player: squeeze Ppomo'
+      const line = stage === 0 ? '▶ SQUEEZE THE REAL PPOMO TO START ◀'
+        : state.mode === 'card' && cardLockLeft <= 0 ? '▶ NEXT PLAYER: SQUEEZE PPOMO ◀'
         : lockNudge ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '';
       blinkEl.classList.toggle('off', !line);
       blinkEl.classList.toggle('wait', lockNudge);
@@ -3725,7 +3702,7 @@
       if (hint && idlePromptText.textContent !== hint) idlePromptText.textContent = hint;
       if (arcadeBottom.dataset.stage !== String(stage)) {
         arcadeBottom.dataset.stage = String(stage);
-        htpEl.textContent = stage === 0 ? 'HOW TO PLAY' : `STEP ${stage} OF 3`;
+        htpEl.textContent = stage === 0 ? '✦ HOW TO PLAY ✦' : `✦ STEP ${stage} OF 3 ✦`;
       }
       if (line && blinkEl.textContent !== line) blinkEl.textContent = line;
 
