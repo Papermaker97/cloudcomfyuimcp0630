@@ -1334,9 +1334,9 @@
     .card-wrap {
       position: relative;
       flex: none;
-      height: 56%;
-      aspect-ratio: 3 / 4;
-      max-width: 74%;
+      height: 88%;
+      aspect-ratio: 9 / 16;
+      max-width: 60%;
       transform: rotate(-1.6deg);
       animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -1350,25 +1350,27 @@
       max-width: none;
       transform: none;
       animation: none;
-      border: 6px solid #FFFFFF;
-      box-shadow:
-        0 0 0 3px var(--ln-pink),
-        0 0 0 7px #FFFFFF,
-        0 18px 36px rgba(214, 90, 160, 0.34);
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 18px 36px rgba(214, 90, 160, 0.34);
     }
+    /* 9:16 card: card on the left, QR on the right */
+    #card-screen { flex-direction: row; gap: 22px; }
+    #card-screen .card-bottom { width: auto; max-width: 46%; }
+    /* the real Ppomo peeks over the top of the QR box */
     #card-peek {
       position: absolute;
-      right: 0;
-      top: 14%;
-      width: 46%;
-      transform: translateX(64%) rotate(14deg);
+      left: 50%;
+      bottom: 100%;
+      width: 62%;
+      transform: translate(-50%, -6%);
       filter: drop-shadow(0 0 3px #FFFFFF) drop-shadow(0 6px 10px rgba(214, 90, 160, 0.35));
       z-index: -1;
       display: none;
     }
     #card-peek.show { display: block; animation: peekOut 0.9s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both, peekBob 2.6s 1.3s ease-in-out infinite; }
-    @keyframes peekOut { from { transform: translateX(0) rotate(0deg); } to { transform: translateX(64%) rotate(14deg); } }
-    @keyframes peekBob { 0%, 100% { transform: translateX(64%) rotate(14deg); } 50% { transform: translateX(68%) rotate(9deg); } }
+    @keyframes peekOut { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, -6%); } }
+    @keyframes peekBob { 0%, 100% { transform: translate(-50%, -6%) rotate(0deg); } 50% { transform: translate(-50%, -11%) rotate(-4deg); } }
     .qr-col {
       border-color: var(--ln-lilac);
       box-shadow:
@@ -1632,13 +1634,13 @@
 
       <!-- The photo card and its QR -->
       <div id="card-screen" data-wf="카드 화면 배경">
-        <div class="card-wrap"><img id="card-peek" alt="" /><img id="card-img" alt="Your Ppomo photo card" /></div>
+        <div class="card-wrap"><img id="card-img" alt="Your Ppomo photo card" /></div>
         <div class="card-bottom">
           <div class="card-text wf-rel" data-wf="FOMO 이름 + 위로 문구">
             <div class="card-badge" id="card-badge"></div>
             <p class="card-msg" id="card-msg"></p>
           </div>
-          <div class="qr-col wf-rel" data-wf="QR + 토이 콘솔 테두리">
+          <div class="qr-col wf-rel" data-wf="QR + 토이 콘솔 테두리"><img id="card-peek" alt="" />
             <div class="qr-wait" id="qr-wait"></div>
             <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
@@ -3423,187 +3425,233 @@
       return { canvas: shot, box: state.ppomoBox ? { ...state.ppomoBox } : null };
     }
 
+    // Photo card, 720 x 1280 (9:16, a phone / story size), laid out after the artist's card mock-up:
+    // pink gingham + blue lace, a glossy pink frame with a lilac inner frame round the photo, the FOMO's
+    // Ppomo drawing peeking at the photo's bottom-right, the PPOMO logo pill over a cream scalloped note.
+    // Written with help from Claude.
     function renderPhotoCard(item, shotInfo) {
+      const W = 720, H = 1280;
       const c = document.createElement('canvas');
-      c.width = 720; c.height = 960;
+      c.width = W; c.height = H;
       const g = c.getContext('2d');
+      const INK = '#6B3A5A';
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-      // 1. Pastel Pink & Sky-Blue Gingham Background (strictly NO yellow/orange)
-      const bgGrad = g.createLinearGradient(0, 0, 0, c.height);
-      bgGrad.addColorStop(0, '#E8F6FF');
-      bgGrad.addColorStop(0.5, '#FFEBF6');
-      bgGrad.addColorStop(1, '#EFE5FF');
-      g.fillStyle = bgGrad;
-      g.fillRect(0, 0, c.width, c.height);
-
-      // Gingham stripes
-      g.fillStyle = 'rgba(255, 168, 214, 0.22)';
-      for (let x = 0; x < c.width; x += 48) g.fillRect(x, 0, 24, c.height);
-      g.fillStyle = 'rgba(156, 216, 255, 0.18)';
-      for (let y = 0; y < c.height; y += 48) g.fillRect(0, y, c.width, 24);
-
-      // Top scalloped lace edge
-      g.fillStyle = '#FFFFFF';
-      g.strokeStyle = '#C7A6FF';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(0, 0);
-      for (let x = 0; x <= c.width; x += 45) {
-        g.arc(x + 22.5, 12, 22.5, Math.PI, 0, true);
-      }
-      g.lineTo(c.width, 0);
-      g.closePath();
-      g.fill();
-      g.stroke();
-
-      // 2. Photo Window + Glossy 3D Arcade Bezel
-      const px = 44, py = 46, pw = 632, ph = 640;
-
-      // Outer white die-cut rim + plum shadow
-      g.save();
-      g.fillStyle = '#FFFFFF';
-      g.beginPath();
-      g.roundRect(px - 14, py - 14, pw + 28, ph + 28, 42);
-      g.fill();
-      g.lineWidth = 6;
-      g.strokeStyle = '#4A233A';
-      g.stroke();
-      g.restore();
-
-      const shot = shotInfo.canvas, fw = shot.width, fh = shot.height, bx = shotInfo.box;
-      g.save();
-      g.beginPath();
-      g.roundRect(px, py, pw, ph, 30);
-      g.clip();
-      const kk = Math.max(pw / fw, ph / fh);
-      const cxN = bx ? ((bx.x0 + bx.x1) / 2 + 1) / 2 : 0.5;
-      let sx = cxN * fw - pw / kk / 2, sy = (bx ? (1 - bx.y1) / 2 * fh - 20 : (fh - ph / kk) / 2);
-      sx = Math.max(0, Math.min(fw - pw / kk, sx));
-      sy = Math.max(0, Math.min(fh - ph / kk, sy));
-      g.drawImage(shot, sx, sy, pw / kk, ph / kk, px, py, pw, ph);
-      g.restore();
-
-      // Gradient arcade bezel stroke
-      const bezelGrad = g.createLinearGradient(px, py, px + pw, py + ph);
-      bezelGrad.addColorStop(0, '#FF9ECE');
-      bezelGrad.addColorStop(0.5, '#C7A6FF');
-      bezelGrad.addColorStop(1, '#7CCBFF');
-      g.strokeStyle = bezelGrad;
-      g.lineWidth = 10;
-      g.beginPath();
-      g.roundRect(px, py, pw, ph, 30);
-      g.stroke();
-
-      g.strokeStyle = '#4A233A';
-      g.lineWidth = 3.5;
-      g.beginPath();
-      g.roundRect(px, py, pw, ph, 30);
-      g.stroke();
-
-      // Helper for tiny 4-point sparkles & 5-point stars on corners
-      const drawStar = (cx, cy, r, fill) => {
-        g.save();
-        g.translate(cx, cy);
+      // ---- shapes ----
+      const starPath = (cx, cy, r, rot = 0, pts = 5, inner = 0.5) => {
         g.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const rad = i % 2 === 0 ? r : r * 0.48;
-          const a = (i * Math.PI) / 5 - Math.PI / 2;
-          if (i === 0) g.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-          else g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        for (let i = 0; i < pts * 2; i++) {
+          const rad = i % 2 ? r * inner : r, a = rot + (i * Math.PI) / pts - Math.PI / 2;
+          i ? g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad) : g.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
         }
         g.closePath();
-        g.fillStyle = fill;
-        g.fill();
-        g.lineWidth = 3;
-        g.strokeStyle = '#4A233A';
-        g.stroke();
+      };
+      const heartPath = (cx, cy, s) => {
+        g.beginPath();
+        g.moveTo(cx, cy + s * 0.9);
+        g.bezierCurveTo(cx - s * 1.3, cy + s * 0.1, cx - s * 0.9, cy - s * 1.0, cx, cy - s * 0.35);
+        g.bezierCurveTo(cx + s * 0.9, cy - s * 1.0, cx + s * 1.3, cy + s * 0.1, cx, cy + s * 0.9);
+        g.closePath();
+      };
+      // a sticker: white rim, pastel fill, same-colour darker line, a little shine
+      const sticker = (pathFn, fill, line, rim = 7) => {
+        g.save();
+        g.lineJoin = 'round';
+        pathFn(); g.lineWidth = rim * 2; g.strokeStyle = '#FFFFFF'; g.stroke();
+        pathFn(); g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = line; g.stroke();
         g.restore();
       };
-      drawStar(px + 10, py + 10, 17, '#FF9ECE');
-      drawStar(px + pw - 10, py + 10, 17, '#8CD6FF');
-      drawStar(px + 10, py + ph - 10, 17, '#C7A6FF');
 
-      // 3. Lower White Scalloped Footer Card
-      const fx = 36, fy = 710, fwCard = 648, fhCard = 216;
+      // ---- 1. background: pink gingham, blue polka dots at the bottom, blue lace on top ----
+      g.fillStyle = '#FFE1EE'; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255, 150, 200, 0.22)';
+      for (let x = 0; x < W; x += 44) g.fillRect(x, 0, 22, H);
+      for (let y = 0; y < H; y += 44) g.fillRect(0, y, W, 22);
+      const blueTop = 1090;
+      g.fillStyle = '#C9E6FF'; g.fillRect(0, blueTop, W, H - blueTop);
+      g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      for (let y = blueTop + 14; y < H; y += 26) for (let x = ((y / 26) % 2) * 13 + 8; x < W; x += 26) { g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill(); }
+      // lace
       g.save();
-      g.fillStyle = '#FFFFFF';
-      g.beginPath();
-      g.roundRect(fx, fy, fwCard, fhCard, 30);
-      g.fill();
-      g.lineWidth = 5;
-      g.strokeStyle = '#4A233A';
-      g.stroke();
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 18);
+      for (let x = W; x > 0; x -= 60) g.arc(x - 30, 18, 30, 0, Math.PI, false);
+      g.closePath();
+      g.fillStyle = '#B9DEFF'; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#7FBDEB'; g.stroke();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.9)'; g.lineWidth = 4;
+      for (let x = 30; x < W; x += 60) { g.beginPath(); g.arc(x, 20, 18, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
       g.restore();
 
-      // 4. The FOMO's 2D Ppomo sitting on bottom-right corner of photo (overlapping footer nicely)
+      // confetti, many tiny + a few bigger, mostly in the margins (the frame covers the middle)
+      const CONF = [['#FF9ECE', '#E46FA8'], ['#BFE3FF', '#5AAFE8'], ['#DCC8FF', '#9C7BE8'], ['#BDF3E2', '#3FB792'], ['#FFFFFF', '#F0A6CE']];
+      for (let i = 0; i < 46; i++) {
+        const x = rnd() * W, y = 50 + rnd() * 1000, [f, l] = CONF[i % CONF.length], s = 5 + rnd() * 9;
+        const kind = i % 3;
+        if (kind === 0) sticker(() => starPath(x, y, s, rnd(), 4, 0.38), f, l, 3);
+        else if (kind === 1) sticker(() => heartPath(x, y, s * 0.8), f, l, 3);
+        else { g.fillStyle = f; g.beginPath(); g.arc(x, y, s * 0.35, 0, Math.PI * 2); g.fill(); }
+      }
+
+      // ---- 2. frame: glossy pink ring, lilac inner frame, the photo ----
+      const fx = 46, fy = 70, fw = 628, fh = 862, fr = 56;          // outer pink frame
+      const ix = 88, iy = 112, iw = 544, ih = 778, ir = 34;          // lilac inner frame
+      const px = 104, py = 128, pw = 512, ph = 746, pr = 24;         // photo window
+      g.save();
+      g.shadowColor = 'rgba(214, 90, 160, 0.35)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
+      g.beginPath(); g.roundRect(fx, fy, fw, fh, fr);
+      g.fillStyle = '#FFFFFF'; g.fill();
+      g.restore();
+      g.beginPath(); g.roundRect(fx, fy, fw, fh, fr);
+      g.lineWidth = 16; g.strokeStyle = '#FFFFFF'; g.stroke();
+      const pinkG = g.createLinearGradient(fx, fy, fx + fw, fy + fh);
+      pinkG.addColorStop(0, '#FFB6D8'); pinkG.addColorStop(0.5, '#FF9CCB'); pinkG.addColorStop(1, '#FFB0D4');
+      g.fillStyle = pinkG; g.fill();
+      g.lineWidth = 4; g.strokeStyle = '#E46FA8'; g.stroke();
+      // diagonal shine bands across the pink ring
+      g.save();
+      g.beginPath(); g.roundRect(fx + 4, fy + 4, fw - 8, fh - 8, fr - 4); g.clip();
+      g.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      for (let k = -H; k < W + H; k += 150) { g.beginPath(); g.moveTo(k, fy); g.lineTo(k + 34, fy); g.lineTo(k + 34 - fh, fy + fh); g.lineTo(k - fh, fy + fh); g.closePath(); g.fill(); }
+      g.restore();
+      // top-left gloss + white glints on the ring
+      g.save();
+      g.lineCap = 'round'; g.strokeStyle = 'rgba(255, 255, 255, 0.9)'; g.lineWidth = 7;
+      g.beginPath(); g.arc(fx + fr, fy + fr, fr - 14, Math.PI * 1.08, Math.PI * 1.42); g.stroke();
+      g.beginPath(); g.moveTo(fx + fr + 30, fy + 14); g.lineTo(fx + 220, fy + 14); g.stroke();
+      g.beginPath(); g.moveTo(fx + 14, fy + fr + 30); g.lineTo(fx + 14, fy + 260); g.stroke();
+      g.fillStyle = '#FFFFFF';
+      [[fx + 250, fy + 14, 4], [fx + 14, fy + 290, 4], [fx + fw - 16, fy + 330, 3.5], [fx + 400, fy + fh - 16, 3.5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
+      g.restore();
+      // lilac inner frame
+      g.beginPath(); g.roundRect(ix, iy, iw, ih, ir);
+      const lilG = g.createLinearGradient(ix, iy, ix, iy + ih);
+      lilG.addColorStop(0, '#E2D4FF'); lilG.addColorStop(1, '#C9B2F7');
+      g.fillStyle = lilG; g.fill();
+      g.lineWidth = 3.5; g.strokeStyle = '#9C7BE8'; g.stroke();
+      g.beginPath(); g.roundRect(ix + 5, iy + 5, iw - 10, ih - 10, ir - 4);
+      g.lineWidth = 3; g.strokeStyle = 'rgba(255, 255, 255, 0.7)'; g.stroke();
+
+      // the photo (the visitor + Ppomo), cropped round Ppomo
+      const shot = shotInfo.canvas, sw = shot.width, sh = shot.height, bx = shotInfo.box;
+      g.save();
+      g.beginPath(); g.roundRect(px, py, pw, ph, pr); g.clip();
+      const kk = Math.max(pw / sw, ph / sh);
+      const cxN = bx ? ((bx.x0 + bx.x1) / 2 + 1) / 2 : 0.5;
+      let sx = cxN * sw - pw / kk / 2, sy = (bx ? (1 - bx.y1) / 2 * sh - 20 : (sh - ph / kk) / 2);
+      sx = Math.max(0, Math.min(sw - pw / kk, sx));
+      sy = Math.max(0, Math.min(sh - ph / kk, sy));
+      g.drawImage(shot, sx, sy, pw / kk, ph / kk, px, py, pw, ph);
+      g.restore();
+      g.beginPath(); g.roundRect(px, py, pw, ph, pr);
+      g.lineWidth = 3; g.strokeStyle = '#9C7BE8'; g.stroke();
+
+      // glossy corner stars on the frame
+      sticker(() => starPath(fx + 40, fy + 40, 30, -0.2), '#BFE3FF', '#5AAFE8');
+      sticker(() => starPath(fx + fw - 40, fy + 40, 30, 0.25), '#FFC2E1', '#E46FA8');
+      sticker(() => starPath(fx + 40, fy + fh - 40, 26, 0.1), '#FFB8DC', '#E46FA8');
+      sticker(() => starPath(fx + 72, fy + fh - 20, 14, -0.3), '#BDF3E2', '#3FB792', 5);
+      [[fx + 40, fy + 40], [fx + fw - 40, fy + 40], [fx + 40, fy + fh - 40]].forEach(([x, y]) => {
+        g.fillStyle = 'rgba(255, 255, 255, 0.85)'; g.beginPath(); g.ellipse(x - 8, y - 9, 7, 4, -0.5, 0, Math.PI * 2); g.fill();
+      });
+
+      // ---- 3. the FOMO's Ppomo drawing peeks at the photo's bottom-right, over the frame ----
       const art = ART[item.id];
       if (art) {
-        const k = Math.min(230 / art.naturalWidth, 240 / art.naturalHeight);   // fit wide and tall drawings alike
+        const k = Math.min(300 / art.naturalWidth, 300 / art.naturalHeight);
         const aw = art.naturalWidth * k, ah = art.naturalHeight * k;
-        g.drawImage(art, px + pw - aw + 20, py + ph - ah * 0.68, aw, ah);
+        g.save();
+        g.shadowColor = 'rgba(120, 50, 100, 0.25)'; g.shadowBlur = 14; g.shadowOffsetY = 6;
+        g.drawImage(art, fx + fw - aw + 6, fy + fh - ah + 22, aw, ah);
+        g.restore();
       }
 
-      // 5. Compact PPOMO Logo at top-left of footer (or styled text fallback)
+      // ---- 4. cream scalloped note + PPOMO logo pill ----
+      const nx = 56, ny = 990, nw = 608, nh = 262;
+      const scallop = (grow, fill) => {
+        g.fillStyle = fill;
+        g.beginPath(); g.roundRect(nx - grow, ny - grow, nw + grow * 2, nh + grow * 2, 26 + grow); g.fill();
+        const r = 11 + grow;
+        for (let x = nx + 26; x <= nx + nw - 26; x += 22) for (const y of [ny, ny + nh]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+        for (let y = ny + 26; y <= ny + nh - 26; y += 22) for (const x of [nx, nx + nw]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+      };
+      g.save();
+      g.shadowColor = 'rgba(120, 160, 220, 0.35)'; g.shadowBlur = 20; g.shadowOffsetY = 8;
+      scallop(6, '#FFFFFF');
+      g.restore();
+      scallop(3, '#EFC3A8');
+      scallop(0, '#FFF7EC');
+      g.beginPath(); g.roundRect(nx + 14, ny + 14, nw - 28, nh - 28, 18);
+      g.setLineDash([2, 9]); g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = '#F2CDB6'; g.stroke(); g.setLineDash([]);
+
+      // logo pill (blue, glossy) overlapping the note's top-left
+      const lx = 36, ly = 950, lw = 290, lh = 92;
+      g.save();
+      g.shadowColor = 'rgba(90, 160, 230, 0.4)'; g.shadowBlur = 16; g.shadowOffsetY = 6;
+      g.beginPath(); g.roundRect(lx, ly, lw, lh, lh / 2); g.fillStyle = '#FFFFFF'; g.fill();
+      g.restore();
+      g.beginPath(); g.roundRect(lx + 6, ly + 6, lw - 12, lh - 12, (lh - 12) / 2);
+      const bluG = g.createLinearGradient(0, ly, 0, ly + lh);
+      bluG.addColorStop(0, '#DDF0FF'); bluG.addColorStop(1, '#A9D6FF');
+      g.fillStyle = bluG; g.fill();
+      g.lineWidth = 3.5; g.strokeStyle = '#5AAFE8'; g.stroke();
+      g.save(); g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      g.beginPath(); g.moveTo(lx + 40, ly + 18); g.lineTo(lx + lw - 60, ly + 18); g.stroke(); g.restore();
       if (ART._logo) {
-        const lw = 156, lh = lw * ART._logo.naturalHeight / ART._logo.naturalWidth;
-        g.drawImage(ART._logo, fx + 20, fy - 24, lw, lh);
+        const logoW = 236, logoH = logoW * ART._logo.naturalHeight / ART._logo.naturalWidth;
+        g.drawImage(ART._logo, lx + (lw - logoW) / 2, ly + (lh - logoH) / 2 + 2, logoW, logoH);
+      } else {
+        g.font = '700 46px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#FF7DB8';
+        g.fillText('PPOMO', lx + lw / 2, ly + 62); g.textAlign = 'left';
       }
 
-      // Badge pill next to logo
-      const badgeX = ART._logo ? fx + 188 : fx + 24;
-      const badgeY = fy + 16;
-      g.font = '700 20px Fredoka, sans-serif';
-      const badgeText = `${item.icon || '✦'} ${item.label}`;
-      const btw = g.measureText(badgeText).width;
-      g.fillStyle = item.color;
-      g.beginPath();
-      g.roundRect(badgeX, badgeY, btw + 28, 36, 18);
-      g.fill();
-      g.lineWidth = 3;
-      g.strokeStyle = '#4A233A';
-      g.stroke();
-      g.fillStyle = item.textColor || '#4A233A';
-      g.fillText(badgeText, badgeX + 14, badgeY + 25);
+      // FOMO pill (its own colour) to the right of the logo
+      g.font = '700 22px Fredoka, sans-serif';
+      const tag = item.label, tw = g.measureText(tag).width;
+      const tx = lx + lw + 14, ty = ny + 18;
+      g.beginPath(); g.roundRect(tx, ty, tw + 32, 40, 20);
+      g.lineWidth = 8; g.strokeStyle = '#FFFFFF'; g.stroke();
+      g.fillStyle = item.color; g.fill();
+      g.lineWidth = 2.5; g.strokeStyle = 'rgba(107, 58, 90, 0.35)'; g.stroke();
+      g.fillStyle = item.textColor || INK; g.fillText(tag, tx + 16, ty + 28);
 
-      // Meta line (badge name + puff % + date)
-      g.fillStyle = '#8E647D';
-      g.font = '600 18px Fredoka, sans-serif';
+      // meta, the message, the sign-off
       const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       const nSq = state.visitSqueezes;
-      g.fillText(`${item.badge}  •  ${nSq} squeeze${nSq === 1 ? '' : 's'}  •  ${dateStr}`, fx + 24, fy + 84);
-
-      // Comfort message
-      g.fillStyle = '#4A233A';
-      g.font = '600 22px Fredoka, sans-serif';
-      const maxW = art ? 430 : 600;
-      let line = '', y = fy + 124;
+      g.fillStyle = '#B07A97';
+      g.font = '600 19px Fredoka, sans-serif';
+      g.fillText(`${item.badge}  •  ${nSq} squeeze${nSq === 1 ? '' : 's'}  •  ${dateStr}`, nx + 34, ny + 96);
+      g.fillStyle = INK;
+      g.font = '600 25px Fredoka, sans-serif';
+      let line = '', y = ny + 134;
       for (const w of item.msg.split(' ')) {
         const test = line ? `${line} ${w}` : w;
-        if (g.measureText(test).width > maxW) { g.fillText(line, fx + 24, y); line = w; y += 30; }
+        if (g.measureText(test).width > nw - 130) { g.fillText(line, nx + 34, y); line = w; y += 33; }
         else line = test;
       }
-      if (line) g.fillText(line, fx + 24, y);
-
-      // Sign-off under the footer card
-      g.fillStyle = '#4A233A';
-      g.font = '700 19px Fredoka, sans-serif';
-      g.textAlign = 'center';
-      g.fillText("Ppomo is real.  ✦  It's all about the pressure  ✦  @ppomoisreal", 360, fy + fhCard + 25);
-      g.textAlign = 'left';
+      if (line) g.fillText(line, nx + 34, y);
+      g.fillStyle = '#C08AA8';
+      g.font = '700 16px Fredoka, sans-serif';
+      g.fillText("Ppomo is real.  ✦  It's all about the pressure  ✦  @ppomoisreal", nx + 34, ny + nh - 18);
+      // little hearts and stars in the note's corner
+      sticker(() => heartPath(nx + nw - 58, ny + nh - 70, 18), '#FFC2E1', '#E46FA8', 4);
+      sticker(() => heartPath(nx + nw - 28, ny + nh - 98, 11), '#BFE3FF', '#5AAFE8', 3);
+      sticker(() => starPath(nx + nw - 96, ny + nh - 46, 12, 0.2), '#BDF3E2', '#3FB792', 3);
+      sticker(() => starPath(nx + nw - 30, ny + nh - 40, 9, -0.2), '#DCC8FF', '#9C7BE8', 3);
 
       if (document.body.classList.contains('wire')) {
         const box = (x, yy, w, h, label) => {
           g.save(); g.setLineDash([12, 8]); g.lineWidth = 4; g.strokeStyle = '#222';
           g.strokeRect(x, yy, w, h); g.setLineDash([]);
           g.font = '700 24px system-ui, "WenQuanYi Zen Hei", sans-serif';
-          const tw = g.measureText(label).width;
-          g.fillStyle = '#222'; g.fillRect(x + 6, yy + 6, tw + 16, 34);
+          const tw2 = g.measureText(label).width;
+          g.fillStyle = '#222'; g.fillRect(x + 6, yy + 6, tw2 + 16, 34);
           g.fillStyle = '#FFF'; g.fillText(label, x + 14, yy + 31); g.restore();
         };
         box(px, py, pw, ph, '사진: 웹캠 + 머리 위 3D 뽀모');
-        box(px + pw - 192, py + ph - 150, 210, 210, 'FOMO 일러스트');
-        box(fx, fy, fwCard, fhCard, '텍스트: 로고 · FOMO · 날짜 · 문구');
-        box(0, 0, 720, 960, '카드 프레임 720×960 (3:4)');
+        box(fx + fw - 300, fy + fh - 280, 300, 300, 'FOMO 일러스트');
+        box(nx, ny, nw, nh, '텍스트: 로고 · FOMO · 날짜 · 문구');
+        box(0, 0, W, H, '카드 720×1280 (9:16)');
       }
       return c.toDataURL('image/png');
     }
