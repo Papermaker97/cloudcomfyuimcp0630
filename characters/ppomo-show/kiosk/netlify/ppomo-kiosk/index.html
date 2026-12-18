@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <!-- QR maker: local copy first (no internet needed to draw QRs), CDN as a backup -->
+  <script src="lib/qrcode.js"></script>
+  <script>window.qrcode || document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
   <script type="importmap">
     {
       "imports": {
@@ -1557,6 +1559,8 @@
     #card-screen #qr-insta, #card-screen #qr-survey { flex: 1 1 0; min-width: 0; font-size: 10.5px; line-height: 1.15; text-align: center; gap: 4px; }
     #card-screen #qr-insta img, #card-screen #qr-survey img { width: 72px; height: 72px; padding: 4px; border-width: 2.5px; border-radius: 10px; }
     #card-screen .qr-wait:empty { display: none; }
+    .qr-why { display: none; margin-top: 4px; font-size: 11px; font-weight: 600; color: #B0306A; }
+    body.operator .qr-why { display: block; }
   </style>
 </head>
 <body>
@@ -3752,6 +3756,7 @@
         box(nx, ny, nw, nh, '텍스트: 로고 · FOMO · 날짜 · 문구');
         box(0, 0, W, H, '카드 720×1280 (9:16)');
       }
+      window.__lastCardCanvas = c;   // the upload sends a JPEG of this (about 5x smaller than the PNG)
       return c.toDataURL('image/png');
     }
 
@@ -3761,15 +3766,17 @@
     // (remembered on this computer). Empty: no QR, the card is saved on this computer instead.
     const SHARE_KEY = 'ppomo-share';
     const SHARE = {
-      instagram: '',
+      // show defaults: the QRs work even when the page is opened without ?cloud=…&preset=…&ig=…
+      instagram: 'https://instagram.com/ppomoisreal',
       instagramLabel: 'Follow Ppomo',
-      cloudinaryCloud: '',
-      cloudinaryPreset: '',
+      cloudinaryCloud: 'igi4cpam',
+      cloudinaryPreset: 'ppomo_cards',
       survey: '',
       surveyLabel: 'FOMO survey',
     };
     try {
-      Object.assign(SHARE, JSON.parse(localStorage.getItem(SHARE_KEY) || '{}'));
+      const saved = JSON.parse(localStorage.getItem(SHARE_KEY) || '{}');
+      for (const k in saved) if (saved[k]) SHARE[k] = saved[k];
       const q = new URLSearchParams(location.search);
       if (q.get('cloud')) SHARE.cloudinaryCloud = q.get('cloud');
       if (q.get('preset')) SHARE.cloudinaryPreset = q.get('preset');
@@ -3823,16 +3830,20 @@
 
       if (!(SHARE.cloudinaryCloud && SHARE.cloudinaryPreset && window.qrcode)) {
         qrWait.textContent = 'Ask us for your card!';
+        const why = document.createElement('small');
+        why.className = 'qr-why';
+        why.textContent = !window.qrcode ? 'QR library did not load' : 'no cloud / preset set';
+        qrWait.appendChild(why);
         saveLocal(dataUrl);
         return;
       }
       qrWait.textContent = 'Making your QR…';
       try {
         const fd = new FormData();
-        fd.append('file', dataUrl);
+        fd.append('file', window.__lastCardCanvas ? window.__lastCardCanvas.toDataURL('image/jpeg', 0.92) : dataUrl);
         fd.append('upload_preset', SHARE.cloudinaryPreset);
         const ctl = new AbortController();
-        const t = setTimeout(() => ctl.abort(), 12000);
+        const t = setTimeout(() => ctl.abort(), 25000);
         const res = await fetch(`https://api.cloudinary.com/v1_1/${SHARE.cloudinaryCloud}/image/upload`, { method: 'POST', body: fd, signal: ctl.signal });
         clearTimeout(t);
         const js = await res.json();
@@ -3845,6 +3856,11 @@
         console.warn('photo upload failed', e);
         if (run !== state.run) return;
         qrWait.textContent = 'Ask us for your card!';
+        // the reason, for the operator (D key shows it)
+        const why = document.createElement('small');
+        why.className = 'qr-why';
+        why.textContent = e && e.name === 'AbortError' ? 'upload timed out (25s): slow or blocked Wi-Fi' : String(e && e.message || e);
+        qrWait.appendChild(why);
         saveLocal(dataUrl);   // no internet: the host keeps a copy
       }
     }

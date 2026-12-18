@@ -9,4 +9,5 @@ bg-kit/ is the portrait background: the artist's SVG + CSS kit (sizes changed to
 ppomo-bg.webp is the artist's original, kept for reference (no longer loaded).
 
 QR codes on the card screen: photo card (Cloudinary), Instagram (?ig=...), survey (?survey=...).
-A QR only appears when its address is set. The address is remembered on this computer.
+Photo card + Instagram are built in (cloud igi4cpam, preset ppomo_cards, @ppomoisreal); the address only needs ?survey=....
+The QR maker is in lib/qrcode.js, so it works even if the CDN is blocked. Press D on a failed card to see why the upload failed.
