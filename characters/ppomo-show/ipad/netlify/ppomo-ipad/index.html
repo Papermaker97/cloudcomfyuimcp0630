@@ -48,7 +48,25 @@
     border-bottom: 3px solid #FFFFFF;
     box-shadow: 0 6px 18px rgba(214, 90, 160, 0.18);
   }
-  nav .mini { height: 34px; flex: none; }
+  nav .mini { height: 34px; flex: none; display: block; }
+  nav .home { flex: none; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  nav .home:active .mini { transform: scale(0.92); }
+  /* one tap back to the top */
+  .to-top {
+    position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 30;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    width: 76px; height: 76px; border-radius: 50%; cursor: pointer;
+    font: 700 16px 'Fredoka', sans-serif; color: #FFFFFF; -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(160deg, #FF8CC6, #B58CFF);
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 0 0 3px #F59AC8, 0 10px 22px rgba(214, 90, 160, 0.4);
+    text-shadow: 0 2px 0 rgba(166, 60, 124, 0.55);
+    opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .to-top span { font-size: 18px; line-height: 1; }
+  .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:active { transform: scale(0.92); }
   nav .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
   nav .chips::-webkit-scrollbar { display: none; }
   nav a {
@@ -257,7 +275,7 @@
 </div>
 
 <nav aria-label="Sections">
-  <img class="mini" src="art/ppomo-logo.png" alt="Ppomo" />
+  <button class="home" type="button" aria-label="Back to the top"><img class="mini" src="art/ppomo-logo.png" alt="Ppomo" /></button>
   <div class="chips">
     <a href="#play">How to play</a>
     <a href="#what">What is Ppomo</a>
@@ -267,6 +285,7 @@
     <a href="#next">What's next</a>
   </div>
 </nav>
+<button class="to-top" id="to-top" type="button" aria-label="Back to the top"><span>▲</span>Top</button>
 
 <main>
   <!-- ======== HERO ======== -->
@@ -502,10 +521,28 @@
       if (!e.isIntersecting) return;
       links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
       const on = links.find((a) => a.classList.contains('on'));
-      if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      // slide only the chip row (scrollIntoView could also nudge the page and fight the Top button)
+      if (on) { const row = on.parentElement; row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' }); }
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('section[id]').forEach((s) => io.observe(s));
+
+  // one tap on the logo or the Top button: back to the top of the page
+  const toTopBtn = document.getElementById('to-top');
+  const goTop = () => {
+    // jump straight there (a smooth scroll over the whole page is slow on the iPad)
+    const html = document.documentElement;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => { html.style.scrollBehavior = ''; });
+    document.querySelector('nav .chips').scrollTo({ left: 0, behavior: 'smooth' });
+    links.forEach((a) => a.classList.remove('on'));
+  };
+  toTopBtn.addEventListener('click', goTop);
+  document.querySelector('nav .home').addEventListener('click', goTop);
+  const showTop = () => toTopBtn.classList.toggle('show', window.scrollY > window.innerHeight * 0.6);
+  window.addEventListener('scroll', showTop, { passive: true });
+  showTop();
 </script>
 </body>
 </html>
