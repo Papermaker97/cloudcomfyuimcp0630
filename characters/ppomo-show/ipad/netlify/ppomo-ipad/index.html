@@ -254,6 +254,40 @@
   .refs li { margin-bottom: 6px; }
   footer { text-align: center; padding: 30px var(--gut) 50px; font-size: 16px; font-weight: 500; }
   footer b { color: var(--ol); }
+
+  /* ---- most asked ---- */
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .qa {
+    --tone: var(--ln-pink, #E873B1);
+    display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 16px; border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92); border: 3px solid var(--tone);
+    box-shadow: 0 0 0 4px #FFFFFF, 0 12px 24px color-mix(in srgb, var(--tone) 30%, transparent);
+  }
+  .qa.t-lilac { --tone: #A184EC; } .qa.t-blue { --tone: #55AAE6; } .qa.t-mint { --tone: #45BC98; }
+  .qa img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; }
+  .qa h3 { margin: 0 0 4px; font-size: 21px; color: color-mix(in srgb, var(--tone) 70%, #5A2448); }
+  .qa p { margin: 0; font-size: 15.5px; line-height: 1.45; }
+  @media (max-width: 620px) { .faq { grid-template-columns: 1fr; } }
+
+  /* ---- 3D viewer ---- */
+  .viewer { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #FBEFFA 60%, #F1E6FB 100%);
+    box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 -8px 24px rgba(161, 132, 236, 0.18); touch-action: none; }
+  .viewer canvas { display: block; width: 100%; height: 100%; }
+  .v-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #9C6A86; }
+  .v-btn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    padding: 11px 26px 12px; border-radius: 999px; border: 3px solid #FFFFFF; cursor: pointer;
+    font: 700 18px 'Fredoka', sans-serif; color: #FFFFFF; text-shadow: 0 2px 0 rgba(166, 60, 124, 0.55);
+    background: linear-gradient(90deg, #FF8CC6, #B58CFF); box-shadow: 0 0 0 3px #F59AC8, 0 8px 18px rgba(214, 90, 160, 0.35); }
+  .v-hint { position: absolute; right: 14px; top: 12px; font-size: 13px; font-weight: 600; color: #9C6A86; }
+  .v-labels { position: absolute; inset: 0; pointer-events: none; }
+  .v-label { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 13px; font-weight: 700;
+    padding: 3px 10px 4px; border-radius: 999px; background: #FFFFFF; color: #5A2448;
+    border: 2px solid var(--c); box-shadow: 0 4px 10px rgba(120, 60, 140, 0.18); opacity: 0; transition: opacity 0.3s ease; }
+  .v-labels.on .v-label { opacity: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 14px; font-weight: 600; }
+  .legend span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 4px;
+    background: var(--c); border: 1.5px solid rgba(90, 36, 72, 0.25); vertical-align: -1px; }
 </style>
 </head>
 <body>
@@ -277,6 +311,8 @@
 <nav aria-label="Sections">
   <button class="home" type="button" aria-label="Back to the top"><img class="mini" src="art/ppomo-logo.png" alt="Ppomo" /></button>
   <div class="chips">
+    <a href="#faq">Most asked</a>
+    <a href="#in3d">In 3D</a>
     <a href="#play">How to play</a>
     <a href="#what">What is Ppomo</a>
     <a href="#works">How it works</a>
@@ -301,6 +337,55 @@
     </div>
     <p class="catch">It's all about the pressure. <span>✦</span> Ppomo is real.</p>
   </header>
+
+  <!-- ======== MOST ASKED (what people asked most at the show) ======== -->
+  <section id="faq">
+    <div class="head"><span class="kicker">MOST ASKED AT THE SHOW</span><h2 class="bubble">Your questions</h2></div>
+    <div class="faq">
+      <div class="qa t-pink">
+        <img src="img/new/three-casts.jpg" alt="Three silicone casts" />
+        <div><h3>What is it made of?</h3>
+        <p><b>Soft platinum silicone</b> (Smooth-On Ecoflex 00-30): very squishy and stretchy, skin-safe once cured. A tiny drop of Mixol tint makes the clear pink. The face is a <b>3D-printed PLA skull</b>.</p></div>
+      </div>
+      <div class="qa t-lilac">
+        <img src="img/new/mold-steps.jpg" alt="The printed mold" />
+        <div><h3>How did you make it?</h3>
+        <p>I designed it in 3D and printed a <b>two-part mold with a core</b> in the middle. Silicone parts A and B, mixed 1:1, poured in and cured for 4 hours. Pull the core out and the body is <b>hollow</b>. This is my third cast.</p></div>
+      </div>
+      <div class="qa t-blue">
+        <img src="img/new/wiring.jpg" alt="The XIAO board, battery and sensor" />
+        <div><h3>How does the Bluetooth work?</h3>
+        <p>A <b>Seeed XIAO nRF52840</b> inside the face sends the pressure <b>50 times a second</b> over Bluetooth Low Energy. Chrome on the computer reads it with Web Bluetooth. No wires: a 150 mAh battery charges through a USB-C port in the back of the skull.</p></div>
+      </div>
+      <div class="qa t-mint">
+        <img src="img/new/face-inside.jpg" alt="Inside the face module" />
+        <div><h3>What sensor is it?</h3>
+        <p>A <b>BMP280 air pressure sensor</b>, the kind used for weather and altitude. The hollow body is one closed air bag, so a squeeze <b>anywhere</b> raises the air pressure inside, and the sensor in the face feels it. No buttons in the body.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== IN 3D ======== -->
+  <section id="in3d">
+    <div class="head"><span class="kicker">LOOK INSIDE</span><h2 class="bubble">Ppomo in 3D</h2></div>
+    <div class="panel t-lilac">
+      <div class="viewer" id="viewer">
+        <canvas id="v3d" aria-label="3D model of Ppomo. Drag to turn it."></canvas>
+        <div class="v-labels" id="v-labels"></div>
+        <div class="v-wait" id="v-wait">Loading the 3D model…</div>
+        <button class="v-btn" id="v-btn" type="button">Take it apart</button>
+        <span class="v-hint">Drag to turn · pinch to zoom</span>
+      </div>
+      <div class="legend">
+        <span style="--c:#FF9CC8">Silicone body = the air bag</span>
+        <span style="--c:#F4EEE6">Skull: face + cup + back cap (PLA)</span>
+        <span style="--c:#7CCBFF">XIAO nRF52840 (Bluetooth)</span>
+        <span style="--c:#8E5CFF">BMP280 pressure sensor</span>
+        <span style="--c:#45BC98">150 mAh LiPo battery</span>
+      </div>
+      <p class="muted" style="margin:10px 0 0">From my CAD files. The board, sensor and battery are shown as boxes at their real size.</p>
+    </div>
+  </section>
 
   <!-- ======== HOW TO PLAY ======== -->
   <section id="play">
@@ -543,6 +628,116 @@
   const showTop = () => toTopBtn.classList.toggle('show', window.scrollY > window.innerHeight * 0.6);
   window.addEventListener('scroll', showTop, { passive: true });
   showTop();
+</script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/" } }</script>
+<script type="module">
+  // Ppomo in 3D: the silicone body, the skull and the electronics, from the CAD files (art/ppomo-inside.glb).
+  // "Take it apart" pulls the skull out of the face and spreads its parts. Written with help from Claude.
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const wrap = document.getElementById('viewer'), canvas = document.getElementById('v3d');
+  const btn = document.getElementById('v-btn'), labelsEl = document.getElementById('v-labels');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(32, 4 / 3, 1, 2000);
+  const CLOSE = new THREE.Vector3(150, 95, 175), FAR = new THREE.Vector3(120, 150, 300);
+  cam.position.copy(CLOSE);
+  const controls = new OrbitControls(cam, canvas);
+  controls.enableDamping = true; controls.enablePan = false;
+  controls.minDistance = 110; controls.maxDistance = 420;
+  controls.target.set(0, 0, 12);
+  controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+  controls.addEventListener('start', () => { controls.autoRotate = false; });
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xf3d6ea, 2.2));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(80, 160, 120); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd6ef, 1.0); rim.position.set(-120, 40, -140); scene.add(rim);
+
+  const MAT = {
+    body: new THREE.MeshPhysicalMaterial({ color: 0xff9cc8, roughness: 0.35, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }),
+    skull_cup: new THREE.MeshStandardMaterial({ color: 0xf4eee6, roughness: 0.6 }),
+    skull_cap: new THREE.MeshStandardMaterial({ color: 0xece4f8, roughness: 0.6 }),
+    xiao: new THREE.MeshStandardMaterial({ color: 0x7ccbff, roughness: 0.5 }),
+    bmp280: new THREE.MeshStandardMaterial({ color: 0x8e5cff, roughness: 0.5 }),
+    battery: new THREE.MeshStandardMaterial({ color: 0x45bc98, roughness: 0.5 }),
+  };
+  // taken apart: the parts line up in a row above the body (centre of each part, mm; +y = up, +z = face side)
+  const APART = {
+    body: [0, -12, 0], skull_cup: [-78, 58, 30], battery: [-28, 58, 30],
+    bmp280: [12, 58, 30], xiao: [48, 58, 30], skull_cap: [88, 58, 30],
+  };
+  const LABEL = { body: 'Silicone body', skull_cup: 'Skull (face + cup)', skull_cap: 'Back cap + USB-C', xiao: 'XIAO nRF52840', bmp280: 'BMP280 sensor', battery: '150 mAh LiPo' };
+  const COLOR = { body: '#FF9CC8', skull_cup: '#D8C9B4', skull_cap: '#B9A8E8', xiao: '#7CCBFF', bmp280: '#8E5CFF', battery: '#45BC98' };
+  const parts = {}, labels = {};
+  let apart = 0, target = 0;
+
+  new GLTFLoader().load('art/ppomo-inside.glb', (g) => {
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const k = Object.keys(MAT).find((n) => o.name.startsWith(n));
+      if (!k) return;
+      o.geometry.computeVertexNormals();
+      o.material = MAT[k];
+      if (k === 'body') o.renderOrder = 2;
+      parts[k] = o; o.userData.home = o.position.clone();
+      // how far this part moves when taken apart = where it should be minus where its centre is now
+      o.geometry.computeBoundingBox();
+      const c = o.geometry.boundingBox.getCenter(new THREE.Vector3()).add(o.position);
+      o.userData.move = new THREE.Vector3(...APART[k]).sub(k === 'body' ? new THREE.Vector3(c.x, c.y + 12, c.z) : c);
+      if (k === 'body') o.userData.move.set(0, -12, 0);
+      const l = document.createElement('span'); l.className = 'v-label'; l.textContent = LABEL[k]; l.style.setProperty('--c', COLOR[k]);
+      labelsEl.appendChild(l); labels[k] = l;
+    });
+    scene.add(g.scene);
+    document.getElementById('v-wait').remove();
+  }, undefined, () => { document.getElementById('v-wait').textContent = 'The 3D model needs the internet.'; });
+
+  btn.addEventListener('click', () => {
+    target = target ? 0 : 1;
+    btn.textContent = target ? 'Put it back together' : 'Take it apart';
+    controls.autoRotate = false;
+  });
+
+  function size() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(size).observe(wrap); size();
+
+  const v = new THREE.Vector3(), box = new THREE.Box3();
+  let visible = true;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(wrap);
+  renderer.setAnimationLoop(() => {
+    if (!visible) return;
+    apart += (target - apart) * 0.08;
+    const e = apart * apart * (3 - 2 * apart);   // ease
+    for (const k in parts) {
+      const o = parts[k];
+      o.position.copy(o.userData.home).addScaledVector(o.userData.move, e);
+    }
+    MAT.body.opacity = 0.38 - 0.12 * e;
+    // step back a little while apart so the whole row fits (only while the button animates)
+    if (Math.abs(target - apart) > 0.002) {
+      const want = CLOSE.clone().lerp(FAR, e), dir = cam.position.clone().sub(controls.target).normalize();
+      cam.position.copy(controls.target).addScaledVector(dir, want.length());
+    }
+    controls.update();
+    renderer.render(scene, cam);
+    labelsEl.classList.toggle('on', e > 0.85);
+    if (e > 0.5) {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      for (const k in parts) {
+        box.setFromObject(parts[k]); box.getCenter(v); v.y = box.max.y + 4;
+        v.project(cam);
+        labels[k].style.left = ((v.x + 1) / 2 * w) + 'px';
+        labels[k].style.top = ((1 - v.y) / 2 * h) + 'px';
+      }
+    }
+  });
 </script>
 </body>
 </html>
