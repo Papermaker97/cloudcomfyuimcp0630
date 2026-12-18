@@ -3219,6 +3219,7 @@
     const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
     const NUS_TX_CHAR = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
     let bleDevice = null;
+    let bleOnData = null;
 
     async function connectBLE() {
       sound.unlock();
@@ -3245,9 +3246,17 @@
       }
     }
 
+    // keep trying until Ppomo is back (it needs a couple of seconds if it restarted), no B key needed
+    let reconnecting = false;
     async function reconnectBLE() {
-      if (!bleDevice || state.connected) return;
-      try { await attachBLE(bleDevice); } catch {}
+      if (!bleDevice || state.connected || reconnecting) return;
+      reconnecting = true;
+      for (let i = 1; !state.connected; i++) {
+        try { await attachBLE(bleDevice); break; } catch {}
+        setStatus(`Reconnecting… (${i})`);
+        await new Promise((r) => setTimeout(r, Math.min(1000 + i * 500, 4000)));
+      }
+      reconnecting = false;
     }
 
     async function attachBLE(dev) {
@@ -3256,9 +3265,10 @@
       const tx = await service.getCharacteristic(NUS_TX_CHAR);
       await tx.startNotifications();
       const decoder = new TextDecoder();
-      tx.addEventListener('characteristicvaluechanged', (e) => {
-        feed(decoder.decode(e.target.value));
-      });
+      // one listener only: after a reconnect Chrome can hand back the same characteristic object
+      if (bleOnData) tx.removeEventListener('characteristicvaluechanged', bleOnData);
+      bleOnData = (e) => feed(decoder.decode(e.target.value));
+      tx.addEventListener('characteristicvaluechanged', bleOnData);
       state.connected = true;
       state.connType = 'ble';
       state.zeroNext = true;
