@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Your Ppomo card</title>
+<meta name="theme-color" content="#FFE4EE" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<!-- The page the kiosk's photo QR opens: the visitor's card, a Save button, then the FOMO survey and Instagram.
+     Address: card.html?v=<version>&id=<public_id>[&f=png][&c=<cloud>][&s=<survey url>]
+     Written with help from Claude. -->
+<style>
+  :root { --ol: #A63C7C; --pink: #FF7FBF; --lilac: #B58CFF; --ink: #6B2C55; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; font-family: 'Fredoka', system-ui, sans-serif; color: var(--ink); text-align: center;
+    background-color: #FFE9F2;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255, 170, 205, 0.28) 0 14px, transparent 14px 28px),
+      repeating-linear-gradient(0deg, rgba(255, 170, 205, 0.28) 0 14px, transparent 14px 28px);
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  .logo { width: 62%; max-width: 230px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 8px rgba(214, 90, 160, 0.3)); }
+  h1 { margin: 4px 0 12px; font-size: 22px; font-weight: 700; }
+  .card {
+    display: block; width: 78%; margin: 0 auto; border-radius: 16px; background: #fff;
+    box-shadow: 0 0 0 4px #fff, 0 0 0 7px #F6B6D3, 0 16px 30px rgba(214, 90, 160, 0.3);
+    transform: rotate(-1.5deg);
+  }
+  .hint { font-size: 13px; color: #9C6A86; margin: 14px 0 0; }
+  .btn {
+    display: block; width: 100%; margin: 12px 0 0; padding: 15px 18px 16px; border-radius: 999px;
+    font: 700 19px 'Fredoka', sans-serif; color: #fff; text-decoration: none; border: 3px solid #fff; cursor: pointer;
+    background: linear-gradient(90deg, var(--pink), var(--lilac));
+    box-shadow: 0 0 0 3px #F59AC8, 0 10px 20px rgba(232, 92, 160, 0.35);
+    text-shadow: 0 2px 0 rgba(166, 60, 124, 0.55);
+  }
+  .btn.alt { background: #fff; color: var(--ink); text-shadow: none; box-shadow: 0 0 0 3px #CDB8F7, 0 8px 16px rgba(150, 100, 220, 0.22); }
+  .btn.survey { background: linear-gradient(90deg, #45BC98, #55AAE6); box-shadow: 0 0 0 3px #8FD9C4, 0 10px 20px rgba(69, 188, 152, 0.35); }
+  .box { margin-top: 22px; padding: 16px 16px 18px; border-radius: 22px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #CDB8F7; }
+  .box p { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .box small { display: block; font-size: 13px; color: #9C6A86; }
+  .missing { margin-top: 30px; font-size: 17px; }
+  /* after Save: the survey slides up */
+  .sheet { position: fixed; inset: 0; display: none; align-items: flex-end; justify-content: center; background: rgba(74, 35, 58, 0.35); z-index: 5; }
+  .sheet.open { display: flex; }
+  .sheet .in {
+    width: 100%; max-width: 480px; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #FFF6FA;
+    animation: up 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .sheet h2 { margin: 0 0 6px; font-size: 22px; }
+  .sheet p { margin: 0 0 4px; font-size: 15px; line-height: 1.35; }
+  .later { margin-top: 12px; background: none; border: 0; font: 600 15px 'Fredoka', sans-serif; color: #9C6A86; text-decoration: underline; }
+  @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="art/ppomo-logo.png" alt="Ppomo" />
+  <h1>Here's your Ppomo card!</h1>
+  <div id="content"></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="in">
+    <h2 id="sheet-title">One more squeeze? ✦</h2>
+    <p>Tell Ppomo about your FOMO.<br>About 3 minutes, anonymous, for an NYU ITP student project.</p>
+    <a class="btn survey" id="sheet-survey" target="_blank" rel="noopener">Take the FOMO survey</a>
+    <button class="later" id="sheet-later" type="button">Maybe later</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_CLOUD = 'igi4cpam';
+  const DEFAULT_SURVEY = '';                       // the survey link can also come from the QR (?s=)
+  const INSTAGRAM = 'https://instagram.com/ppomoisreal';
+
+  const q = new URLSearchParams(location.search);
+  const cloud = q.get('c') || DEFAULT_CLOUD;
+  const id = q.get('id'), v = q.get('v'), f = q.get('f') || 'jpg';
+  const survey = /^https:\/\//.test(q.get('s') || '') ? q.get('s') : DEFAULT_SURVEY;
+  const safe = (x) => /^[\w\-\/]+$/.test(x || '');
+  const box = document.getElementById('content');
+  const el = (tag, props, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  if (!(safe(id) && /^\d+$/.test(v || '') && /^[a-z]+$/.test(f) && /^[\w-]+$/.test(cloud))) {
+    box.append(el('p', { className: 'missing', textContent: 'Hmm, this card link looks broken. Ask us at the booth!' }));
+  } else {
+    const base = `https://res.cloudinary.com/${cloud}/image/upload`;
+    const img = `${base}/v${v}/${id}.${f}`;
+    const dl = `${base}/fl_attachment:ppomo-card/v${v}/${id}.${f}`;   // asks the phone to download it
+    const save = el('a', { className: 'btn', href: dl, textContent: 'Save my card' });
+    box.append(
+      el('img', { className: 'card', src: img, alt: 'Your Ppomo photo card' }),
+      save,
+      el('p', { className: 'hint', textContent: 'Or press and hold the card to save it to your photos.' }),
+    );
+    if (survey) {
+      box.append(el('div', { className: 'box' }, [
+        el('p', { textContent: 'What gives you FOMO?' }),
+        el('small', { textContent: '3-minute anonymous survey for an NYU ITP student project' }),
+        el('a', { className: 'btn survey', href: survey, target: '_blank', rel: 'noopener', textContent: 'Take the FOMO survey' }),
+      ]));
+      document.getElementById('sheet-survey').href = survey;
+      const sheet = document.getElementById('sheet');
+      save.addEventListener('click', () => setTimeout(() => sheet.classList.add('open'), 1200));
+      document.getElementById('sheet-later').addEventListener('click', () => sheet.classList.remove('open'));
+      sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.remove('open'); });
+    }
+    box.append(el('a', { className: 'btn alt', href: INSTAGRAM, target: '_blank', rel: 'noopener', textContent: 'Follow @ppomoisreal' }));
+  }
+</script>
+</body>
+</html>

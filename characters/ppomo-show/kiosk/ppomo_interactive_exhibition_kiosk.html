@@ -1561,6 +1561,39 @@
     #card-screen .qr-wait:empty { display: none; }
     .qr-why { display: none; margin-top: 4px; font-size: 11px; font-weight: 600; color: #B0306A; }
     body.operator .qr-why { display: block; }
+
+    /* ---- show-day feedback (Dec 18) ---- */
+    /* someone in front of the camera: a bouncing arcade arrow over step 1 */
+    #arcade-bottom .step:nth-child(1) { position: relative; overflow: visible; }
+    #arcade-bottom { position: relative; z-index: 30; }   /* so the arrow's label can sit over the mirror's bottom edge */
+    #nudge {
+      position: absolute; left: 0; width: 100%; bottom: calc(100% + 0.3vh);
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.2vh;
+      pointer-events: none; z-index: 40;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    #nudge.show { opacity: 1; animation: nudgeBob 0.9s ease-in-out infinite; }
+    #nudge .nudge-pill {
+      white-space: nowrap; font-size: 3.6vw; font-weight: 700; color: #FFFFFF;
+      padding: 0.7vh 3vw 0.8vh; margin-left: 1vw; border-radius: 999px;
+      background: linear-gradient(90deg, #FF7FBF, #B58CFF);
+      border: 0.45vw solid #FFFFFF;
+      box-shadow: 0 0 0 0.35vw var(--ln-pink), 0 1vh 2vh rgba(232, 92, 160, 0.4);
+      text-shadow: 2px 0 0 var(--ol), -2px 0 0 var(--ol), 0 2px 0 var(--ol), 0 -2px 0 var(--ol), 1.4px 1.4px 0 var(--ol), -1.4px 1.4px 0 var(--ol), 1.4px -1.4px 0 var(--ol), -1.4px -1.4px 0 var(--ol);
+    }
+    #nudge .nudge-arrow { width: 12vw; margin-left: calc((100% - 12vw) / 2); height: auto; filter: drop-shadow(0 0 0.4vw var(--ln-pink)) drop-shadow(0 0.8vh 1.2vh rgba(232, 92, 160, 0.45)); }
+    @keyframes nudgeBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.8vh); } }
+    @media (min-aspect-ratio: 3/4) { #nudge .nudge-pill { font-size: 15px; } #nudge .nudge-arrow { width: 44px; } }
+    @media (max-aspect-ratio: 3/4) {
+      #arcade-bottom .blink { font-size: 3.2vw; }
+      #arcade-bottom .step { font-size: 3.1vw; }
+    }
+    /* the FOMO pick: say how it works, and tag the lit box */
+    #fomo-pick .pick-sub { font-size: clamp(12px, 1.9vmin, 17px); line-height: 1.3; padding: 5px 16px 6px; text-align: center; border-radius: 16px; }
+    #fomo-pick .pick-sub b { color: #D2458F; }
+    /* one QR only */
+    #card-screen #qr-photo img { width: 200px; height: 200px; }
+    #card-screen #qr-photo span { font-size: 15px; }
   </style>
 </head>
 <body>
@@ -1726,7 +1759,7 @@
       <!-- Squeeze-only flow: pick a FOMO -->
       <div id="fomo-pick" data-wf="FOMO 고르기 패널 · 6칸 · 기본/켜짐/선택됨">
         <div class="pick-title" id="pick-title">What gave you FOMO today?</div>
-        <div class="pick-sub">Squeeze Ppomo when yours lights up</div>
+        <div class="pick-sub">The light moves from box to box.<br><b>Squeeze Ppomo when it lands on yours!</b></div>
         <div id="pick-grid"></div>
       </div>
 
@@ -1744,7 +1777,7 @@
           </div>
           <div class="qr-col wf-rel" data-wf="QR + 토이 콘솔 테두리"><img id="card-peek" alt="" />
             <div class="qr-wait" id="qr-wait"></div>
-            <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to save your card</span></div>
+            <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to get your card</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
             <div class="qr-box" id="qr-survey"><img alt="QR: FOMO survey" /><span id="qr-survey-label">FOMO survey</span></div>
           </div>
@@ -1758,7 +1791,7 @@
     <div id="arcade-bottom" class="wf-rel" data-wf="C. 하단 How to play 영역">
       <div class="htp">✦ HOW TO PLAY ✦</div>
       <div class="steps">
-        <div class="step wf-rel" data-wf="단계 1"><b>1</b><span class="lbl">Puff up<br>Ppomo</span></div>
+        <div class="step wf-rel" data-wf="단계 1"><b>1</b><span class="lbl">Pick up &amp;<br>squeeze Ppomo</span><div id="nudge" aria-hidden="true"><span class="nudge-pill">Pick me up &amp; squeeze!</span><svg class="nudge-arrow" viewBox="0 0 100 110"><path d="M30 6h40v48h24L50 104 6 54h24z" fill="#FF7FBF" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg></div></div>
         <div class="step wf-rel" data-wf="단계 2"><b>2</b><span class="lbl">Pick your<br>FOMO</span></div>
         <div class="step wf-rel" data-wf="단계 3"><b>3</b><span class="lbl">Get your<br>photo card</span></div>
       </div>
@@ -1949,6 +1982,7 @@
     const statusTag = document.getElementById('status-tag');
     const arcadeBottom = document.getElementById('arcade-bottom');
     const htpEl = arcadeBottom.querySelector('.htp');
+    const nudgeEl = document.getElementById('nudge');
     const blinkEl = arcadeBottom.querySelector('.blink');
     let statusText = 'Interactive Mirror';
     function setStatus(text) {
@@ -3787,6 +3821,18 @@
     const qrPhoto = document.getElementById('qr-photo');
     const qrInsta = document.getElementById('qr-insta');
     const qrSurvey = document.getElementById('qr-survey');
+    // the photo QR opens card.html on this site: the card, a Save button, then the survey and Instagram
+    function cardPageUrl(js) {
+      if (!/^https?:/.test(location.protocol)) return js.secure_url;   // opened as a file: the bare image
+      const u = new URL('card.html', location.href);
+      u.search = '';
+      u.searchParams.set('v', js.version);
+      u.searchParams.set('id', js.public_id);
+      if (js.format && js.format !== 'jpg') u.searchParams.set('f', js.format);
+      if (SHARE.cloudinaryCloud !== 'igi4cpam') u.searchParams.set('c', SHARE.cloudinaryCloud);
+      if (SHARE.survey) u.searchParams.set('s', SHARE.survey);
+      return u.toString();
+    }
     function qrDataUrl(text) {
       const q = window.qrcode(0, 'M');
       q.addData(text);
@@ -3815,12 +3861,12 @@
       cardMsg.textContent = item.msg;
       cardAgain.classList.remove('show');
       qrPhoto.classList.remove('show');
-      if (SHARE.instagram && window.qrcode) {
+      if (false && SHARE.instagram && window.qrcode) {
         qrInsta.querySelector('img').src = qrDataUrl(SHARE.instagram);
         document.getElementById('qr-insta-label').textContent = SHARE.instagramLabel;
         qrInsta.classList.add('show');
       } else qrInsta.classList.remove('show');
-      if (SHARE.survey && window.qrcode) {
+      if (false && SHARE.survey && window.qrcode) {
         qrSurvey.querySelector('img').src = qrDataUrl(SHARE.survey);
         document.getElementById('qr-survey-label').textContent = SHARE.surveyLabel;
         qrSurvey.classList.add('show');
@@ -3849,7 +3895,7 @@
         const js = await res.json();
         if (!js.secure_url) throw new Error(js.error ? js.error.message : 'no url');
         if (run !== state.run) return;
-        qrPhoto.querySelector('img').src = qrDataUrl(js.secure_url);
+        qrPhoto.querySelector('img').src = qrDataUrl(cardPageUrl(js));
         qrPhoto.classList.add('show');
         qrWait.textContent = '';
       } catch (e) {
@@ -4221,7 +4267,8 @@
         : (state.mode === 'countdown' || state.mode === 'card') ? 3 : 1;
       // bottom line: only for someone who is not playing yet (idle, or the card is up and can be replaced)
       const lockNudge = state.mode === 'card' && cardLockLeft > 0 && now < (state.lockNudgeUntil || 0);
-      const line = stage === 0 ? '▶ SQUEEZE THE REAL PPOMO TO START ◀'
+      const line = stage === 0 ? '▶ PICK UP PPOMO & SQUEEZE TO START ◀'
+        : state.mode === 'pick' ? '▶ SQUEEZE WHEN YOUR FOMO LIGHTS UP ◀'
         : state.mode === 'card' && cardLockLeft <= 0 ? '▶ NEXT PLAYER: SQUEEZE PPOMO ◀'
         : lockNudge ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '';
       blinkEl.classList.toggle('off', !line);
@@ -4244,9 +4291,13 @@
         puffDots[i].classList.toggle('filled', i < filledCount);
       }
 
+      // someone is standing in front: Ppomo asks to be picked up and an arcade arrow points at step 1
+      if (state.faceDetected) state.faceSeenAt = now;
+      const someoneHere = state.mode === 'idle' && now - (state.faceSeenAt || -1e9) < 1200;
+      nudgeEl.classList.toggle('show', someoneHere);
       if (state.mode === 'idle') {
         setExpression('idle');
-        setSpeech("Hi, I'm Ppomo!");
+        setSpeech(someoneHere ? 'Pick me up & squeeze!' : "Hi, I'm Ppomo!");
         // Blink animation in idle
         const blinkCycle = (now * 0.001) % 3.8;
         const eyeY = blinkCycle > 3.65 ? 0.12 : 1.08;
