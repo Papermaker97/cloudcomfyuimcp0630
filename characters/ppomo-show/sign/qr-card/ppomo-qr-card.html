@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ppomo QR card</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- Printable QR card for the booth: "see how Ppomo was made" + two ways to reach me.
+     Fill it with the address: ?doc=<iPad page url>&c1=<url>&c1t=<label>&c2=<url>&c2t=<label>&name=<your name>
+     (an email works as c1=mailto:you@example.com). Print: Letter or A4, it fits one page (two cards per sheet).
+     Written with help from Claude. -->
+<style>
+  @page { size: letter portrait; margin: 0.35in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #FFFFFF; }
+  body { font-family: 'Fredoka', system-ui, sans-serif; color: #5A2448; }
+  .sheet { display: flex; flex-direction: column; gap: 0.3in; align-items: center; padding: 0.1in 0; }
+  .card {
+    width: 7.6in; height: 4.9in; border-radius: 0.32in; padding: 0.28in 0.34in 0.26in; position: relative; overflow: hidden;
+    background-color: #FFF0F6;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255, 170, 205, 0.22) 0 0.13in, transparent 0.13in 0.26in),
+      repeating-linear-gradient(0deg, rgba(255, 170, 205, 0.22) 0 0.13in, transparent 0.13in 0.26in);
+    border: 0.05in solid #E873B1; box-shadow: inset 0 0 0 0.06in #FFFFFF;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .top { display: flex; align-items: center; gap: 0.18in; }
+  .top img { height: 0.85in; }
+  .top h1 { margin: 0; font-size: 0.34in; line-height: 1.1; font-weight: 700; }
+  .top h1 small { display: block; font-size: 0.17in; font-weight: 500; color: #9C6A86; }
+  .row { display: flex; gap: 0.22in; margin-top: 0.2in; width: 100%; justify-content: center; }
+  .q {
+    flex: 1; max-width: 2.35in; display: flex; flex-direction: column; align-items: center; gap: 0.06in;
+    background: #FFFFFF; border-radius: 0.2in; padding: 0.14in 0.12in 0.12in; border: 0.035in solid var(--c);
+  }
+  .q.main { max-width: 2.6in; }
+  .q img { width: 1.85in; height: 1.85in; image-rendering: pixelated; display: block; }
+  .q.main img { width: 2.1in; height: 2.1in; }
+  .q b { font-size: 0.19in; text-align: center; line-height: 1.15; }
+  .q span { font-size: 0.13in; color: #9C6A86; text-align: center; word-break: break-all; line-height: 1.2; }
+  .q.empty img { visibility: hidden; }
+  .foot { margin-top: auto; font-size: 0.15in; font-weight: 600; color: #A63C7C; }
+  @media screen { body { background: #EEE; } .sheet { padding: 24px 0; } .card { box-shadow: inset 0 0 0 0.06in #FFFFFF, 0 10px 30px rgba(0,0,0,0.15); } }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const cfg = {
+    doc: q.get('doc') || '',
+    c1: q.get('c1') || '', c1t: q.get('c1t') || 'Instagram',
+    c2: q.get('c2') || '', c2t: q.get('c2t') || 'Email me',
+    name: q.get('name') || '',
+  };
+  const qr = (text) => { const g = qrcode(0, 'M'); g.addData(text); g.make(); return g.createDataURL(8, 2); };
+  // what to print under a QR: the address without https:// or mailto:
+  const show = (u) => u.replace(/^mailto:/, '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const box = (cls, color, url, title) => `
+    <div class="q ${cls} ${url ? '' : 'empty'}" style="--c:${color}">
+      <img src="${url ? qr(url) : ''}" alt="" />
+      <b>${title}</b><span>${url ? show(url) : '(address missing)'}</span>
+    </div>`;
+  const card = `
+    <div class="card">
+      <div class="top"><img src="../../ipad/netlify/ppomo-ipad/art/ppomo-logo.png" alt="Ppomo" />
+        <h1>Take Ppomo home<small>See how it was made, and say hi.</small></h1></div>
+      <div class="row">
+        ${box('main', '#A184EC', cfg.doc, 'How Ppomo was made')}
+        ${box('', '#E873B1', cfg.c1, cfg.c1t)}
+        ${box('', '#55AAE6', cfg.c2, cfg.c2t)}
+      </div>
+      <div class="foot">Ppomo is real. · ITP Winter Show 2026${cfg.name ? ' · ' + cfg.name : ''}</div>
+    </div>`;
+  document.getElementById('sheet').innerHTML = card + card;   // two per page: one for the table, one spare
+</script>
+</body>
+</html>
