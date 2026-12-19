@@ -23,10 +23,10 @@
     padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
   }
   .wrap { max-width: 440px; margin: 0 auto; }
-  .logo { width: 62%; max-width: 230px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 8px rgba(214, 90, 160, 0.3)); }
+  .logo { width: 46%; max-width: 190px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 8px rgba(214, 90, 160, 0.3)); }
   h1 { margin: 4px 0 12px; font-size: 22px; font-weight: 700; }
   .card {
-    display: block; width: 78%; margin: 0 auto; border-radius: 16px; background: #fff;
+    display: block; width: auto; max-width: 78%; max-height: 56vh; margin: 0 auto; border-radius: 16px; background: #fff;
     box-shadow: 0 0 0 4px #fff, 0 0 0 7px #F6B6D3, 0 16px 30px rgba(214, 90, 160, 0.3);
     transform: rotate(-1.5deg);
   }
@@ -93,11 +93,30 @@
     const img = `${base}/v${v}/${id}.${f}`;
     const dl = `${base}/fl_attachment:ppomo-card/v${v}/${id}.${f}`;   // asks the phone to download it
     const save = el('a', { className: 'btn', href: dl, textContent: 'Save my card' });
-    box.append(
-      el('img', { className: 'card', src: img, alt: 'Your Ppomo photo card' }),
-      save,
-      el('p', { className: 'hint', textContent: 'Or press and hold the card to save it to your photos.' }),
-    );
+    const hint = el('p', { className: 'hint', textContent: 'Or press and hold the card to save it to your photos.' });
+    box.append(el('img', { className: 'card', src: img, alt: 'Your Ppomo photo card' }), save, hint);
+
+    // Phones that can share files (iPhone, most Android): the button opens the share sheet,
+    // where "Save Image" puts the card in Photos. The image is fetched now so the tap stays a tap.
+    // Anything else keeps the download link above.
+    let file = null;
+    fetch(img).then((r) => r.ok ? r.blob() : null).then((b) => {
+      if (!b) return;
+      const ff = new File([b], `ppomo-card.${f}`, { type: b.type || 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [ff] })) {
+        file = ff;
+        hint.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
+          ? 'Tap Save, then choose "Save Image".'
+          : 'Tap Save, then pick where to keep it.';
+      }
+    }).catch(() => {});
+    save.addEventListener('click', (e) => {
+      if (!file) return;                               // no file sharing: the link downloads it
+      e.preventDefault();
+      navigator.share({ files: [file] }).catch((err) => {
+        if (err && err.name !== 'AbortError') location.href = dl;
+      });
+    });
     if (survey) {
       box.append(el('div', { className: 'box' }, [
         el('p', { textContent: 'What gives you FOMO?' }),
