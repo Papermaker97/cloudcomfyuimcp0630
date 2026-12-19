@@ -1786,7 +1786,7 @@
           </div>
           <div class="qr-col wf-rel" data-wf="QR + 토이 콘솔 테두리"><img id="card-peek" alt="" />
             <div class="qr-wait" id="qr-wait"></div>
-            <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan to get your card</span></div>
+            <div class="qr-box" id="qr-photo"><img alt="QR: your photo card" /><span>Scan, then press &amp; hold<br>the photo to save it</span></div>
             <div class="qr-box" id="qr-insta"><img alt="QR: Ppomo on Instagram" /><span id="qr-insta-label">Follow Ppomo</span></div>
             <div class="qr-box" id="qr-survey"><img alt="QR: FOMO survey" /><span id="qr-survey-label">FOMO survey</span></div>
           </div>
@@ -3903,6 +3903,7 @@
     const qrSurvey = document.getElementById('qr-survey');
     // the photo QR opens card.html on this site: the card, a Save button, then the survey and Instagram
     function cardPageUrl(js) {
+      return js.secure_url;   // the site is login-only on Netlify, so the QR opens the photo itself
       if (!/^https?:/.test(location.protocol)) return js.secure_url;   // opened as a file: the bare image
       const u = new URL('card.html', location.href);
       u.search = '';
