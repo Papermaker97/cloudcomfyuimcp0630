@@ -14,8 +14,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+        "three": "./lib/three.module.js",
+        "three/addons/": "./lib/"
       }
     }
   </script>
@@ -400,6 +400,8 @@
       background: linear-gradient(180deg, #E2F4FF 0%, #FFEBF6 100%);
     }
 
+    #soft-camera { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none }
+    body.wire #soft-camera { filter:grayscale(1) }
     /* Dreamy cool-pastel arcade vignette over webcam */
     #cam-vignette {
       position: absolute;
@@ -1686,7 +1688,13 @@
     <div id="frame-deco" aria-hidden="true"></div>
     <div id="arcade-top" class="wf-rel" data-wf="A. 상단: 로고 + 슬로건 (배경·테두리 디자인)">
       <div class="marquee wf-rel" data-wf="로고 (컴팩트 — 실물 레이저 커팅 로고가 모니터 위 배치)">
-        <img class="marquee-logo" src="art/ppomo-logo.png" alt="PPOMO" />
+        <svg class="marquee-logo" style="transform:translateY(-7%)" viewBox="80 650 1888 764" role="img" aria-label="PPOMO">
+          <defs><clipPath id="ppomo-header-edge">
+            <path d="M130 920 C124 790 249 735 440 811 Q458 818 473 798 C560 732 666 757 772 831 Q783 839 795 830 Q889 764 996 779 Q1010 779 1023 753 C1034 691 1098 692 1119 740 Q1153 728 1174 753 Q1249 766 1288 837 C1362 728 1474 733 1538 812 Q1655 756 1775 804 C1903 847 1946 1057 1879 1204 Q1904 1226 1901 1259 C1959 1322 1893 1362 1849 1336 Q1817 1364 1785 1342 Q1747 1350 1720 1328 Q1597 1351 1499 1299 Q1385 1376 1285 1294 Q1150 1382 1074 1286 Q923 1364 776 1278 L741 1332 L677 1292 Q550 1388 456 1280 Q417 1330 355 1335 Q312 1370 241 1349 Q192 1371 166 1333 Q102 1337 135 1274 Q155 1238 198 1232 Q207 1155 226 1087 Q128 1016 130 920 Z"/>
+            <path d="M388 742 Q390 737 417 726 Q424 722 431 700 Q437 688 445 701 L459 728 L483 739 Q493 746 479 753 L456 762 L443 793 Q436 801 430 790 L417 761 L390 751 Q385 747 388 742 Z M1753 741 Q1748 721 1766 724 L1798 729 L1822 705 Q1842 692 1843 721 L1845 744 L1876 761 Q1889 774 1867 782 L1847 790 L1838 829 Q1834 847 1817 833 L1796 812 L1764 818 Q1746 816 1756 792 L1765 771 Z"/>
+          </clipPath></defs>
+          <image href="art/ppomo-header.webp" width="2048" height="2048" clip-path="url(#ppomo-header-edge)"/>
+        </svg>
       </div>
       <div class="tagline" id="tagline">Squeeze your FOMO into a puff!</div>
     </div>
@@ -1703,6 +1711,7 @@
       <!-- Mirrored Webcam -->
       <video id="webcam" autoplay playsinline muted></video>
       <canvas id="cam-rot" style="display:none"></canvas>
+      <canvas id="soft-camera" hidden aria-hidden="true"></canvas>
       <div id="cam-vignette"></div>
 
       <!-- Idle Pastel Showcase Dome -->
@@ -1801,7 +1810,7 @@
 
   <script type="module">
     import * as THREE from 'three';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 
     // =========================================================================
     // 1. PERSISTENT TUNING, CONSTANTS & STATE MACHINE
@@ -1969,6 +1978,69 @@
       camRotCtx.translate(vh / 2, vw / 2);
       camRotCtx.rotate((tune.camRot === 90 ? 1 : -1) * Math.PI / 2);
       camRotCtx.drawImage(videoEl, -vw / 2, -vh / 2, vw, vh);
+    }
+    // One mirrored camera layer for both preview and photo. Tracking uses the original feed.
+    const softView = document.getElementById('soft-camera');
+    const softCtx = softView.getContext('2d');
+    const diffusion = document.createElement('canvas');
+    const diffuseCtx = diffusion.getContext('2d');
+    let softFrameKey = '', softDisabled = false;
+    function renderSoftCamera() {
+      const source = camSource();
+      const fw = frameEl.clientWidth, fh = frameEl.clientHeight;
+      if (softDisabled || !softCtx || !diffuseCtx || videoEl.readyState < 2 || !source.w || !source.h || !fw || !fh) {
+        softView.hidden = true;
+        softFrameKey = '';
+        return false;
+      }
+      const frameKey = [videoEl.getVideoPlaybackQuality?.().totalVideoFrames || videoEl.currentTime, tune.camRot, fw, fh, source.w, source.h].join('/');
+      if (softFrameKey === frameKey) return true;
+      try {
+        const scale = Math.min(1, 1440 / Math.max(fw,fh));
+        const w = Math.round(fw * scale), h = Math.round(fh * scale);
+        if (softView.width !== w || softView.height !== h) {
+          softView.width = w; softView.height = h;
+          diffusion.width = Math.max(1, Math.round(w / 5));
+          diffusion.height = Math.max(1, Math.round(h / 5));
+        }
+        const g = softCtx, d = diffuseCtx, k = Math.max(w/source.w, h/source.h);
+        const dw = source.w*k, dh = source.h*k;
+        g.save();
+        g.translate(w,0); g.scale(-1,1);
+        g.filter = 'brightness(1.075) contrast(0.935) saturate(0.95)';
+        g.drawImage(source.el,(w-dw)/2,(h-dh)/2,dw,dh);
+        g.restore();
+        // A cool, low-opacity fill lifts dark areas and softens warm lighting.
+        g.fillStyle = 'rgba(174,213,255,0.042)';
+        g.fillRect(0,0,w,h);
+        const sw = diffusion.width, sh = diffusion.height;
+        d.drawImage(softView,0,0,sw,sh);
+        d.save();
+        d.globalCompositeOperation = 'destination-in';
+        if (state.faceDetected && state.faceW > 0 && state.faceH > 0) {
+          d.translate(state.faceX*sw,(state.faceY+state.faceH*0.50)*sh);
+          d.scale(state.faceW*sw*0.72,state.faceH*sh*0.82);
+          const mask = d.createRadialGradient(0,0,0,0,0,1);
+          mask.addColorStop(0,'rgba(255,255,255,0.18)');
+          mask.addColorStop(0.52,'rgba(255,255,255,0.18)');
+          mask.addColorStop(1,'rgba(255,255,255,0.045)');
+          d.fillStyle = mask;
+          d.fillRect(-4/state.faceW,-4/state.faceH,8/state.faceW,8/state.faceH);
+        } else {
+          d.fillStyle = 'rgba(255,255,255,0.085)';
+          d.fillRect(0,0,sw,sh);
+        }
+        d.restore();
+        g.drawImage(diffusion,0,0,w,h);
+        softFrameKey = frameKey;
+        softView.hidden = false;
+        return true;
+      } catch (err) {
+        softDisabled = true;
+        softView.hidden = true;
+        console.warn('Using original camera feed', err);
+        return false;
+      }
     }
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
@@ -3553,7 +3625,9 @@
       const sg = shot.getContext('2d');
       const src = camSource();
       const vw = src.w, vh = src.h;
-      if (videoEl.readyState >= 2 && vw) {
+      if (renderSoftCamera()) {
+        sg.drawImage(softView, 0, 0, fw, fh);
+      } else if (videoEl.readyState >= 2 && vw) {
         const k = Math.max(fw / vw, fh / vh);
         sg.save();
         sg.translate(fw, 0);
@@ -3808,26 +3882,22 @@
     // Cloudinary (free) with an UNSIGNED upload preset puts the card online so the QR can point to it.
     // Fill these in, or open the page once as  index.html?cloud=<cloud name>&preset=<preset>&ig=<instagram link>
     // (remembered on this computer). Empty: no QR, the card is saved on this computer instead.
-    const SHARE_KEY = 'ppomo-share';
+
     const SHARE = {
       // show defaults: the QRs work even when the page is opened without ?cloud=…&preset=…&ig=…
       instagram: 'https://instagram.com/ppomoisreal',
       instagramLabel: 'Follow Ppomo',
       cloudinaryCloud: 'igi4cpam',
       cloudinaryPreset: 'ppomo_cards',
-      survey: '',
+      survey: 'https://forms.gle/xF6yjTBjWJQNzySg9',
       surveyLabel: 'FOMO survey',
     };
-    try {
-      const saved = JSON.parse(localStorage.getItem(SHARE_KEY) || '{}');
-      for (const k in saved) if (saved[k]) SHARE[k] = saved[k];
-      const q = new URLSearchParams(location.search);
-      if (q.get('cloud')) SHARE.cloudinaryCloud = q.get('cloud');
-      if (q.get('preset')) SHARE.cloudinaryPreset = q.get('preset');
-      if (q.get('ig')) SHARE.instagram = q.get('ig');
-      if (q.get('survey')) SHARE.survey = q.get('survey');
-      if (q.get('cloud') || q.get('preset') || q.get('ig') || q.get('survey')) localStorage.setItem(SHARE_KEY, JSON.stringify(SHARE));
-    } catch {}
+    // Never reuse stale settings from previous deployments. Overrides apply only to this URL.
+    const shareQuery = new URLSearchParams(location.search);
+    for (const [key, field] of Object.entries({ig:'instagram',survey:'survey'})) {
+      const value = shareQuery.get(key);
+      if (value && value.startsWith('https://') && value.length < 512) SHARE[field] = value;
+    }
     const qrPhoto = document.getElementById('qr-photo');
     const qrInsta = document.getElementById('qr-insta');
     const qrSurvey = document.getElementById('qr-survey');
@@ -3847,7 +3917,7 @@
       const q = window.qrcode(0, 'M');
       q.addData(text);
       q.make();
-      return q.createDataURL(6, 2);
+      return q.createDataURL(6, 18);
     }
     function saveLocal(dataUrl) {
       const a = document.createElement('a');
@@ -3860,6 +3930,7 @@
       const run = state.run;
       state.mode = 'card';
       state.cardSince = performance.now();
+      state.cardPending = false;
       const dataUrl = renderPhotoCard(item, shot);
       cardImg.src = dataUrl;
       const peek = snapPpomoPeek();
@@ -3893,15 +3964,16 @@
         saveLocal(dataUrl);
         return;
       }
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 25000);
+      state.cardPending = true;
       qrWait.textContent = 'Making your QR…';
       try {
         const fd = new FormData();
         fd.append('file', window.__lastCardCanvas ? window.__lastCardCanvas.toDataURL('image/jpeg', 0.92) : dataUrl);
         fd.append('upload_preset', SHARE.cloudinaryPreset);
-        const ctl = new AbortController();
-        const t = setTimeout(() => ctl.abort(), 25000);
+
         const res = await fetch(`https://api.cloudinary.com/v1_1/${SHARE.cloudinaryCloud}/image/upload`, { method: 'POST', body: fd, signal: ctl.signal });
-        clearTimeout(t);
         const js = await res.json();
         if (!js.secure_url) throw new Error(js.error ? js.error.message : 'no url');
         if (run !== state.run) return;
@@ -3918,10 +3990,16 @@
         why.textContent = e && e.name === 'AbortError' ? 'upload timed out (25s): slow or blocked Wi-Fi' : String(e && e.message || e);
         qrWait.appendChild(why);
         saveLocal(dataUrl);   // no internet: the host keeps a copy
+      } finally {
+        clearTimeout(t);
+        if (run === state.run && state.mode === 'card') {
+          state.cardPending = false;
+          state.cardSince = performance.now();
+        }
       }
     }
     function cardSqueeze(now) {
-      if (now - state.cardSince < CARD_LOCK_MS) {
+      if (state.cardPending || now - state.cardSince < CARD_LOCK_MS) {
         state.lockNudgeUntil = now + 2500;
         blinkEl.classList.remove('nudge'); void blinkEl.offsetWidth; blinkEl.classList.add('nudge');
         return;
@@ -4197,6 +4275,7 @@
 
       updateCamRot();
       detectFace(now);
+      renderSoftCamera();
 
       // Smooth face tracking
       const fk = Math.min(1, dt * 8);
@@ -4215,11 +4294,11 @@
       if (state.mode === 'pick' && now >= state.pickNext) pickAdvance(now);
       if (state.mode === 'card') {
         const lockLeft = CARD_LOCK_MS - (now - state.cardSince);
-        cardAgain.classList.add('show');
+        cardAgain.classList.toggle('show', !state.cardPending);
         cardAgain.classList.toggle('wait', lockLeft > 0);
         const againText = lockLeft > 0 ? `Scan your card! Next round in ${Math.ceil(lockLeft / 1000)}…` : 'Squeeze Ppomo to play again';
         if (cardAgain.textContent !== againText) cardAgain.textContent = againText;
-        if (now - state.cardSince > CARD_MS) { backToIdle(); sound.leave(); }
+        if (!state.cardPending && now - state.cardSince > CARD_MS) { backToIdle(); sound.leave(); }
       }
 
       // State transitions: full -> pick; stopped after puffing enough -> pick; else leak -> leave
@@ -4279,7 +4358,7 @@
       const lockNudge = state.mode === 'card' && cardLockLeft > 0 && now < (state.lockNudgeUntil || 0);
       const line = stage === 0 ? '▶ PICK UP PPOMO & SQUEEZE TO START ◀'
         : state.mode === 'pick' ? '▶ SQUEEZE WHEN YOUR FOMO LIGHTS UP ◀'
-        : state.mode === 'card' && cardLockLeft <= 0 ? '▶ NEXT PLAYER: SQUEEZE PPOMO ◀'
+        : state.mode === 'card' && !state.cardPending && cardLockLeft <= 0 ? '▶ NEXT PLAYER: SQUEEZE PPOMO ◀'
         : lockNudge ? `Next player in ${Math.ceil(cardLockLeft / 1000)}…` : '';
       blinkEl.classList.toggle('off', !line);
       blinkEl.classList.toggle('wait', lockNudge);

@@ -11,6 +11,3 @@ ppomo-bg.webp is the artist's original, kept for reference (no longer loaded).
 QR codes on the card screen: photo card (Cloudinary), Instagram (?ig=...), survey (?survey=...).
 Photo card + Instagram are built in (cloud igi4cpam, preset ppomo_cards, @ppomoisreal); the address only needs ?survey=....
 The QR maker is in lib/qrcode.js, so it works even if the CDN is blocked. Press D on a failed card to see why the upload failed.
-
-card.html is the page the photo QR opens: the card, Save, then the survey (?s=) and Instagram.
-Put the survey link in the kiosk address (?survey=...) or in DEFAULT_SURVEY inside card.html.
