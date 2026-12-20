@@ -144,3 +144,20 @@ Caption (EN):
 > Group 3: flat again but longer. Squeezing pushed the silicone against the long back, and the cap popped out.
 > Group 4: back to a round dome, a bit shorter. In the end the cap only holds the USB port, and the other parts aren't fixed at all.
 > Around then I added hot glue over the solder joints. The extra bulk keeps everything from rattling once it's pushed in.
+
+---
+
+## 09 · 최종본 (`09-final-skull/`)
+
+사진: IMG_4458 (최종 스컬 앞모습, 뒤로 지난 스컬과 캡들), IMG_4457 (최종 스컬 옆모습, 같은 배경), 20261220_220934 (손에 든 최종본 뒷면, USB 구멍)
+
+작가 설명:
+> 결국 최종본은 이 모든 장점을 아울렀다. 단순할 줄 알았지만 많은 시행착오와 가설 그리고 검증이 필요한 디자인이었으나,
+> 궁극적으로 내가 기대했던 기압을 유지하는 마개, 부품을 수납하는 동시에 스퀴즈 토이 내부에서도 지키는 쉘,
+> 에어팟처럼 충전하는 방식, 귀여운 얼굴 등 다양한 기능들을 한 번에 충족하는 디자인이 나왔다.
+
+Caption (EN):
+> The final version brings together the best of every try. I thought it would be simple, but it took a lot of
+> trial and error, guesses and tests. In the end it does everything I hoped for at once: a stopper that keeps
+> the air pressure in, a shell that holds the parts and protects them inside the squeeze toy, AirPods-style
+> charging, and a cute face.
