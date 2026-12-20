@@ -75,3 +75,17 @@ Caption (EN):
 > slightly covers the seam where it meets the silicone. It looks more finished, and the skull is easier to pull out.
 > I made the body smooth, planning to print the bulge as a separate ring and glue it on.
 > While making the ring, I found out the smooth body was too narrow inside to fit the parts.
+
+---
+
+## 05 · 양옆을 넓힌 몸통 (`05-skull-wide-sides/`)
+
+사진: IMG_4443 (얼굴), IMG_4444 (옆으로 넓어진 몸통), IMG_4445 (뒤쪽 입구, 안쪽 받침)
+
+작가 설명:
+> 다섯번째는 아예 양옆을 넓혀서, 마개도 강화하고 공간도 확보하려 노선을 바꿔봤다.
+> 근데 실제로 뽑아보니 실리콘이지만 그래도 볼이 너무 빵빵해서 안 좋았다.
+
+Caption (EN):
+> Fifth try. I changed direction and widened both sides of the body, to make it hold better as a stopper
+> and to get more room inside. Once printed, though, the cheeks were way too puffy, even under soft silicone.
