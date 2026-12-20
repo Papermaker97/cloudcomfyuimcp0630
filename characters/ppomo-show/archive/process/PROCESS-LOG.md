@@ -185,19 +185,50 @@ IMG_4462 (뚜껑 안쪽: 배 모양 패치, 주입구, 핀), IMG_4463 (몰드 �
 > 몸 안에 공기가 들어갈 빈 공간을 만들기 위해, 볼트 4개로 조이는 두 쪽짜리 PLA 몰드 안에 코어를 넣고 실리콘을 부었다.
 > 코어는 얼굴 구멍 쪽 손잡이로 고정되고, 다 굳은 뒤 얼굴 구멍으로 당겨 뺀다.
 > 첫 캐스팅은 다리(브리지)로 코어를 받치고 뚫린 바닥 전체로 부었더니, 그 윤곽이 배에 자국으로 남았다.
-> 그래서 바닥 뚜껑을 새로 만들었다. 뚜껑이 배 모양까지 채워 주고, 배 가운데 둥근 주입구 하나와 네 발 위의 공기 구멍만 남겼다.
-> 다리가 없어지니 몸에 따로 뚫린 구멍도 없어져서, 몸 자체로 공기가 새지 않게 되었다.
+> 그래서 12/4에 바닥 뚜껑을 새로 만들었다. 배 모양 패치, 가운데 16 mm 주입구 하나, 네 발 위 공기 구멍, 다리 없음.
+> 하지만 오히려 배가 더 나빠졌다. 패치가 몸과 딱 맞지 않아 얇은 막과 물방울 모양 선이 생겼고, 출력 결이 배에 찍혔다. 이음새로 실리콘도 샜다.
+> 12/5에는 다시 뚫린 바닥으로 돌아가, 위로 조금 넘치게 부었다.
 
 Caption (EN):
 > To cast a hollow body, I poured silicone into a two-part PLA mold, bolted together, around a core.
 > The core is held by a handle at the face opening and pulls out through it once the silicone cures.
 > The first cast held the core on a bridge and was poured through the whole open bottom, which left an outline on the belly.
-> So I made a bottom lid. It shapes the belly, leaving only one round pour hole in the middle and four air vents over the feet.
-> Without the bridge the body has no extra hole, so it holds air on its own.
+> So I made a bottom lid with a belly-shaped patch, one pour hole and air vents over the feet.
+> It made the belly worse: the patch didn't meet the body exactly, its print lines were stamped into the belly, and silicone leaked at the seams.
+> For the next cast I went back to the open bottom and poured a little over the top.
 
 ---
 
-## 11 · 작은 뽀모들과 틀 (`11-mini-ppomo/`)
+## 11 · 실리콘 몸의 변천사: 투명 → 시안 → 핑크 (`11-silicone-bodies/`)
+
+사진:
+- 세 몸 나란히: IMG_4405 (투명, 시안, 핑크)
+- 첫 캐스팅(투명): IMG_4406 (옆), IMG_4407 (배: 다리 구멍과 배 자국)
+- 시안: IMG_4408 (옆), IMG_4409 (배: 뚜껑 패치의 출력 결이 찍힘)
+- 핑크: IMG_4410 (옆), IMG_4412 (배)
+- 최종 핑크에 얼굴 판을 끼운 모습: IMG_4396, IMG_4398
+- 라이트 위의 핑크: IMG_4401 (옆), IMG_4403 (얼굴 구멍 쪽), IMG_4404 (배)
+
+설명 (저장소의 제작 기록 pcomp-final-trials-draft.md로 정리한 초안, 확인 필요):
+> 첫 캐스팅(11/27)은 투명. Ecoflex 00-30을 부피로 재서 섞고 4시간 굳혔다. 한 덩어리로, 속이 빈 채로 나왔지만 배에 기포,
+> 이음선, 다리 자리의 10 mm 구멍, 15 mm 얼굴 터널이 남았다.
+> 색은 투명 → 시안 → 핑크로 바뀌었다. 실리콘에는 실리콘 전용 안료가 필요한데, Blick에는 노란색 빼고 다 품절이었다.
+> 12/3 다른 가게에서는 핑크가 너무 진한 핫핑크라 흰색까지 사야 해서, 하나만 사려고 시안을 골랐다.
+> 시안 몸은 투명한 느낌을 잃었지만 마음에 들었다. 그런데 타깃 관객인 중국 출신 Z세대 여성에게 물어보니, 투명한 느낌이 좋고
+> 화면 속 뽀모처럼 핑크여야 한다고 했다. 12/5 Mixol 핑크를 샀다.
+> 최종 핑크 캐스팅에서는: 이형제를 한 번만 뿌렸다(시안은 너무 많이 뿌려 기름졌다). A를 B보다 조금 더 넣어 살짝 단단하게 했다.
+> 안료는 아주 조금만 넣어 맑게 빛나는 핑크가 됐다. 시안은 실리콘이 모자랐어서 이번엔 넉넉히 부었다.
+> 테이프가 잘 안 붙어 몰드 바닥을 핫글루로 막았다. 배 입구 앞쪽 실리콘이 얇아 찢어질까 봐 몰드 뒤를 살짝 들어, 앞쪽이 조금 더 두껍고 둥글게 나왔다.
+
+Caption (EN):
+> Three bodies, three casts. The first came out clear, in one piece and hollow, but with bubbles in the belly and a seam line.
+> The second is cyan: the pink at the shop was too hot, and cyan was the one color I could buy alone. I liked it, but someone
+> from my target audience told me Ppomo should be pink, like the Ppomo on the screen, and that she loved the clear look.
+> So the final cast uses just a tiny amount of pink. It glows when light passes through it.
+
+---
+
+## 12 · 작은 뽀모들과 틀 (`12-mini-ppomo/`)
 
 사진: IMG_4474 (작은 뽀모 7개를 라이트 위에, 뒤로 8구 틀 두 벌)
 
