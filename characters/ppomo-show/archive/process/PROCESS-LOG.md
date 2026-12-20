@@ -80,12 +80,14 @@ Caption (EN):
 
 ## 05 · 양옆을 넓힌 몸통 (`05-skull-wide-sides/`)
 
-사진: IMG_4443 (얼굴), IMG_4444 (옆으로 넓어진 몸통), IMG_4445 (뒤쪽 입구, 안쪽 받침)
+사진: IMG_4443 (얼굴), IMG_4444 (옆으로 넓어진 몸통), IMG_4445 (뒤쪽 입구, 안쪽의 부품 고정용 받침)
 
 작가 설명:
 > 다섯번째는 아예 양옆을 넓혀서, 마개도 강화하고 공간도 확보하려 노선을 바꿔봤다.
 > 근데 실제로 뽑아보니 실리콘이지만 그래도 볼이 너무 빵빵해서 안 좋았다.
+> (추가) 이 버전에서 중요한 건, 스컬 안에 부품 고정을 위한 모델링을 처음 시도했다는 점이다.
 
 Caption (EN):
 > Fifth try. I changed direction and widened both sides of the body, to make it hold better as a stopper
 > and to get more room inside. Once printed, though, the cheeks were way too puffy, even under soft silicone.
+> The important part of this version: it was my first try at modeling holders inside the skull to keep the parts in place.
