@@ -4,6 +4,18 @@
 
 ---
 
+## 00 · 직접 사서 만져 본 스퀴시 토이들 (`00-reference-squishies/`)
+
+사진: IMG_4475 (구매해서 테스트한 스퀴시 토이들)
+
+작가 설명:
+> 실제로 구매하며 테스트한 여러 스퀴시 토이들.
+
+Caption (EN):
+> Squishy toys I bought and tested by hand before making my own.
+
+---
+
 ## 01 · 첫 번째 스컬 시도 (`01-skull-first-try/`)
 
 사진: IMG_4429 (얼굴 위에서), IMG_4430 (얼굴 옆에서), IMG_4434 (뒤쪽 입구, 속이 빈 몸통)
@@ -182,3 +194,18 @@ Caption (EN):
 > The first cast held the core on a bridge and was poured through the whole open bottom, which left an outline on the belly.
 > So I made a bottom lid. It shapes the belly, leaving only one round pour hole in the middle and four air vents over the feet.
 > Without the bridge the body has no extra hole, so it holds air on its own.
+
+---
+
+## 11 · 작은 뽀모들과 틀 (`11-mini-ppomo/`)
+
+사진: IMG_4474 (작은 뽀모 7개를 라이트 위에, 뒤로 8구 틀 두 벌)
+
+작가 설명:
+> 작은 뽀모들과 틀.
+
+기록으로 보충한 내용 (확인 필요):
+> 윈터쇼 증정용으로 12/11에 만든 틀. 뽀모 몸을 0.30배(약 22 × 33 × 16 mm)로 줄였고, 두 쪽짜리 틀 하나에 8개가 들어간다. 배 쪽 구멍으로 붓는다.
+
+Caption (EN):
+> Mini Ppomos and their molds. Each two-part mold casts eight at a time, poured through the belly.
