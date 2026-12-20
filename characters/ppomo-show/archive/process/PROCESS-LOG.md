@@ -91,3 +91,18 @@ Caption (EN):
 > Fifth try. I changed direction and widened both sides of the body, to make it hold better as a stopper
 > and to get more room inside. Once printed, though, the cheeks were way too puffy, even under soft silicone.
 > The important part of this version: it was my first try at modeling holders inside the skull to keep the parts in place.
+
+---
+
+## 06 · 실제 두개골 같은 곡률 (`06-skull-natural-curves/`)
+
+사진: IMG_4447 (곡률 테스트 출력 4개, 얼굴 쪽), IMG_4448 (같은 4개, 옆모습), 20261220_214242 (곡률을 넣은 스컬 옆모습)
+
+작가 설명:
+> 여섯번째 컨셉에선 우여곡절이 제일 많았다. 실제 생물의 두개골처럼 곡률을 자연스럽게 넣으려고 했다.
+> 다양하게 모델링했지만 곡률 조형이라 정답이 있는 게 아니라, 하나씩 출력해 직접 실리콘에 넣어서 테스트 후 모델링을 수정해야 했다.
+
+Caption (EN):
+> Sixth concept, and the one with the most ups and downs. I wanted natural curves, like the skull of a real animal.
+> I modeled many versions, but curves have no single right answer. I had to print each one, push it into the silicone
+> body myself, test it, and then go back and fix the model.
