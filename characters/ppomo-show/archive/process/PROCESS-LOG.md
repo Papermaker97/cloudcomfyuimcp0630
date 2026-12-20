@@ -106,3 +106,18 @@ Caption (EN):
 > Sixth concept, and the one with the most ups and downs. I wanted natural curves, like the skull of a real animal.
 > I modeled many versions, but curves have no single right answer. I had to print each one, push it into the silicone
 > body myself, test it, and then go back and fix the model.
+
+---
+
+## 07 · 가장 좋은 곡률, 위쪽을 제일 볼록하게 (`07-skull-best-curve/`)
+
+사진: IMG_4449 (06과 07 나란히, 얼굴 쪽), IMG_4450 (같은 둘, 옆모습), IMG_4451 (07 위에서 본 곡률), IMG_4452 (07 옆모습)
+
+작가 설명:
+> 결국 7번째에서 가장 좋은 조형을 찾아 부드럽게 모델링을 다듬어 출력했고, 위를 제일 볼록하게 하는 방식으로 진행했다.
+> 이 과정에서, 문제는 실리콘 자체의 입구가 좁지 않아서지 마개 디자인만으로는 한계가 있다는 것을 느꼈다.
+
+Caption (EN):
+> Seventh try. I finally found the best shape, smoothed out the model and printed it, with the top as the fullest part.
+> Along the way I realized the real problem: the opening of the silicone body itself wasn't narrow enough.
+> The stopper design alone could only do so much.
