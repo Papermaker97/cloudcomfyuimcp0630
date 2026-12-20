@@ -34,3 +34,25 @@ Caption (EN):
 > but the slot ended up as an extra cut beside the face instead of using the face shape itself.
 > I made the body bulge more so it works better as a stopper. This was the first version with a back cap,
 > so I cut several grooves at the back, just in case, to help the cap snap on and open easily.
+
+---
+
+## 03 · 얼굴을 따로 출력해서 붙이기, 입에 틈 (`03-skull-separate-face/`)
+
+사진: IMG_4435 (입에 낸 틈), IMG_4436 (더 두꺼워진 가운데 볼록한 부분), IMG_4437 (뒤쪽 입구), IMG_4438 (따로 출력해 붙인 얼굴 파츠의 이음새)
+
+작가 설명:
+> 세번째 버전부터는 우선 3D 프린팅으로 전체를 뽑을 시에, 얼굴 부분이 복셀 형태로 자국이 남는 걸 방지하기 위해 얼굴 파츠를 분리해서 출력 후 스컬에 붙이는 방식을 사용했다.
+> 3D 프린터가 출력 방향에 따라 곱거나 거친 면이 달라, 이런 방식으로 제작하니 접착면을 제외한 유저가 보게 되는 면들은 대부분 곱게 출력되었다.
+> 두번째 버전과 다르게 입 자체에 틈을 주어 디자인과 기능이 둘 다 들어가게 하려 했지만, 입이 너무 작고 디자인 자체가 못생긴 문제가 있었다.
+> 마개 역할을 더 강조하기 위해 볼록 나온 중간 부분 두께를 더 줬는데, 그렇게 되니 얼굴 맨 앞 부분 실리콘이 들리는 문제가 생겼다.
+> 애초에 몰딩할 때는 이 부분을 고려하지 않아 실리콘이 저 볼록한 부분에 맞게 맞물리지 않기 때문이었다.
+
+Caption (EN):
+> Third try. Printing the whole skull in one piece left stair-step marks on the face, so from this version on
+> I printed the face as a separate part and glued it on. A 3D printer leaves smooth or rough surfaces depending on
+> the print direction, and this way almost every surface people actually see came out smooth; only the glued side is rough.
+> Unlike the second try, I put the slot in the mouth itself, so the design and the function would be the same thing.
+> But the mouth came out too small, and honestly it looked ugly.
+> I also made the bulge in the middle thicker so it would hold better as a stopper. That lifted the silicone at the
+> very front of the face: the mold was never made for that bulge, so the silicone didn't wrap around it.
