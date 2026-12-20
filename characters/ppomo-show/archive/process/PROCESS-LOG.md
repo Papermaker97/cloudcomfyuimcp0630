@@ -56,3 +56,22 @@ Caption (EN):
 > But the mouth came out too small, and honestly it looked ugly.
 > I also made the bulge in the middle thicker so it would hold better as a stopper. That lifted the silicone at the
 > very front of the face: the mold was never made for that bulge, so the silicone didn't wrap around it.
+
+---
+
+## 04 · 넓어진 얼굴 파츠, 턱 아래 홈, 매끈한 몸통 (`04-skull-wide-face-plate/`)
+
+사진: IMG_4439 (원래 얼굴 디자인으로 돌아간 얼굴), IMG_4440 (넓어진 얼굴 파츠와 매끈한 몸통), IMG_4441 (뒤쪽 입구), IMG_4442 (턱 아래 홈, 얼굴 파츠가 실리콘 접합부를 덮는 부분)
+
+작가 설명:
+> 네번째 버전은 우선 얼굴을 뽑는 방식을 변경하고 실리콘 경계를 보완하기 위해 원래 얼굴 디자인으로 회귀하는 대신,
+> 얼굴 파츠의 면적을 넓히고 맨 밑 턱에 홈을 파서 실리콘 접합부도 얼굴 파츠가 살짝 덮어 마감도 완성도를 높이며 쉽게 뺄 수 있게 만들었다.
+> 볼록한 부분은 추가적인 링 파트를 출력해 붙이려고 몸통 자체를 매끈하게 만들었으나,
+> 링 파츠를 제작하던 도중 몸통 자체가 매끈한 디자인은 내부가 좁아 부품이 들어가기 무리라는 사실을 알게 되었다.
+
+Caption (EN):
+> Fourth try. I changed how the face is printed and went back to the original face design.
+> To fix the silicone edge, I made the face part wider and cut a groove under the chin, so the face part
+> slightly covers the seam where it meets the silicone. It looks more finished, and the skull is easier to pull out.
+> I made the body smooth, planning to print the bulge as a separate ring and glue it on.
+> While making the ring, I found out the smooth body was too narrow inside to fit the parts.
