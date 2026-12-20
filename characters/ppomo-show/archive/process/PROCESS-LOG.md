@@ -121,3 +121,26 @@ Caption (EN):
 > Seventh try. I finally found the best shape, smoothed out the model and printed it, with the top as the fullest part.
 > Along the way I realized the real problem: the opening of the silicone body itself wasn't narrow enough.
 > The stopper design alone could only do so much.
+
+---
+
+## 08 · 뒤 캡의 시행착오, 네 그룹 (`08-back-caps/`)
+
+사진: IMG_4453 (1그룹: 평평한 뒷면, 부품 고정 기둥, USB·숨구멍), IMG_4454 (2그룹: 볼록한 캡), IMG_4455 (3그룹: 볼록하지 않고 길이를 늘린 캡), IMG_4456 (4그룹: 둥글고 짧아진 캡, USB 단자 고정)
+
+작가 설명:
+> 뒤에 닫는 캡들도 시행착오를 거쳤다. 첫 번째 그룹은 캡을 잘 닫는 동시에 부품 크기를 계산해서 고정시키려 했지만, 막상 납땜하니 선 길이와 구부러지는 방식 때문에 좋지 않았다.
+> 첫 프로토타입들인 만큼 뒷부분이 그냥 플랫한 게 특징이다. 그래도 USB 단자 구멍뿐만 아니라 압력 센서를 위한 숨구멍을 뚫는 방식을 배워 향후 모델들에도 적용했다.
+> 두 번째 그룹은 마개를 쉽게 넣기 위해, 그리고 조금이라도 공간을 확보하기 위해 평평하지 않고 볼록하게 디자인했다. 그러나 USB 단자와 부품 고정은 계속 어려웠다.
+> 세 번째 그룹도 비슷하지만 이번엔 볼록하지 않으며 좀 더 길이를 늘렸는데, 뒤가 너무 늘어나면 실제로 스퀴즈했을 때 밀려나는 실리콘이 그 긴 뒷부분을 밀어서 마개가 빠진다는 사실을 발견했다.
+> 네 번째에선 그래서 둥근 볼록한 디자인으로 롤백한 후 길이도 좀 짧게 만들었으며, 최종적으로는 USB 단자 파트만 잡고 나머지 부품들은 고정하지 않는 방식을 채택했다.
+> 이맘때쯤 부품 납땜 부분에 핫글루를 붙여 부피가 늘어나, 쑤셔 넣어도 별로 흔들리지 않게 되었다.
+
+Caption (EN):
+> The back caps went through their own rounds of trial and error.
+> Group 1: flat backs with posts sized to hold each part. Once everything was soldered, the wire lengths and bends didn't fit.
+> But I learned to cut a USB opening and a breathing hole for the pressure sensor, and kept both from then on.
+> Group 2: domed caps, to slide in more easily and win a little more room inside. Holding the USB port and parts in place was still hard.
+> Group 3: flat again but longer. Squeezing pushed the silicone against the long back, and the cap popped out.
+> Group 4: back to a round dome, a bit shorter. In the end the cap only holds the USB port, and the other parts aren't fixed at all.
+> Around then I added hot glue over the solder joints. The extra bulk keeps everything from rattling once it's pushed in.
