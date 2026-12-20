@@ -219,6 +219,7 @@ Caption (EN):
 > 최종 핑크 캐스팅에서는: 이형제를 한 번만 뿌렸다(시안은 너무 많이 뿌려 기름졌다). A를 B보다 조금 더 넣어 살짝 단단하게 했다.
 > 안료는 아주 조금만 넣어 맑게 빛나는 핑크가 됐다. 시안은 실리콘이 모자랐어서 이번엔 넉넉히 부었다.
 > 테이프가 잘 안 붙어 몰드 바닥을 핫글루로 막았다. 배 입구 앞쪽 실리콘이 얇아 찢어질까 봐 몰드 뒤를 살짝 들어, 앞쪽이 조금 더 두껍고 둥글게 나왔다.
+> 배에 보이는 둥근 부품은 스퀴커다(작가 확인). 코어의 옛 다리 자리에 나사를 박아 캐스팅 때 공간을 남겼고, 그 자리에 끼웠다.
 
 Caption (EN):
 > Three bodies, three casts. The first came out clear, in one piece and hollow, but with bubbles in the belly and a seam line.
@@ -240,3 +241,22 @@ Caption (EN):
 
 Caption (EN):
 > Mini Ppomos and their molds. Each two-part mold casts eight at a time, poured through the belly.
+
+---
+
+## 13 · 최종 부품 구성 (`13-parts/`)
+
+사진: IMG_4419, IMG_4418 (분해한 전체: 핑크 몸, 스컬, 뒤 캡, 전자 부품 뭉치, 스퀴커), IMG_4415 (스컬, 전자 부품, 뒤 캡), IMG_4414 (전자 부품 뭉치)
+
+설명 (작가가 부품 사진이라고만 해서, 저장소 기록으로 정리한 초안. 확인 필요):
+> 최종 뽀모는 다섯 부분으로 나뉜다. 실리콘 몸, 얼굴이 달린 스컬, 뒤 캡, 전자 부품, 스퀴커.
+> 전자 부품은 XIAO nRF52840 Plus(블루투스, LiPo 충전), BMP280 기압 센서, EEMB 150 mAh LiPo 세 개다.
+> XIAO는 반원형 패드만 있어서 선 네 가닥을 직접 납땜했고, 납땜 부분은 핫글루로 덮었다.
+> 스퀴커는 인형에서 꺼낸 것으로, 배 아래로 공기를 조금 빼 주면서 소리를 낸다. 얼굴을 밀어내는 최대 압력도 낮춰 준다.
+> 대신 길게 꾹 누르면 압력이 계속 쌓이지 않아서, 짧게 여러 번 눌러 뽀모를 부풀리는 방식이 되었다.
+
+Caption (EN):
+> Everything inside Ppomo: the silicone body, the skull with the face, the back cap, the electronics, and a squeaker.
+> The electronics are a XIAO nRF52840 Plus, a BMP280 pressure sensor and a 150 mAh LiPo, soldered by hand and covered in hot glue.
+> The squeaker came out of a plush toy. It lets a little air out of the belly with a squeak, which also keeps the pressure from pushing the face out.
+> The catch: a long squeeze no longer keeps building, so you pump Ppomo up with short squeezes instead.
