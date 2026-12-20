@@ -161,3 +161,24 @@ Caption (EN):
 > trial and error, guesses and tests. In the end it does everything I hoped for at once: a stopper that keeps
 > the air pressure in, a shell that holds the parts and protects them inside the squeeze toy, AirPods-style
 > charging, and a cute face.
+
+---
+
+## 10 · 속이 빈 몸을 뜨는 몰드 (`10-mold/`)
+
+사진: IMG_4459 (몰드 두 쪽, 바닥 뚜껑, 코어), IMG_4460 (조립한 몰드, 얼굴 구멍 쪽으로 코어가 보임), IMG_4461 (뚜껑을 덮은 몰드),
+IMG_4462 (뚜껑 안쪽: 배 모양 패치, 주입구, 핀), IMG_4463 (몰드 반쪽 안쪽), IMG_4464 (몰드 반쪽 바깥쪽, 볼트 구멍), IMG_4465 (코어)
+
+설명 (작가가 따로 쓰지 않아서 저장소 기록으로 정리한 초안, 확인 필요):
+> 몸 안에 공기가 들어갈 빈 공간을 만들기 위해, 볼트 4개로 조이는 두 쪽짜리 PLA 몰드 안에 코어를 넣고 실리콘을 부었다.
+> 코어는 얼굴 구멍 쪽 손잡이로 고정되고, 다 굳은 뒤 얼굴 구멍으로 당겨 뺀다.
+> 첫 캐스팅은 다리(브리지)로 코어를 받치고 뚫린 바닥 전체로 부었더니, 그 윤곽이 배에 자국으로 남았다.
+> 그래서 바닥 뚜껑을 새로 만들었다. 뚜껑이 배 모양까지 채워 주고, 배 가운데 둥근 주입구 하나와 네 발 위의 공기 구멍만 남겼다.
+> 다리가 없어지니 몸에 따로 뚫린 구멍도 없어져서, 몸 자체로 공기가 새지 않게 되었다.
+
+Caption (EN):
+> To cast a hollow body, I poured silicone into a two-part PLA mold, bolted together, around a core.
+> The core is held by a handle at the face opening and pulls out through it once the silicone cures.
+> The first cast held the core on a bridge and was poured through the whole open bottom, which left an outline on the belly.
+> So I made a bottom lid. It shapes the belly, leaving only one round pour hole in the middle and four air vents over the feet.
+> Without the bridge the body has no extra hole, so it holds air on its own.
