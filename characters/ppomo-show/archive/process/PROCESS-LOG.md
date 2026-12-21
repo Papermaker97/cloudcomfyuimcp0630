@@ -4,7 +4,7 @@
 
 ---
 
-## 00 · 직접 사서 만져 본 스퀴시 토이들 (`00-reference-squishies/`)
+## 00a · 직접 사서 만져 본 스퀴시 토이들 (`00a-reference-squishies/`)
 
 사진: IMG_4475 (구매해서 테스트한 스퀴시 토이들)
 
@@ -13,6 +13,27 @@
 
 Caption (EN):
 > Squishy toys I bought and tested by hand before making my own.
+
+---
+
+## 00b · 블렌더 모델링과 첫 3D 프린트 프로토타입 (`00b-blender-3d-print/`)
+
+사진: IMG_4420 (3D 프린트한 초창기 몸), IMG_4426 (같은 프린트와 최종 핑크 실리콘 몸 나란히)
+
+작가 설명:
+> 3D 프린트한 초창기 프로토타입.
+
+기록으로 보충한 모델링 과정 (저장소 커밋 기록, 확인 필요):
+> 10/4 구 여러 개로 만든 고양이 모양 첫 모델과 4방향 시트. 10/15–18 프린트용 STL과 속이 빈 110 mm 셸, 앉은 자세 버전.
+> 11/9 식빵(loaf) 모양 v3, 턴어라운드 스케치에서 새로 만든 메타볼 v5, 그리고 v6. v6는 블렌더 메타볼로 다시 만들어,
+> 이름 붙은 핸들과 좌우 대칭으로 직접 고칠 수 있게 했다. 발은 얼굴 뒤로, 얼굴은 좁게, 귀는 고양이처럼 납작하게.
+> 11/12 귀를 둥글게. 11/13 프린트용 v6 몸(110 mm)과 첫 두 쪽 몰드. 11/14 바닥을 평평하게 다듬어 프린트되게 했다.
+> 이 프린트한 몸이 실리콘 몰드의 원형이 되었다.
+
+Caption (EN):
+> Before silicone, Ppomo was a Blender model. It started as a cat built from spheres, became a chubby loaf,
+> and ended up as v6: a metaball model I could reshape by hand. I 3D printed the 110 mm body to hold it,
+> squeeze-test the idea, and use it as the master shape for the mold. On the right, the final pink silicone body.
 
 ---
 
