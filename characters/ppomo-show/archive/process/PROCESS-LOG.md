@@ -21,7 +21,7 @@ Caption (EN):
 사진: IMG_4420 (3D 프린트한 초창기 몸), IMG_4426 (같은 프린트와 최종 핑크 실리콘 몸 나란히)
 
 작가 설명:
-> 3D 프린트한 초창기 프로토타입.
+> 3D 프린트한 초창기 프로토타입. 이 프린트로 우선 실제 사이즈감을 확인했다. (스퀴시 토이를 산 게 먼저다.)
 
 기록으로 보충한 모델링 과정 (저장소 커밋 기록, 확인 필요):
 > 10/4 구 여러 개로 만든 고양이 모양 첫 모델과 4방향 시트. 10/15–18 프린트용 STL과 속이 빈 110 mm 셸, 앉은 자세 버전.
@@ -31,7 +31,8 @@ Caption (EN):
 
 Caption (EN):
 > Before silicone, Ppomo was a Blender model. It started as a cat built from spheres, became a chubby loaf,
-> and ended up as v6: a metaball model I could reshape by hand. This is the 110 mm v6 body, 3D printed.
+> and ended up as v6: a metaball model I could reshape by hand. This is the 110 mm v6 body, 3D printed
+> so I could check the real size in my hand.
 > The silicone molds came from the same model. On the right, the final pink silicone body.
 
 ---
